@@ -33,11 +33,13 @@ Why it's set up this way:
    mkdir -p ~/.config/git ~/.gemini/config
    ln -sf "$PWD/shared/instructions.md" ~/src/AGENTS.md
    ln -sf "$PWD/laptop/claude-settings.json" ~/.claude/settings.json
+   ln -sf "$PWD/laptop/gitconfig" ~/.config/git/config
    ln -sf "$PWD/laptop/gitignore" ~/.config/git/ignore
    ln -sf "$PWD/laptop/agy-skills.json" ~/.gemini/config/skills.json
    ```
    - `~/src/AGENTS.md` gives sessions started in `~/src` the shared rules; see [How it fits together](#how-it-fits-together). Never add a `CLAUDE.md` to `~/src` or run `sync.py` on it, because Claude Code would then load the `~/src` copy inside every repo too.
    - `claude-settings.json` is your Claude Code user settings. Claude Code writes through the link (`/config`, `/permissions`, plugin commands), so its changes show up in this repo's `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything you put in `env` would go into git too. Its `autoMode` entry trusts github.com/mjewell, so auto mode doesn't block pushes and draft PRs to your own repos as external writes. Force pushes, secrets and other people's repos stay blocked.
+   - `gitconfig` sets your commit name and email. The email must be one GitHub has verified for your account: without it, git makes one up from the laptop's hostname, and Vercel won't deploy commits GitHub can't match to an account.
    - `gitignore` ignores `.claude/worktrees/` in every repo, which is where the shared rules put worktrees.
    - `agy-skills.json` points agy at `~/.agents/skills`, where Codex's skills are installed.
 3. Install the mattpocock skills for each agent:

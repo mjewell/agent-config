@@ -7,32 +7,22 @@ Shared agent instructions for my repos. `sync.py` copies them into each repo's `
 ### Laptop
 
 1. Clone this repo to `~/src/agent-config`.
-2. Link the shared rules into `~/src`, so sessions started outside a repo get them too:
+2. Link these files from the repo into place. `ln -sf` replaces whatever is already there:
    ```bash
-   ln -sf ~/src/agent-config/shared/instructions.md ~/src/AGENTS.md
+   cd ~/src/agent-config
+   mkdir -p ~/.config/git ~/.gemini/config
+   ln -sf "$PWD/shared/instructions.md" ~/src/AGENTS.md
+   ln -sf "$PWD/laptop/claude-settings.json" ~/.claude/settings.json
+   ln -sf "$PWD/laptop/gitignore" ~/.config/git/ignore
+   ln -sf "$PWD/laptop/agy-skills.json" ~/.gemini/config/skills.json
    ```
-   Synced repos ignore this file: Claude Code reads their `CLAUDE.md` instead, and Codex and agy stop at the repo root.
-3. Let Claude Code's auto mode push to your own repos. Add this to `~/.claude/settings.json`, or add the same line under `/permissions` → **Auto mode**:
-   ```json
-   "autoMode": {
-     "environment": [
-       "$defaults",
-       "Source control: github.com/mjewell and all repos under it (my personal GitHub account)"
-     ]
-   }
-   ```
-   Without it, auto mode treats a push as an external write when the session started outside that repo or its remote was added mid-session. Force pushes, secrets and pushes to other people's repos stay blocked either way.
-4. Install the mattpocock skills for each agent:
+   - `~/src/AGENTS.md` gives sessions started outside a repo the shared rules. Synced repos ignore it: Claude Code reads their `CLAUDE.md` instead, and Codex and agy stop at the repo root.
+   - `claude-settings.json` is your Claude Code user settings. Claude Code writes through the link (`/config`, `/permissions`, plugin commands), so its changes show up in this repo's `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything you put in `env` would go into git too. Its `autoMode` entry trusts github.com/mjewell, so auto mode doesn't block pushes and draft PRs to your own repos as external writes. Force pushes, secrets and other people's repos stay blocked.
+   - `gitignore` ignores `.claude/worktrees/` in every repo, which is where the shared rules put worktrees.
+   - `agy-skills.json` points agy at `~/.agents/skills`, where Codex's skills are installed.
+3. Install the mattpocock skills for each agent:
    - **Claude Code**: turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code syncs it to the terminal.
-   - **Codex**: run `npx skills add mattpocock/skills -g` and choose Codex only, since Claude Code already has them. This installs into `~/.agents/skills`, which Codex reads.
-   - **agy**: point it at the same folder in `~/.gemini/config/skills.json`:
-     ```json
-     { "entries": [{ "path": "~/.agents/skills" }] }
-     ```
-5. Ignore worktree folders in every repo, since the shared rules put worktrees in `.claude/worktrees/`:
-   ```bash
-   mkdir -p ~/.config/git && echo '.claude/worktrees/' >> ~/.config/git/ignore
-   ```
+   - **Codex and agy**: run `npx skills add mattpocock/skills -g` and choose Codex only, since Claude Code already has them. This installs into `~/.agents/skills`, which Codex reads and `agy-skills.json` points agy at.
 
 ### Cloud environment
 

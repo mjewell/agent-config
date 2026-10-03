@@ -2,6 +2,26 @@
 
 Shared agent instructions for my repos. `sync.py` copies them into each repo's `AGENTS.md`, so Claude Code (local and cloud), Codex and agy all read the same rules.
 
+## How it fits together
+
+Every repo lives under `~/src`, and I usually start agent sessions in `~/src` itself rather than inside a repo, so session history stays in one place and a session can work across repos. Each kind of session gets the rules from here:
+
+| Session | Where its rules come from |
+|---|---|
+| Started in `~/src` | `~/src/AGENTS.md`, a link to `shared/instructions.md`. In Claude Code, also each repo's `AGENTS.md` once the session opens a file in that repo |
+| Started inside a repo | The repo's `AGENTS.md` only |
+| Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
+
+Why it's set up this way:
+
+- **Each repo carries its own copy.** Cloud sessions see only what's committed to the repo: not `~/src`, not `~/.claude`, and not plugins from your machine. So the rules are copied into every repo instead of kept in one place.
+- **The copy sits inline in `AGENTS.md`.** Codex and agy read `AGENTS.md`, and Codex can't include another file, so the rules are pasted in, not linked. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code reads the same file and Claude-only rules can't drift from what the other agents read.
+- **`~/src` gets a full copy too.** A `~/src` session needs the rules on how we work, and on git and PRs, before Claude opens any repo file. Claude Code loads a repo's rules only once it opens a file in that repo; git and `gh` commands don't trigger it.
+- **`~/src` sessions load the rules twice, on purpose.** Once a `~/src` session opens a file in a synced repo, that repo's copy loads on top of the `~/src` copy, costing about 2.5K tokens per repo. That's accepted because `shared/instructions.md` is kept small and the alternatives cost more:
+  - Splitting the rules between `~/src` and the repos means deciding where every rule goes, and anything left out of the repos disappears from cloud sessions.
+  - User-level instruction files for each agent would load twice in every local session, not only `~/src` ones.
+- **Sessions started inside a repo load only the repo's copy.** The repo's `CLAUDE.md` makes Claude Code skip every `AGENTS.md`, including the one in `~/src`, and Codex and agy stop at the repo root. That relies on the `CLAUDE.md` link and on Codex not reading above the repo root. If either changes, these sessions load the rules twice as well. The cost is the same as above, and nothing breaks.
+
 ## One-time setup
 
 ### Laptop
@@ -16,7 +36,7 @@ Shared agent instructions for my repos. `sync.py` copies them into each repo's `
    ln -sf "$PWD/laptop/gitignore" ~/.config/git/ignore
    ln -sf "$PWD/laptop/agy-skills.json" ~/.gemini/config/skills.json
    ```
-   - `~/src/AGENTS.md` gives sessions started outside a repo the shared rules. Synced repos ignore it: Claude Code reads their `CLAUDE.md` instead, and Codex and agy stop at the repo root.
+   - `~/src/AGENTS.md` gives sessions started in `~/src` the shared rules; see [How it fits together](#how-it-fits-together). Never add a `CLAUDE.md` to `~/src` or run `sync.py` on it, because Claude Code would then load the `~/src` copy inside every repo too.
    - `claude-settings.json` is your Claude Code user settings. Claude Code writes through the link (`/config`, `/permissions`, plugin commands), so its changes show up in this repo's `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything you put in `env` would go into git too. Its `autoMode` entry trusts github.com/mjewell, so auto mode doesn't block pushes and draft PRs to your own repos as external writes. Force pushes, secrets and other people's repos stay blocked.
    - `gitignore` ignores `.claude/worktrees/` in every repo, which is where the shared rules put worktrees.
    - `agy-skills.json` points agy at `~/.agents/skills`, where Codex's skills are installed.

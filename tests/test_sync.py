@@ -96,6 +96,16 @@ class SyncTests(unittest.TestCase):
         self.assertIn('CLAUDE.md', result.stderr)
         self.assertEqual(sorted(p.name for p in self.repo.iterdir()), ['CLAUDE.md'])
 
+    def test_missing_repo_folder_stops_the_sync(self):
+        self.share('Prefer small PRs.\n')
+        missing = self.repo / 'not-a-repo'
+
+        result = subprocess.run([sys.executable, str(self.source / 'sync.py'), str(missing)],
+                                text=True, capture_output=True, timeout=20)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f'sync: {missing} is not a folder', result.stderr)
+
     def test_pasted_empty_block_gets_filled(self):
         self.share('Prefer small PRs.\n')
         agents_md = self.repo / 'AGENTS.md'

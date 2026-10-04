@@ -25,6 +25,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('repo', type=Path)
     repo = parser.parse_args().repo
+    if not repo.is_dir():
+        sys.exit(f'sync: {repo} is not a folder')
 
     claude_md = repo / 'CLAUDE.md'
     linked = claude_md.is_symlink() and os.readlink(claude_md) == 'AGENTS.md'

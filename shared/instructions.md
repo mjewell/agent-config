@@ -10,7 +10,7 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule. General rules live in `shared/instructions.md` in mjewell/agent-config: edit it there when that repo is available, otherwise give me the exact text to add. Project-specific rules go in the repo's AGENTS.md, outside the agent-config block, and cover only what's structurally unique to that project — its architecture, commands, and environment quirks such as a test setup that can't run — never general working rules. Instruction files state the current rule or fact, never the history of what changed.
+When I correct you in a way that generalizes, add or update a rule. General rules live in `shared/instructions.md` in mjewell/agent-config: edit it there when that repo is available, otherwise give me the exact text to add. To bring a repo's copy up to date, run `~/src/agent-config/sync.py <repo>` and commit the change with the repo's current work. Project-specific rules go in the repo's AGENTS.md, outside the agent-config block, and cover only what's structurally unique to that project — its architecture, commands, and environment quirks such as a test setup that can't run — never general working rules. Instruction files state the current rule or fact, never the history of what changed.
 
 ## Least Power
 

@@ -60,7 +60,15 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 ## Change the shared rules
 
-Edit `shared/instructions.md`, commit and push it, then run `./sync.py` on each repo and commit there. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
+Edit `shared/instructions.md` here, then commit and push it. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
+
+Repos pull changes; this repo never pushes them out. When you next work in a repo, bring its copy up to date and commit the result with that work:
+
+```bash
+git -C ~/src/agent-config pull && ~/src/agent-config/sync.py .
+```
+
+A repo nobody works in keeps the rules it last synced, which is fine. Syncing happens on the laptop: cloud sessions can't reach this repo.
 
 The sync stops without changing anything when the block was edited in the repo or `CLAUDE.md` isn't that symlink, and the error says what to do. It doesn't run git.
 

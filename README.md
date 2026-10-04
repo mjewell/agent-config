@@ -36,12 +36,16 @@ Why it's set up this way:
    ln -sf "$PWD/laptop/gitconfig" ~/.config/git/config
    ln -sf "$PWD/laptop/gitignore" ~/.config/git/ignore
    ln -sf "$PWD/laptop/agy-skills.json" ~/.gemini/config/skills.json
+   mkdir -p ~/.agents/skills ~/.claude/skills
+   ln -sfn "$PWD/skills/sync-agent-config" ~/.agents/skills/sync-agent-config
+   ln -sfn ../../.agents/skills/sync-agent-config ~/.claude/skills/sync-agent-config
    ```
    - `~/src/AGENTS.md` gives sessions started in `~/src` the shared rules; see [How it fits together](#how-it-fits-together). Never add a `CLAUDE.md` to `~/src` or run `sync.py` on it, because Claude Code would then load the `~/src` copy inside every repo too.
    - `claude-settings.json` is your Claude Code user settings. Claude Code writes through the link (`/config`, `/permissions`, plugin commands), so its changes show up in this repo's `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything you put in `env` would go into git too. Its `autoMode` entry trusts github.com/mjewell, so auto mode doesn't block pushes and draft PRs to your own repos as external writes. Force pushes, secrets and other people's repos stay blocked.
    - `gitconfig` sets your commit name and email. The email must be one GitHub has verified for your account: without it, git makes one up from the laptop's hostname, and Vercel won't deploy commits GitHub can't match to an account.
    - `gitignore` ignores `.claude/worktrees/` in every repo, which is where the shared rules put worktrees.
    - `agy-skills.json` points agy at `~/.agents/skills`, where Codex's skills are installed. The path is absolute because agy rejects `~` paths, despite its docs, so change it if your home directory differs.
+   - `sync-agent-config` is the skill that brings a repo's copy of the shared rules up to date; see [Change the shared rules](#change-the-shared-rules). Codex and agy read it from `~/.agents/skills`, and Claude Code from `~/.claude/skills`, which links to that. `-n` makes a rerun replace the link instead of nesting a new one inside the linked folder.
 3. Install the mattpocock skills for each agent:
    - **Claude Code**: turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code syncs it to the terminal.
    - **Codex and agy**: run `npx skills add mattpocock/skills -g` and choose Codex only, since Claude Code already has them. This installs into `~/.agents/skills`, which Codex reads and `agy-skills.json` points agy at.
@@ -62,11 +66,7 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 Edit `shared/instructions.md` here, then commit and push it. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
 
-Repos pull changes; this repo never pushes them out. When you next work in a repo, bring its copy up to date and commit the result with that work:
-
-```bash
-git -C ~/src/agent-config pull && ~/src/agent-config/sync.py .
-```
+Repos pull changes; this repo never pushes them out. When you next work in a repo, bring its copy up to date with `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py` on the repo; it doesn't commit.
 
 A repo nobody works in keeps the rules it last synced, which is fine. Syncing happens on the laptop: cloud sessions can't reach this repo.
 

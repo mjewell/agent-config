@@ -60,7 +60,7 @@ Cloud sessions don't load plugins installed on your machine or turned on in a re
 - **Has a `CLAUDE.md`**: run `git mv CLAUDE.md AGENTS.md`, reword anything that addresses Claude Code alone, and commit that on its own so the rename reviews as a move. Then follow the next step.
 - **Has an `AGENTS.md`**: run `./sync.py ~/src/<repo>`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
 
-Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 9.5 KB of that.
+Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 11 KB of that.
 
 ## Change the shared rules
 

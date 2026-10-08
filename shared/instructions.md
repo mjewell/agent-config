@@ -10,7 +10,23 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule. General rules live in `shared/instructions.md` in mjewell/agent-config: edit it there when that repo is available, otherwise give me the exact text to add. Project-specific rules go in the repo's AGENTS.md, outside the agent-config block, and cover only what's structurally unique to that project — its architecture, commands, and environment quirks such as a test setup that can't run — never general working rules. Instruction files state the current rule or fact, never the history of what changed.
+When I correct you in a way that generalizes, add or update a rule. General rules live in `shared/instructions.md` in mjewell/agent-config: edit it there when that repo is available, otherwise give me the exact text to add. Project-specific rules go in the repo's AGENTS.md, outside the agent-config block, or in its context docs (see Context Docs), and cover only what's structurally unique to that project — its architecture, commands, and environment quirks such as a test setup that can't run — never general working rules. Instruction files state the current rule or fact, never the history of what changed.
+
+## Context Docs
+
+Knowledge that applies to only some work in a project — one area of the code, one kind of task — goes in its own file under `docs/agents/`, not inline in AGENTS.md; AGENTS.md keeps what applies to every task there. List each doc in a `## Project context` table in AGENTS.md, outside the agent-config block, and create the section along with the first doc:
+
+| When | Read |
+|---|---|
+| Editing `src/billing/**` | `docs/agents/billing.md` |
+
+`When` names what the agent will be doing or touching, as a path glob or a kind of task, so a row's relevance shows before its doc is read. Docs installed from agent-config live in `docs/agents/synced/` and are listed in the Synced context table at the end of the agent-config block; change those in agent-config, never in the repo. Before starting work that a row in either table matches, read its doc.
+
+Every doc must be reachable from the table, directly or through an index doc that a row points to; an index doc uses the same table. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one row serves better than several.
+
+## Deliberate Deviations
+
+When you deliberately leave something different from what a skill, rule, or documented convention expects, such as opting out of a setting a skill enables, record why where the next person or run checking it will notice: usually a comment at that spot. A skill with a harder case names its own place.
 
 ## Least Power
 

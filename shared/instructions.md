@@ -80,8 +80,6 @@ Create git worktrees in the repo's `.claude/worktrees/`, each named after its br
 
 ## Pull Requests
 
-Keep PRs small: aim for under 250 changed lines, with 500 as the ceiling. If a PR must exceed it, say why. Generated changes (lockfiles, regenerated schemas) don't count.
-
 Plan a large story up front as a sequence of smaller PRs. Each may be incomplete on its own, but none may break features already in use; an unfinished feature behind a flag is fine.
 
 Open PRs as drafts (`gh pr create --draft`). Mark one ready for review only when I ask.

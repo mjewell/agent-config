@@ -131,10 +131,10 @@ class DocSetTests(SyncCase):
         super().setUp()
         self.share('Prefer small PRs.\n')
         self.doc_set('typescript', {
-            'README.md': '---\nwhen: Editing `**/*.ts`\n---\nSee react.md for components.\n',
+            'index.md': '---\nwhen: Editing `**/*.ts`\n---\nSee react.md for components.\n',
             'react.md': 'Use function components.\n',
         })
-        self.doc_set('skills', {'README.md': '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills short.\n'})
+        self.doc_set('skills', {'index.md': '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills short.\n'})
         self.synced = self.repo / 'docs' / 'agents' / 'synced'
 
     def test_chosen_doc_sets_are_copied_in_and_listed_in_the_block(self):
@@ -142,22 +142,22 @@ class DocSetTests(SyncCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.synced / 'typescript' / 'react.md').read_text(), 'Use function components.\n')
-        self.assertEqual((self.synced / 'skills' / 'README.md').read_text(),
+        self.assertEqual((self.synced / 'skills' / 'index.md').read_text(),
                          '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills short.\n')
         self.assertIn('## Synced context\n\n| When | Read |\n|---|---|\n'
-                      '| Editing `**/SKILL.md` | `docs/agents/synced/skills/README.md` |\n'
-                      '| Editing `**/*.ts` | `docs/agents/synced/typescript/README.md` |\n',
+                      '| Editing `**/SKILL.md` | `docs/agents/synced/skills/index.md` |\n'
+                      '| Editing `**/*.ts` | `docs/agents/synced/typescript/index.md` |\n',
                       (self.repo / 'AGENTS.md').read_text())
 
     def test_resync_keeps_the_installed_doc_sets_and_updates_them(self):
         self.sync('--docs', 'skills')
-        self.doc_set('skills', {'README.md': '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills shorter.\n'})
+        self.doc_set('skills', {'index.md': '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills shorter.\n'})
 
         result = self.sync()
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sorted(p.name for p in self.synced.iterdir()), ['skills'])
-        self.assertIn('Keep skills shorter.', (self.synced / 'skills' / 'README.md').read_text())
+        self.assertIn('Keep skills shorter.', (self.synced / 'skills' / 'index.md').read_text())
 
     def test_doc_sets_left_out_of_the_choice_are_removed(self):
         self.sync('--docs', 'typescript,skills')
@@ -180,7 +180,7 @@ class DocSetTests(SyncCase):
 
     def test_synced_doc_edited_in_the_repo_stops_the_sync_untouched(self):
         self.sync('--docs', 'skills')
-        doc = self.synced / 'skills' / 'README.md'
+        doc = self.synced / 'skills' / 'index.md'
         doc.write_text('Edited here.\n')
         before = (self.repo / 'AGENTS.md').read_text()
 
@@ -207,15 +207,15 @@ class DocSetTests(SyncCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('skills', result.stderr)
-        self.assertTrue((self.synced / 'skills' / 'README.md').exists())
+        self.assertTrue((self.synced / 'skills' / 'index.md').exists())
 
     def test_doc_set_without_a_when_line_stops_the_sync(self):
-        self.doc_set('python', {'README.md': 'Use uv.\n'})
+        self.doc_set('python', {'index.md': 'Use uv.\n'})
 
         result = self.sync('--docs', 'python')
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn('context/python/README.md', result.stderr)
+        self.assertIn('context/python/index.md', result.stderr)
 
     def test_list_shows_every_doc_set_and_marks_the_installed_ones(self):
         self.sync('--docs', 'skills')

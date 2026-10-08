@@ -44,7 +44,7 @@ def installed(repo):
 
 
 def when(name):
-    entry = CONTEXT / name / 'README.md'
+    entry = CONTEXT / name / 'index.md'
     match = WHEN.match(entry.read_text())
     if not match:
         sys.exit(f'sync: {entry.relative_to(SOURCE)} must start with front matter saying when to read it:\n\n'
@@ -55,7 +55,7 @@ def when(name):
 def table(names):
     if not names:
         return ''
-    rows = ''.join(f'| {when(n)} | `{(SYNCED / n / "README.md").as_posix()}` |\n' for n in names)
+    rows = ''.join(f'| {when(n)} | `{(SYNCED / n / "index.md").as_posix()}` |\n' for n in names)
     return f'\n## Synced context\n\n| When | Read |\n|---|---|\n{rows}'
 
 

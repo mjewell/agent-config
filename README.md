@@ -74,7 +74,7 @@ The sync stops without changing anything when the block or a synced doc was edit
 
 ## Context doc sets
 
-A doc set is a folder of context docs that repos can choose to install, such as standards for writing TypeScript. Each lives in `context/<name>/`, and its `README.md` is the entry point. That file starts with front matter saying when an agent should read it:
+A doc set is a folder of context docs that repos can choose to install, such as standards for writing TypeScript. Each lives in `context/<name>/`, and its `index.md` is the entry point. That file starts with front matter saying when an agent should read it:
 
 ```markdown
 ---

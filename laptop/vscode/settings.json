@@ -1,0 +1,13 @@
+{
+  "claudeCode.enableNewConversationShortcut": true,
+  "claudeCode.hideOnboarding": true,
+  "claudeCode.preferredLocation": "panel",
+  "editor.formatOnSave": true,
+  "editor.minimap.enabled": false,
+  "editor.tabSize": 2,
+  "explorer.autoReveal": false,
+  "update.showReleaseNotes": false,
+  "workbench.startupEditor": "none",
+  "git.autofetch": true,
+  "git.detectWorktrees": true,
+}

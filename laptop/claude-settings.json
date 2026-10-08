@@ -1,12 +1,12 @@
 {
   "model": "opus",
-  "theme": "auto",
-  "autoMemoryEnabled": false,
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "high"
     }
   },
+  "autoMemoryEnabled": false,
+  "theme": "auto",
   "autoMode": {
     "environment": [
       "$defaults",

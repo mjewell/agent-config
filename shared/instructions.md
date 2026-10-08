@@ -24,6 +24,10 @@ Knowledge that applies to only some work in a project — one area of the code, 
 
 Every doc must be reachable from the table, directly or through an index doc that a row points to; an index doc uses the same table. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one row serves better than several.
 
+## Deliberate Deviations
+
+When you deliberately leave something different from what a skill, rule, or documented convention expects, such as opting out of a setting a skill enables, record why where the next person or run checking it will notice: usually a comment at that spot. A skill with a harder case names its own place.
+
 ## Least Power
 
 Reach for the least powerful construct that meets the _currently known_ requirement — power is what a construct _could_ express, paid for in lost guarantees and reader effort. Climb only when a concrete requirement forces it, never in anticipation; once one does, refusing to climb is as wrong as climbing early. Name what each trade buys — the guarantee a constraint gives (a pure function tests with no setup) or the requirement forcing a climb. If you can't, don't make it.

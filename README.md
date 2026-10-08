@@ -70,7 +70,21 @@ Repos pull changes; this repo never pushes them out. When you next work in a rep
 
 A repo nobody works in keeps the rules it last synced, which is fine. Syncing happens on the laptop: cloud sessions can't reach this repo.
 
-The sync stops without changing anything when the block was edited in the repo or `CLAUDE.md` isn't that symlink, and the error says what to do. It doesn't run git.
+The sync stops without changing anything when the block or a synced doc was edited in the repo, or `CLAUDE.md` isn't that symlink, and the error says what to do. It doesn't run git.
+
+## Context doc sets
+
+A doc set is a folder of context docs that repos can choose to install, such as standards for writing TypeScript. Each lives in `context/<name>/`, and its `README.md` is the entry point. That file starts with front matter saying when an agent should read it:
+
+```markdown
+---
+when: Editing `**/*.ts`
+---
+```
+
+The set's other files are for the entry point to link to, like any index doc (see Context Docs in `shared/instructions.md`).
+
+`/sync-agent-config` asks which sets a repo wants, with the installed ones already chosen. Under the hood, `./sync.py <repo> --list` shows the sets and marks the installed ones, and `./sync.py <repo> --docs a,b` installs exactly `a` and `b`, removing any others. A plain `./sync.py <repo>` keeps what's installed and updates it. Installed sets are copied to the repo's `docs/agents/synced/`, and each gets a row in a Synced context table at the end of the block.
 
 ## Tests
 

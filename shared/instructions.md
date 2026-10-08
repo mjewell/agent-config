@@ -20,7 +20,7 @@ Knowledge that applies to only some work in a project — one area of the code, 
 |---|---|
 | Editing `src/billing/**` | `docs/agents/billing.md` |
 
-`When` names what the agent will be doing or touching, as a path glob or a kind of task, so a row's relevance shows before its doc is read. Before starting work that a row matches, read its doc.
+`When` names what the agent will be doing or touching, as a path glob or a kind of task, so a row's relevance shows before its doc is read. Docs installed from agent-config live in `docs/agents/synced/` and are listed in the Synced context table at the end of the agent-config block; change those in agent-config, never in the repo. Before starting work that a row in either table matches, read its doc.
 
 Every doc must be reachable from the table, directly or through an index doc that a row points to; an index doc uses the same table. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one row serves better than several.
 

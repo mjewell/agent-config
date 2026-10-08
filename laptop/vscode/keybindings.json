@@ -1,0 +1,23 @@
+// Place your key bindings in this file to overwrite the defaults
+[
+  {
+    "key": "cmd+.",
+    "command": "workbench.files.action.showActiveFileInExplorer",
+  },
+  {
+    "key": "ctrl+=",
+    "command": "workbench.action.navigateForward",
+  },
+  {
+    "key": "alt+shift+k",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "expandLineSelection",
+        "cursorLeftSelect",
+        "claude-vscode.insertAtMention",
+      ],
+    },
+    "when": "editorTextFocus",
+  },
+]

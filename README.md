@@ -36,6 +36,8 @@ Why it's set up this way:
    ln -sf "$PWD/laptop/git/config" ~/.config/git/config
    ln -sf "$PWD/laptop/git/ignore" ~/.config/git/ignore
    ln -sf "$PWD/laptop/agy/skills.json" ~/.gemini/config/skills.json
+   ln -sf "$PWD/laptop/vscode/settings.json" ~/Library/Application\ Support/Code/User/settings.json
+   ln -sf "$PWD/laptop/vscode/keybindings.json" ~/Library/Application\ Support/Code/User/keybindings.json
    mkdir -p ~/.agents/skills ~/.claude/skills
    ln -sfn "$PWD/skills/sync-agent-config" ~/.agents/skills/sync-agent-config
    ln -sfn ../../.agents/skills/sync-agent-config ~/.claude/skills/sync-agent-config
@@ -45,6 +47,7 @@ Why it's set up this way:
    - `git/config` sets your commit name and email. The email must be one GitHub has verified for your account: without it, git makes one up from the laptop's hostname, and Vercel won't deploy commits GitHub can't match to an account.
    - `git/ignore` ignores `.claude/worktrees/` in every repo, which is where the shared rules put worktrees.
    - `agy/skills.json` points agy at `~/.agents/skills`, where Codex's skills are installed. The path is absolute because agy rejects `~` paths, despite its docs, so change it if your home directory differs.
+   - `vscode/settings.json` and `vscode/keybindings.json` are your VS Code user settings and keybindings. Open VS Code once first so its `User` folder exists. VS Code writes through the links, so changes from its Settings and Keyboard Shortcuts editors show up in `git status`. Leave VS Code Settings Sync off: it would compete with this repo over the same files.
    - `sync-agent-config` is the skill that brings a repo's copy of the shared rules up to date; see [Change the shared rules](#change-the-shared-rules). Codex and agy read it from `~/.agents/skills`, and Claude Code from `~/.claude/skills`, which links to that. `-n` makes a rerun replace the link instead of nesting a new one inside the linked folder.
 3. Install the mattpocock skills for each agent:
    - **Claude Code**: turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code syncs it to the terminal.

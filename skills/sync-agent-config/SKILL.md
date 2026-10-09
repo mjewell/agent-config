@@ -12,10 +12,10 @@ Done when the target repo's and the workspace's context-packs blocks and synced 
    ```bash
    git -C <skill-root> rev-parse --show-toplevel
    ```
-3. Make sure agent-config is on `main` with nothing uncommitted that the sync copies, since the sync copies the working tree:
+3. Make sure agent-config is on `main` with no uncommitted changes to the sync itself, since it runs from this checkout:
    ```bash
    git -C <agent-config> branch --show-current
-   git -C <agent-config> status --porcelain -- context sync.py
+   git -C <agent-config> status --porcelain -- '*.py'
    ```
    Unless that prints `main` and nothing else, stop and show the user. Otherwise pull, and if the pull fails, stop and show the error:
    ```bash
@@ -25,19 +25,26 @@ Done when the target repo's and the workspace's context-packs blocks and synced 
    ```bash
    git -C <repo> status --short -- AGENTS.md CLAUDE.md docs/agents/synced docs/agents/packs
    ```
-5. Choose the doc sets only when the user's request adds or removes some, or the repo has no `AGENTS.md` yet. Otherwise skip to step 6 and sync without `--docs`, which keeps the installed sets. To choose, list them:
+5. Update the repo's packs to their latest versions, which also creates `AGENTS.md` and `CLAUDE.md` if they're missing:
    ```bash
-   <agent-config>/sync.py <repo> --list
+   <agent-config>/sync.py <repo> update
    ```
-   Each line is `[x] name: when` for an installed optional set, `[ ] name: when` for one that isn't, or `[x] name (required): when` for a set every repo gets, which isn't a choice. Apply the user's requested change to the installed optional sets, or for a new repo show every optional set with its `when` line and ask which it should have.
-6. Sync. `--docs` replaces the installed optional sets, so pass every chosen one, installed ones included (`--docs ''` removes them all); required sets are always installed:
+   When it exits with an error, show the user the message; it says what to fix. Then list the packs and their doc sets:
    ```bash
-   <agent-config>/sync.py <repo> --docs typescript
+   <agent-config>/sync.py <repo> list
    ```
-   When it exits with an error, show the user the message; it says what to fix.
-7. Sync the workspace too, so sessions started there get the same rules. It's synced like a repo, but gets no `CLAUDE.md`:
+   Each pack's line is `name  origin  path @ ref`, followed by its doc sets: `[x] set: when` for an installed optional set, `[ ] set: when` for one that isn't, or `[x] set (required): when` for one every repo gets, which isn't a choice.
+6. If there's no `agent-config` pack, add it, then list again:
    ```bash
-   <agent-config>/sync.py <workspace> --workspace
+   <agent-config>/sync.py <repo> add agent-config https://github.com/mjewell/agent-config.git --path context
+   ```
+   Then show the user every optional set with its `when` line and ask which the repo should have. Otherwise change doc sets only when the user's request adds or removes some. To change them, pass every chosen optional set, installed ones included (`''` removes them all); required sets are always installed:
+   ```bash
+   <agent-config>/sync.py <repo> docs agent-config typescript
+   ```
+7. Update the workspace too, so sessions started there get the same rules. It's synced like a repo, but gets no `CLAUDE.md`:
+   ```bash
+   <agent-config>/sync.py <workspace> --workspace update
    ```
    When it exits with an error, show the user the message.
 8. Report what the repo sync changed, from the same `git status` as step 4: no new changes means the repo was already current. Leave it uncommitted for the user.

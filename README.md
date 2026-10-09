@@ -66,9 +66,9 @@ To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-ski
 
 ## Set up a repo
 
-- **No `AGENTS.md` or `CLAUDE.md`**: run `./sync.py ~/src/<repo>`. It creates `AGENTS.md` holding the shared block, and `CLAUDE.md` as a symlink to it.
+- **No `AGENTS.md` or `CLAUDE.md`**: run `./sync.py ~/src/<repo> add agent-config https://github.com/mjewell/agent-config.git --path context`. It creates `AGENTS.md` holding the shared rules, and `CLAUDE.md` as a symlink to it.
 - **Has a `CLAUDE.md`**: move its contents into `AGENTS.md` (`git mv CLAUDE.md AGENTS.md` if there's no `AGENTS.md` yet, so the rename reviews as a move), reword anything that addresses Claude Code alone, delete `CLAUDE.md`, and commit that on its own. Then follow the next step.
-- **Has an `AGENTS.md`**: run `./sync.py ~/src/<repo>`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
+- **Has an `AGENTS.md`**: run `./sync.py ~/src/<repo> add agent-config https://github.com/mjewell/agent-config.git --path context`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
 
 Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 7 KB of that.
 
@@ -76,7 +76,9 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 Edit `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
-Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py` on the repo; it doesn't commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
+Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py <repo> update`; it doesn't commit.
+
+Each pack's block records where it comes from and the commit it's pinned to, such as `from=https://github.com/mjewell/agent-config.git path=context ref=<commit>`. A plain `./sync.py <repo>` re-syncs every pack at its pinned ref. `./sync.py <repo> update` moves a pack pinned to a commit to the tip of its origin's default branch, and one pinned to a release tag, such as `v1.2.0` or `acme-v3`, to the newest release with the same prefix. `add <name> <origin> --ref <tag or commit>` or `update <name> --ref <tag or commit>` pins a pack somewhere specific, and `remove <name>` uninstalls one. The sync fetches origins into `~/.cache/context-packs/` with your own git credentials. agent-config's own block is `from=. path=context`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
 The sync stops without changing anything when a synced block or doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 
@@ -101,7 +103,7 @@ tier: required
 - **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
 - **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
 
-To decide which kind a set is, ask whether a repo could legitimately want something different. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./sync.py <repo> --list` shows the sets and marks the installed and required ones, `./sync.py <repo> --docs a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and a plain `./sync.py <repo>` keeps what's installed and updates it.
+To decide which kind a set is, ask whether a repo could legitimately want something different. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./sync.py <repo> list` shows each pack's sets and marks the installed and required ones, `./sync.py <repo> docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
 
 ## Tests
 

@@ -26,6 +26,8 @@ class SelfSyncTests(unittest.TestCase):
         shutil.copy(REPO / 'AGENTS.md', copy / 'AGENTS.md')
         os.symlink('AGENTS.md', copy / 'CLAUDE.md')
         shutil.copytree(REPO / SYNCED, copy / SYNCED)
+        # agent-config's own pack is synced from its working tree.
+        shutil.copytree(REPO / 'context', copy / 'context')
 
         result = subprocess.run([sys.executable, str(REPO / 'sync.py'), str(copy)],
                                 text=True, capture_output=True, timeout=20)

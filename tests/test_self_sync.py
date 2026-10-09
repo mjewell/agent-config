@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 
@@ -29,12 +28,12 @@ class SelfSyncTests(unittest.TestCase):
         # agent-config's own pack is synced from its working tree.
         shutil.copytree(REPO / 'context', copy / 'context')
 
-        result = subprocess.run([sys.executable, str(REPO / 'sync.py'), str(copy)],
+        result = subprocess.run([str(REPO / 'context-packs'), str(copy)],
                                 text=True, capture_output=True, timeout=20)
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(synced_files(copy), synced_files(REPO),
-                         'agent-config is out of date with its own shared rules: run ./sync.py . and commit the result')
+                         'agent-config is out of date with its own shared rules: run ./context-packs . and commit the result')
 
 
 if __name__ == '__main__':

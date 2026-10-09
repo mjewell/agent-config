@@ -92,7 +92,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 - Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/agents.md`, and the doc sets in `context/<name>/`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
 - This repo syncs itself, with its own pack read from the working tree (`from=.`). After changing `context/` or the sync, run `./sync.py .` and commit the result with the change; the tests fail until you do.
-- The sync is `sync.py`, plus `origins.py` for fetching packs from git. They and their tests use only the Python standard library and `git`, and run on macOS's system `python3` (3.9).
+- The sync is `sync.py`, the command, with `blocks.py` for the blocks in `AGENTS.md`, `packs.py` for packs and their content, and `origins.py` for fetching packs from git. They and their tests use only the Python standard library and `git`, and run on macOS's system `python3` (3.9).
 - Run the tests with `python3 -m unittest discover tests`.
 
 ## Project context

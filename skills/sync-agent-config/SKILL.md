@@ -15,7 +15,7 @@ Done when the target repo's and the workspace's context-packs blocks and synced 
 3. Make sure agent-config is on `main` with no uncommitted changes to the sync itself, since it runs from this checkout:
    ```bash
    git -C <agent-config> branch --show-current
-   git -C <agent-config> status --porcelain -- sync.py origins.py
+   git -C <agent-config> status --porcelain -- '*.py'
    ```
    Unless that prints `main` and nothing else, stop and show the user. Otherwise pull, and if the pull fails, stop and show the error:
    ```bash

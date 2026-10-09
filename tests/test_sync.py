@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = [ROOT / 'sync.py', ROOT / 'origins.py']
+SCRIPTS = sorted(ROOT.glob('*.py'))
 
 HEADER = ('<!-- context-packs:start header -->\n'
           '## Context Packs\n\n'

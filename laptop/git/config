@@ -1,3 +1,5 @@
+# The email must be one GitHub has verified for your account. Without it, git makes one up from the
+# laptop's hostname, and Vercel won't deploy commits GitHub can't match to an account.
 [user]
 	name = Michael Jewell
 	email = michaeljewell9911@gmail.com

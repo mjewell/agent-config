@@ -24,6 +24,10 @@ Knowledge that applies to only some work in a project — one area of the code, 
 
 Every doc must be reachable from the table, directly or through an index doc that a row points to; an index doc uses the same table. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one row serves better than several.
 
+## Working Across Repos
+
+Each repo's AGENTS.md governs the files in that repo. Before working on files in a repo whose AGENTS.md isn't already in your context, such as from a session started in the folder above the repos, read it. Paths and `When` globs in its tables are relative to that repo's root.
+
 ## Deliberate Deviations
 
 When you deliberately leave something different from what a skill, rule, or documented convention expects, such as opting out of a setting a skill enables, record why where the next person or run checking it will notice: usually a comment at that spot. A skill with a harder case names its own place.

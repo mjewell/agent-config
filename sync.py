@@ -6,26 +6,97 @@ import argparse
 import contextlib
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 
 import origins
-from blocks import HEADER_RULES, HEADER_START, block, region, snapshot
-from packs import PACKS, Source, fetch, own_pack
+from blocks import HEADER, HEADER_RULES, HEADER_START, block, region, snapshot
+from packs import LOCAL, PACKS, Pack, Source, fetch
+
+
+def sets(text):
+    return {n for n in text.split(',') if n}
+
+
+def apply(args, found):
+    """The packs, and the optional doc sets each should have, once the command has run."""
+    packs = list(found.packs)
+    names = [p.name for p in packs]
+    picked = {p.name: set(found.installed.get(p.name, [])) for p in packs}
+    if args.command == 'add':
+        if not re.fullmatch(r'[A-Za-z0-9._-]+', args.name) or args.name == HEADER:
+            sys.exit(f'sync: {args.name} can\'t name a pack. Use letters, digits, dots, dashes and underscores.')
+        if args.name in names:
+            sys.exit(f'sync: {args.repo} already has a pack named {args.name}.')
+        if args.origin == LOCAL:
+            if args.ref:
+                sys.exit('sync: a pack in this repo syncs from its working tree, so it takes no --ref.')
+            ref = None
+        else:
+            ref = origins.pin(args.origin, args.ref) if args.ref else origins.tip(args.origin)
+        packs.append(Pack(args.name, args.origin, args.path, ref))
+        picked[args.name] = sets(args.docs)
+    named = [args.name] if args.command in ('remove', 'docs') else getattr(args, 'names', [])
+    unknown = [n for n in named if n not in names]
+    if unknown:
+        sys.exit(f'sync: {args.repo} has no pack named {", ".join(unknown)}. '
+                 f'Its packs: {", ".join(names) or "none"}.')
+    if args.command == 'remove':
+        packs = [p for p in packs if p.name != args.name]
+    if args.command == 'docs':
+        picked[args.name] = sets(args.sets)
+    if args.command == 'update':
+        if args.ref and len(named) != 1:
+            sys.exit('sync: --ref pins one pack, so name exactly one.')
+        for i, pack in enumerate(packs):
+            if pack.name not in (named or names):
+                continue
+            if pack.origin == LOCAL:
+                if args.ref:
+                    sys.exit(f'sync: the {pack.name} pack syncs from this repo\'s working tree, so it takes no --ref.')
+                continue
+            packs[i] = pack._replace(ref=origins.pin(pack.origin, args.ref) if args.ref
+                                     else origins.latest(pack.origin, pack.ref))
+    return packs, picked
+
+
+def show(sources, picked):
+    for source in sources:
+        pack = source.pack
+        print(f'{pack.name}  {pack.origin}' + f'  {pack.path}' * bool(pack.path) + f' @ {pack.ref}' * bool(pack.ref))
+        for name in source.available():
+            fields = source.front(name)
+            if fields.get('tier') == 'required':
+                print(f'  [x] {name} (required): {fields["when"]}')
+            else:
+                print(f'  [{"x" if name in picked[pack.name] else " "}] {name}: {fields["when"]}')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('repo', type=Path)
-    action = parser.add_mutually_exclusive_group()
-    action.add_argument('--docs', help='comma-separated optional doc sets to install, replacing the installed ones; '
-                                       'leave it out to keep them. Only for a repo with one pack')
-    action.add_argument('--list', action='store_true',
-                        help='list the doc sets, marking the installed ones. Only for a repo with one pack')
-    parser.add_argument('--update', action='store_true',
-                        help="move each pack pinned to a commit to its origin's latest commit")
     parser.add_argument('--workspace', action='store_true',
                         help='sync the folder above the repos, which gets no CLAUDE.md and needs no git repo')
+    commands = parser.add_subparsers(dest='command', metavar='command',
+                                     description='leave out the command to resync every pack at its pinned ref')
+    add = commands.add_parser('add', help="install a pack, pinned to its origin's latest commit or to --ref")
+    add.add_argument('name', help='what to call the pack in AGENTS.md and docs/agents/packs/')
+    add.add_argument('origin', help='a git URL, or . for a folder in the synced repo itself')
+    add.add_argument('--path', default='', help='the folder in the origin holding the pack, if not its root')
+    add.add_argument('--ref', help='a tag or commit to pin the pack to')
+    add.add_argument('--docs', default='', help='comma-separated optional doc sets to install')
+    remove = commands.add_parser('remove', help='uninstall a pack')
+    remove.add_argument('name')
+    update = commands.add_parser('update', help='move pinned packs on: one pinned to a commit to the tip of its '
+                                                "origin's default branch, one pinned to a release tag to the newest "
+                                                'release in its series')
+    update.add_argument('names', nargs='*', help='the packs to update; all of them if left out')
+    update.add_argument('--ref', help='a tag or commit to pin the one named pack to instead')
+    docs = commands.add_parser('docs', help="replace a pack's optional doc sets")
+    docs.add_argument('name')
+    docs.add_argument('sets', help="comma-separated optional doc sets, or '' for none")
+    commands.add_parser('list', help='list the packs and their doc sets, marking the installed ones')
     args = parser.parse_args()
     repo = args.repo
     if not repo.is_dir():
@@ -37,24 +108,12 @@ def main():
                  'or --workspace for the folder above the repos.')
 
     found = region(repo)
-    packs = found.packs or [own_pack(repo)]
-    if (args.list or args.docs is not None) and len(packs) > 1:
-        sys.exit(f'sync: {repo} has more than one pack, so --docs and --list can\'t tell which one you mean.')
-    if args.update:
-        packs = [p._replace(ref=origins.latest(p.origin)) if p.ref else p for p in packs]
+    packs, picked = apply(args, found)
 
     with contextlib.ExitStack() as stack:
         sources = [Source(p, fetch(repo, p, stack)) for p in packs]
-
-        if args.list:
-            source, = sources
-            current = found.installed.get(source.pack.name, [])
-            for name in source.available():
-                fields = source.front(name)
-                if fields.get('tier') == 'required':
-                    print(f'[x] {name} (required): {fields["when"]}')
-                else:
-                    print(f'[{"x" if name in current else " "}] {name}: {fields["when"]}')
+        if args.command == 'list':
+            show(sources, picked)
             return
 
         claude_md = repo / 'CLAUDE.md'
@@ -69,18 +128,19 @@ def main():
         chosen = {}
         for source in sources:
             name = source.pack.name
-            picked = ({n for n in args.docs.split(',') if n} if args.docs is not None
-                      else set(found.installed.get(name, [])))
-            unknown = sorted(n for n in picked if n not in source.available())
+            unknown = sorted(n for n in picked[name] if n not in source.available())
             if unknown:
                 sys.exit(f'sync: {name} has no doc set named {", ".join(unknown)}. '
                          f'Available: {", ".join(source.available()) or "none"}. Choose from those with --docs.')
-            chosen[name] = sorted(picked | set(source.required()))
+            chosen[name] = sorted(picked[name] | set(source.required()))
         bodies = {s.pack.name: s.body(chosen[s.pack.name]) for s in sources}
         starts = {s.pack.name: s.pack.start() for s in sources}
 
         if found.stale and (repo / found.stale).exists():
             shutil.rmtree(repo / found.stale)
+        for gone in {p.name for p in found.packs} - {p.name for p in packs}:
+            if (repo / PACKS / gone).exists():
+                shutil.rmtree(repo / PACKS / gone)
         blocks = [block(HEADER_START, HEADER_RULES)]
         for source in sources:
             synced = repo / source.pack.synced

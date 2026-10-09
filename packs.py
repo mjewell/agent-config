@@ -8,7 +8,7 @@ from typing import NamedTuple, Optional
 import origins
 
 SOURCE = Path(__file__).resolve().parent
-# Until packs can be added by name, a repo with no pack gets the one in this checkout, named after its folder.
+# Blocks from before packs had origins migrate to the pack in this checkout, named after its folder.
 PACK = SOURCE.name
 PACK_PATH = 'context'
 PACKS = Path('docs/agents/packs')

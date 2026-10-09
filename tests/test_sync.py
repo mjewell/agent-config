@@ -67,6 +67,11 @@ class SyncCase(unittest.TestCase):
     def doc_set(self, name, files):
         return self.publish({f'{name}/{path}': text for path, text in files.items()})
 
+    def tag(self, name, checkout=None):
+        checkout = checkout or self.source
+        git(checkout, 'tag', name)
+        git(checkout, 'push', '--quiet', 'origin', name)
+
     def start(self, ref=None):
         ref = ref or git(self.source, 'rev-parse', 'HEAD')
         return f'<!-- context-packs:start agent-config from={self.origin} path=context ref={ref} -->\n'
@@ -79,19 +84,18 @@ class SyncCase(unittest.TestCase):
         return subprocess.run([sys.executable, str(self.source / 'sync.py'), str(repo or self.repo), *args],
                               text=True, capture_output=True, timeout=30, env=self.env)
 
+    def add(self, *args):
+        return self.sync('add', 'agent-config', str(self.origin), '--path', 'context', *args)
+
 
 class SyncTests(SyncCase):
-    def test_fresh_repo_gets_the_header_and_the_pack_pinned_to_the_checkouts_commit(self):
-        self.share('Prefer small PRs.\n')
-
+    def test_fresh_repo_gets_agents_md_holding_only_the_header(self):
         result = self.sync()
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules())
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(), HEADER)
 
     def test_fresh_repo_gets_claude_md_linked_to_agents_md(self):
-        self.share('Prefer small PRs.\n')
-
         result = self.sync()
 
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -99,20 +103,19 @@ class SyncTests(SyncCase):
 
     def test_block_edited_in_the_repo_stops_the_sync_untouched(self):
         self.share('Prefer small PRs.\n')
-        self.sync()
+        self.add()
         agents_md = self.repo / 'AGENTS.md'
         edited = agents_md.read_text().replace('small PRs', 'tiny PRs')
         agents_md.write_text(edited)
         self.share('Prefer small PRs.\nWrite tests first.\n')
 
-        result = self.sync('--update')
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('AGENTS.md', result.stderr)
         self.assertEqual(agents_md.read_text(), edited)
 
     def test_header_block_edited_in_the_repo_stops_the_sync_untouched(self):
-        self.share('Prefer small PRs.\n')
         self.sync()
         agents_md = self.repo / 'AGENTS.md'
         edited = agents_md.read_text().replace('never here', 'rarely here')
@@ -125,7 +128,6 @@ class SyncTests(SyncCase):
         self.assertEqual(agents_md.read_text(), edited)
 
     def test_agents_md_without_blocks_stops_and_shows_the_lines_to_add(self):
-        self.share('Prefer small PRs.\n')
         agents_md = self.repo / 'AGENTS.md'
         agents_md.write_text('# Repo\n')
 
@@ -136,7 +138,6 @@ class SyncTests(SyncCase):
         self.assertEqual(agents_md.read_text(), '# Repo\n')
 
     def test_claude_md_that_is_not_the_link_stops_the_sync_untouched(self):
-        self.share('Prefer small PRs.\n')
         (self.repo / 'CLAUDE.md').write_text('Old rules.\n')
 
         result = self.sync()
@@ -146,7 +147,6 @@ class SyncTests(SyncCase):
         self.assertEqual(sorted(p.name for p in self.repo.iterdir()), ['.git', 'CLAUDE.md'])
 
     def test_missing_repo_folder_stops_the_sync(self):
-        self.share('Prefer small PRs.\n')
         missing = self.repo / 'not-a-repo'
 
         result = self.sync(repo=missing)
@@ -155,7 +155,6 @@ class SyncTests(SyncCase):
         self.assertIn(f'sync: {missing} is not a folder', result.stderr)
 
     def test_folder_that_is_not_a_repo_root_stops_the_sync_untouched(self):
-        self.share('Prefer small PRs.\n')
         shutil.rmtree(self.repo / '.git')
 
         result = self.sync()
@@ -166,7 +165,7 @@ class SyncTests(SyncCase):
 
     def test_pack_block_repeated_stops_the_sync_untouched(self):
         self.share('Prefer small PRs.\n')
-        self.sync()
+        self.add()
         agents_md = self.repo / 'AGENTS.md'
         pack = agents_md.read_text()[len(HEADER) + 1:]
         doubled = agents_md.read_text() + '\n' + pack
@@ -192,7 +191,7 @@ class SyncTests(SyncCase):
 
     def test_text_between_blocks_stops_the_sync_untouched(self):
         self.share('Prefer small PRs.\n')
-        self.sync()
+        self.add()
         agents_md = self.repo / 'AGENTS.md'
         split = agents_md.read_text().replace(HEADER + '\n', HEADER + '\nUse pnpm.\n\n')
         agents_md.write_text(split)
@@ -204,7 +203,6 @@ class SyncTests(SyncCase):
         self.assertEqual(agents_md.read_text(), split)
 
     def test_pack_folder_without_a_block_stops_the_sync_and_names_it(self):
-        self.share('Prefer small PRs.\n')
         self.sync()
         stray = self.repo / 'docs' / 'agents' / 'packs' / 'acme' / 'index.md'
         stray.parent.mkdir(parents=True)
@@ -218,7 +216,7 @@ class SyncTests(SyncCase):
 
     def test_shared_rules_without_a_final_newline_still_resync(self):
         self.share('Prefer small PRs.')
-        self.sync()
+        self.add()
 
         result = self.sync()
 
@@ -226,7 +224,6 @@ class SyncTests(SyncCase):
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules())
 
     def test_agents_md_with_crlf_line_endings_stops_the_sync_untouched(self):
-        self.share('Prefer small PRs.\n')
         agents_md = self.repo / 'AGENTS.md'
         crlf = ('# Repo\n\n' + EMPTY_HEADER).replace('\n', '\r\n')
         agents_md.write_bytes(crlf.encode())
@@ -238,21 +235,87 @@ class SyncTests(SyncCase):
         self.assertEqual(agents_md.read_bytes(), crlf.encode())
 
     def test_pasted_empty_header_block_gets_filled(self):
-        self.share('Prefer small PRs.\n')
         agents_md = self.repo / 'AGENTS.md'
         agents_md.write_text('# Repo\n\n' + EMPTY_HEADER + '\nUse pnpm.\n')
 
         result = self.sync()
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(agents_md.read_text(), '# Repo\n\n' + self.rules() + '\nUse pnpm.\n')
+        self.assertEqual(agents_md.read_text(), '# Repo\n\n' + HEADER + '\nUse pnpm.\n')
+
+
+class AddRemoveTests(SyncCase):
+    def setUp(self):
+        super().setUp()
+        self.share('Prefer small PRs.\n')
+
+    def test_add_installs_the_pack_pinned_to_its_origins_latest_commit(self):
+        result = self.add()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules())
+
+    def test_add_with_a_ref_pins_the_pack_there(self):
+        first = git(self.source, 'rev-parse', 'HEAD')
+        self.share('Prefer small PRs.\nWrite tests first.\n')
+
+        result = self.add('--ref', first[:7])
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules(first))
+
+    def test_add_with_a_branch_as_the_ref_stops_untouched(self):
+        result = self.add('--ref', 'main')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('branch', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
+
+    def test_add_of_a_name_already_installed_stops_untouched(self):
+        self.add()
+        before = (self.repo / 'AGENTS.md').read_text()
+
+        result = self.add()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('already has', result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(), before)
+
+    def test_add_of_a_pack_in_the_repo_itself_syncs_its_working_tree(self):
+        (self.repo / 'team-rules').mkdir()
+        (self.repo / 'team-rules' / 'agents.md').write_text('Use pnpm.\n')
+
+        result = self.sync('add', 'team', '.', '--path', 'team-rules')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(),
+                         HEADER + '\n<!-- context-packs:start team from=. path=team-rules -->\nUse pnpm.\n'
+                         '<!-- context-packs:end sha256:8deb5dab0c1e -->\n')
+
+    def test_remove_drops_the_packs_block_and_docs(self):
+        self.doc_set('testing', {'index.md': '---\nwhen: Writing tests\ntier: required\n---\nTest behavior.\n'})
+        self.add()
+
+        result = self.sync('remove', 'agent-config')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(), HEADER)
+        self.assertFalse((self.repo / 'docs' / 'agents' / 'packs').exists())
+
+    def test_remove_of_a_pack_not_installed_stops(self):
+        self.sync()
+
+        result = self.sync('remove', 'acme')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('acme', result.stderr)
 
 
 class PinningTests(SyncCase):
     def setUp(self):
         super().setUp()
         self.pinned = self.share('Prefer small PRs.\n')
-        self.sync()
+        self.add()
         self.agents_md = self.repo / 'AGENTS.md'
 
     def test_plain_resync_keeps_the_pinned_rules_after_the_pack_moves_on(self):
@@ -267,7 +330,7 @@ class PinningTests(SyncCase):
         self.agents_md.write_text('# Repo\n\n' + self.agents_md.read_text() + '\nUse pnpm.\n')
         latest = self.share('Prefer small PRs.\nWrite tests first.\n')
 
-        result = self.sync('--update')
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.agents_md.read_text(),
@@ -295,53 +358,87 @@ class PinningTests(SyncCase):
         self.assertIn('ref=', result.stderr)
         self.assertEqual(self.agents_md.read_text(), unpinned)
 
+    def test_update_with_a_ref_pins_the_pack_there(self):
+        self.share('Prefer small PRs.\nWrite tests first.\n')
+        self.tag('v1.0.0')
 
-class LocalPackTests(SyncCase):
-    """A pack in the synced repo itself, such as agent-config's own, which syncs from the working tree."""
+        result = self.sync('update', 'agent-config', '--ref', 'v1.0.0')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(self.start('v1.0.0') + 'Prefer small PRs.\nWrite tests first.\n', self.agents_md.read_text())
+
+    def test_update_with_a_ref_needs_exactly_one_pack(self):
+        before = self.agents_md.read_text()
+
+        result = self.sync('update', '--ref', self.pinned)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('one pack', result.stderr)
+        self.assertEqual(self.agents_md.read_text(), before)
+
+    def test_update_of_a_pack_not_installed_stops(self):
+        result = self.sync('update', 'acme')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('acme', result.stderr)
+
+
+class VersionTests(SyncCase):
+    """A pack pinned to a tag follows the newest release in its tag's series."""
 
     def setUp(self):
         super().setUp()
         self.share('Prefer small PRs.\n')
+        self.tag('v1.2.0')
+        self.add('--ref', 'v1.2.0')
         self.agents_md = self.repo / 'AGENTS.md'
-        self.agents_md.write_text(EMPTY_HEADER + '\n<!-- context-packs:start team from=. path=team-rules -->\n'
-                                  + EMPTY_END)
 
-    def test_local_pack_syncs_from_the_working_tree_even_on_update(self):
-        (self.repo / 'team-rules').mkdir()
-        (self.repo / 'team-rules' / 'agents.md').write_text('Use pnpm.\n')
+    def test_add_with_a_tag_pins_the_pack_to_the_tag(self):
+        self.assertEqual(self.agents_md.read_text(), self.rules('v1.2.0'))
 
-        result = self.sync('--update')
+    def test_update_moves_to_the_newest_release_in_the_series(self):
+        self.share('Prefer small PRs.\nWrite tests first.\n')
+        self.tag('v1.9.0')
+        self.tag('v1.10.0')
+        self.share('Prefer tiny PRs.\n')
+        self.tag('v2.0.0-rc1')
+        self.tag('acme-v9.0.0')
+
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.agents_md.read_text(),
-                         HEADER + '\n<!-- context-packs:start team from=. path=team-rules -->\nUse pnpm.\n'
-                         '<!-- context-packs:end sha256:8deb5dab0c1e -->\n')
+        self.assertIn(self.start('v1.10.0') + 'Prefer small PRs.\nWrite tests first.\n', self.agents_md.read_text())
 
-    def test_local_pack_whose_folder_is_missing_stops_the_sync(self):
-        result = self.sync()
+    def test_update_keeps_the_tag_when_no_release_is_newer(self):
+        self.share('Prefer tiny PRs.\n')
 
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('team-rules', result.stderr)
+        result = self.sync('update')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.agents_md.read_text(), self.rules('v1.2.0'))
 
 
 class SeveralPacksTests(SyncCase):
     def setUp(self):
         super().setUp()
         self.share('Prefer small PRs.\n')
-        self.sync()
+        self.add()
         self.acme_origin, self.acme = self.remote('acme')
         self.acme_ref = self.publish({
             'agents.md': 'Use acme.\n',
             'deploy/index.md': '---\nwhen: Deploying\ntier: required\n---\nShip it.\n',
+            'billing/index.md': '---\nwhen: Editing billing\n---\nCharge once.\n',
         }, checkout=self.acme, folder='plugins/x')
         self.agents_md = self.repo / 'AGENTS.md'
-        self.agents_md.write_text(self.agents_md.read_text() + '\n' + self.acme_start(self.acme_ref) + EMPTY_END)
+
+    def add_acme(self, *args):
+        return self.sync('add', 'acme', str(self.acme_origin), '--path', 'plugins/x', *args)
 
     def acme_start(self, ref):
         return f'<!-- context-packs:start acme from={self.acme_origin} path=plugins/x ref={ref} -->\n'
 
-    def test_every_pack_block_syncs_from_its_own_origin(self):
-        result = self.sync()
+    def test_added_pack_gets_its_own_block_after_the_others(self):
+        result = self.add_acme()
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.agents_md.read_text(),
@@ -352,30 +449,50 @@ class SeveralPacksTests(SyncCase):
                          '---\nwhen: Deploying\ntier: required\n---\nShip it.\n')
 
     def test_update_moves_every_pinned_pack(self):
+        self.add_acme()
         latest = self.share('Prefer small PRs.\nWrite tests first.\n')
         acme_latest = self.publish({'agents.md': 'Use acme v2.\n'}, checkout=self.acme, folder='plugins/x')
 
-        result = self.sync('--update')
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         text = self.agents_md.read_text()
         self.assertIn(self.start(latest), text)
         self.assertIn(self.acme_start(acme_latest) + 'Use acme v2.\n', text)
 
-    def test_choosing_doc_sets_with_several_packs_stops_the_sync(self):
-        before = self.agents_md.read_text()
+    def test_update_by_name_moves_only_that_pack(self):
+        self.add_acme()
+        self.share('Prefer small PRs.\nWrite tests first.\n')
+        acme_latest = self.publish({'agents.md': 'Use acme v2.\n'}, checkout=self.acme, folder='plugins/x')
 
-        result = self.sync('--docs', 'deploy')
+        result = self.sync('update', 'acme')
 
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('more than one pack', result.stderr)
-        self.assertEqual(self.agents_md.read_text(), before)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = self.agents_md.read_text()
+        self.assertIn(self.rules(git(self.source, 'rev-parse', 'HEAD~1')), text)
+        self.assertIn(self.acme_start(acme_latest), text)
 
-    def test_listing_doc_sets_with_several_packs_stops(self):
-        result = self.sync('--list')
+    def test_choosing_doc_sets_changes_only_the_named_pack(self):
+        self.add_acme()
 
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('more than one pack', result.stderr)
+        result = self.sync('docs', 'acme', 'billing')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(p.name for p in (self.repo / 'docs' / 'agents' / 'packs' / 'acme').iterdir()),
+                         ['billing', 'deploy'])
+        self.assertTrue(self.agents_md.read_text().startswith(self.rules()))
+
+    def test_list_shows_every_pack_and_its_doc_sets(self):
+        self.add_acme('--docs', 'billing')
+
+        result = self.sync('list')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout,
+                         f'agent-config  {self.origin}  context @ {git(self.source, "rev-parse", "HEAD")}\n'
+                         f'acme  {self.acme_origin}  plugins/x @ {self.acme_ref}\n'
+                         '  [x] billing: Editing billing\n'
+                         '  [x] deploy (required): Deploying\n')
 
 
 class DocSetTests(SyncCase):
@@ -390,7 +507,7 @@ class DocSetTests(SyncCase):
         self.synced = self.repo / 'docs' / 'agents' / 'packs' / 'agent-config'
 
     def test_chosen_doc_sets_are_copied_in_and_listed_in_the_block(self):
-        result = self.sync('--docs', 'typescript,skills')
+        result = self.add('--docs', 'typescript,skills')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.synced / 'typescript' / 'react.md').read_text(), 'Use function components.\n')
@@ -403,35 +520,35 @@ class DocSetTests(SyncCase):
                       (self.repo / 'AGENTS.md').read_text())
 
     def test_update_keeps_the_installed_doc_sets_and_updates_them(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
         self.doc_set('skills', {'index.md': '---\nwhen: Editing `**/SKILL.md`\n---\nKeep skills shorter.\n'})
 
-        result = self.sync('--update')
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sorted(p.name for p in self.synced.iterdir()), ['skills'])
         self.assertIn('Keep skills shorter.', (self.synced / 'skills' / 'index.md').read_text())
 
     def test_doc_sets_left_out_of_the_choice_are_removed(self):
-        self.sync('--docs', 'typescript,skills')
+        self.add('--docs', 'typescript,skills')
 
-        result = self.sync('--docs', 'skills')
+        result = self.sync('docs', 'agent-config', 'skills')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sorted(p.name for p in self.synced.iterdir()), ['skills'])
         self.assertNotIn('typescript', (self.repo / 'AGENTS.md').read_text())
 
     def test_choosing_no_doc_sets_removes_the_table_and_the_folder(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
 
-        result = self.sync('--docs', '')
+        result = self.sync('docs', 'agent-config', '')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.repo / 'docs' / 'agents' / 'packs').exists())
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules())
 
     def test_synced_doc_edited_in_the_repo_stops_the_sync_untouched(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
         doc = self.synced / 'skills' / 'index.md'
         doc.write_text('Edited here.\n')
         before = (self.repo / 'AGENTS.md').read_text()
@@ -444,7 +561,7 @@ class DocSetTests(SyncCase):
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), before)
 
     def test_unknown_doc_set_stops_the_sync_and_names_the_available_ones(self):
-        result = self.sync('--docs', 'python')
+        result = self.add('--docs', 'python')
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('python', result.stderr)
@@ -452,10 +569,10 @@ class DocSetTests(SyncCase):
         self.assertFalse((self.repo / 'AGENTS.md').exists())
 
     def test_installed_doc_set_gone_from_the_pack_stops_the_update(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
         self.publish({'skills': None})
 
-        result = self.sync('--update')
+        result = self.sync('update')
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('skills', result.stderr)
@@ -464,13 +581,13 @@ class DocSetTests(SyncCase):
     def test_doc_set_without_a_when_line_stops_the_sync(self):
         self.doc_set('python', {'index.md': 'Use uv.\n'})
 
-        result = self.sync('--docs', 'python')
+        result = self.add('--docs', 'python')
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('context/python/index.md', result.stderr)
 
     def test_stray_file_in_the_synced_folder_stops_the_sync_and_names_it(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
         (self.synced / '.DS_Store').write_text('')
 
         result = self.sync()
@@ -479,22 +596,17 @@ class DocSetTests(SyncCase):
         self.assertIn('docs/agents/packs/agent-config/.DS_Store is not a doc set', result.stderr)
         self.assertTrue((self.synced / '.DS_Store').exists())
 
-    def test_list_with_docs_is_rejected(self):
-        result = self.sync('--list', '--docs', 'skills')
-
-        self.assertEqual(result.returncode, 2)
-        self.assertFalse((self.repo / 'AGENTS.md').exists())
-
     def test_list_shows_every_doc_set_and_marks_the_installed_ones(self):
-        self.sync('--docs', 'skills')
+        self.add('--docs', 'skills')
         before = (self.repo / 'AGENTS.md').read_text()
 
-        result = self.sync('--list')
+        result = self.sync('list')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout,
-                         '[x] skills: Editing `**/SKILL.md`\n'
-                         '[ ] typescript: Editing `**/*.ts`\n')
+                         f'agent-config  {self.origin}  context @ {git(self.source, "rev-parse", "HEAD")}\n'
+                         '  [x] skills: Editing `**/SKILL.md`\n'
+                         '  [ ] typescript: Editing `**/*.ts`\n')
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), before)
 
 
@@ -507,7 +619,7 @@ class RequiredDocSetTests(SyncCase):
         self.synced = self.repo / 'docs' / 'agents' / 'packs' / 'agent-config'
 
     def test_required_sets_are_installed_and_listed_without_being_chosen(self):
-        result = self.sync()
+        result = self.add()
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.synced / 'testing' / 'index.md').read_text(),
@@ -516,25 +628,26 @@ class RequiredDocSetTests(SyncCase):
                       (self.repo / 'AGENTS.md').read_text())
 
     def test_required_sets_stay_when_no_doc_sets_are_chosen(self):
-        self.sync('--docs', 'typescript')
+        self.add('--docs', 'typescript')
 
-        result = self.sync('--docs', '')
+        result = self.sync('docs', 'agent-config', '')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sorted(p.name for p in self.synced.iterdir()), ['testing'])
 
     def test_list_marks_the_required_sets(self):
-        result = self.sync('--list')
+        self.add()
+
+        result = self.sync('list')
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout,
-                         '[x] testing (required): Writing tests\n'
-                         '[ ] typescript: Editing `**/*.ts`\n')
+        self.assertTrue(result.stdout.endswith('  [x] testing (required): Writing tests\n'
+                                               '  [ ] typescript: Editing `**/*.ts`\n'), result.stdout)
 
     def test_unknown_tier_stops_the_sync(self):
         self.doc_set('python', {'index.md': '---\nwhen: Editing `**/*.py`\ntier: recommended\n---\n'})
 
-        result = self.sync()
+        result = self.add()
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('context/python/index.md', result.stderr)
@@ -616,12 +729,11 @@ class MigrationTests(SyncCase):
         self.assertEqual(self.agents_md.read_text(), both)
 
     def test_list_marks_the_doc_sets_installed_before_the_migration(self):
-        result = self.sync('--list')
+        result = self.sync('list')
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout,
-                         '[x] skills: Editing `**/SKILL.md`\n'
-                         '[ ] typescript: Editing `**/*.ts`\n')
+        self.assertTrue(result.stdout.endswith('  [x] skills: Editing `**/SKILL.md`\n'
+                                               '  [ ] typescript: Editing `**/*.ts`\n'), result.stdout)
 
 
 class WorkspaceTests(SyncCase):
@@ -630,8 +742,8 @@ class WorkspaceTests(SyncCase):
         self.share('Prefer small PRs.\n')
         shutil.rmtree(self.repo / '.git')
 
-    def test_workspace_gets_the_rules_but_no_claude_md(self):
-        result = self.sync('--workspace')
+    def test_workspace_gets_the_packs_but_no_claude_md(self):
+        result = self.sync('--workspace', 'add', 'agent-config', str(self.origin), '--path', 'context')
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), self.rules())

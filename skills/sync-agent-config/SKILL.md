@@ -15,7 +15,7 @@ Done when the target repo's agent-config block and synced docs match agent-confi
 3. Make sure agent-config is on `main` with nothing uncommitted that the sync copies, since the sync copies the working tree:
    ```bash
    git -C <agent-config> branch --show-current
-   git -C <agent-config> status --porcelain -- shared context sync.py
+   git -C <agent-config> status --porcelain -- context sync.py
    ```
    Unless that prints `main` and nothing else, stop and show the user. Otherwise pull, and if the pull fails, stop and show the error:
    ```bash

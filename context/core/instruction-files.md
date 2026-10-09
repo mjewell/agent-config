@@ -2,7 +2,7 @@
 
 ## Where a rule goes
 
-General rules live in mjewell/agent-config: edit them there when that repo is available, otherwise give me the exact text to add. A rule that applies from the first turn or to most tasks goes inline in `shared/instructions.md`. One needed only for some kind of task goes in `shared/docs/`, with a row in the general docs table in `shared/instructions.md`. One that depends on a repo's stack or kind of project, where a repo might want something different, goes in an opt-in doc set under `context/`.
+General rules live in mjewell/agent-config: edit them there when that repo is available, otherwise give me the exact text to add. A rule that applies from the first turn or to most tasks goes inline in `context/agents.md`. One needed only for some kind of task goes in `context/core/`, with a row in the general docs table in `context/agents.md`. One that depends on a repo's stack or kind of project, where a repo might want something different, goes in an opt-in doc set, `context/<name>/`.
 
 Project-specific rules go in the repo's AGENTS.md, outside the agent-config block, or in its context docs, and cover only what's structurally unique to that project — its architecture, commands, and environment quirks such as a test setup that can't run — never general working rules. Instruction files state the current rule or fact, never the history of what changed.
 

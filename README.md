@@ -8,7 +8,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 | Session | Where its rules come from |
 |---|---|
-| Started in the workspace | The workspace's `AGENTS.md`, a link to `shared/instructions.md`, and its `docs/agents/synced/core`, a link to `shared/docs`, so both are always current and never synced. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
+| Started in the workspace | The workspace's `AGENTS.md`, a link to `context/agents.md`, and its `docs/agents/synced/core`, a link to `context/core`, so both are always current and never synced. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
 | Started inside a repo | The repo's `AGENTS.md` only |
 | Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
 
@@ -26,8 +26,8 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
    ```bash
    cd ~/src/agent-config
    mkdir -p ~/.claude/skills ~/.agents/skills ~/.config/git ~/.gemini/config ~/src/docs/agents/synced
-   ln -sf "$PWD/shared/instructions.md" ~/src/AGENTS.md
-   ln -sfn "$PWD/shared/docs" ~/src/docs/agents/synced/core
+   ln -sf "$PWD/context/agents.md" ~/src/AGENTS.md
+   ln -sfn "$PWD/context/core" ~/src/docs/agents/synced/core
    ln -sf "$PWD/laptop/claude/settings.json" ~/.claude/settings.json
    ln -sf "$PWD/laptop/git/config" ~/.config/git/config
    ln -sf "$PWD/laptop/git/ignore" ~/.config/git/ignore
@@ -71,7 +71,7 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 ## Change the shared rules
 
-Edit `shared/` or `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
+Edit `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py` on the repo; it doesn't commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
@@ -79,12 +79,20 @@ The sync stops without changing anything when the block or a synced doc was edit
 
 ## Docs
 
-Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the shared block small. There are two kinds:
+Everything synced lives in `context/`, laid out like what each repo receives:
 
-- **General docs** are your own working standards, such as how to write tests or PRs. Every repo gets them. Each is a file in `shared/docs/` with a row in the general docs table in `shared/instructions.md`, and the sync stops if a file and its row don't match. They're copied to each repo's `docs/agents/synced/core/`, and the workspace links to them.
-- **Opt-in doc sets** depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo chooses its own.
+| In agent-config | In each repo |
+|---|---|
+| `context/agents.md` | The block in `AGENTS.md` |
+| `context/core/` | `docs/agents/synced/core/`, always installed |
+| `context/<name>/` | `docs/agents/synced/<name>/`, if the repo chose it |
 
-An opt-in doc set lives in `context/<name>/`, and its `index.md` is the entry point, starting with front matter saying when an agent should read it:
+Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the block small. There are two kinds:
+
+- **General docs** are your own working standards, such as how to write tests or PRs. Every repo gets them, and the workspace links to them. Each is a file in `context/core/` with a row in the general docs table in `context/agents.md`, and the sync stops if a file and its row don't match.
+- **Opt-in doc sets** depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo chooses its own, and the workspace gets none.
+
+An opt-in doc set's `index.md` is the entry point, starting with front matter saying when an agent should read it:
 
 ```markdown
 ---

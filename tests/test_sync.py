@@ -8,7 +8,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'sync.py'
 
-START = '<!-- agent-config:start (synced from shared/ in mjewell/agent-config; edit it there, not here) -->\n'
+START = '<!-- agent-config:start (synced from context/ in mjewell/agent-config; edit it there, not here) -->\n'
 
 
 class SyncCase(unittest.TestCase):
@@ -18,13 +18,13 @@ class SyncCase(unittest.TestCase):
         root = Path(temp.name)
         # A throwaway agent-config checkout, so tests control the shared content.
         self.source = root / 'agent-config'
-        (self.source / 'shared').mkdir(parents=True)
+        (self.source / 'context').mkdir(parents=True)
         shutil.copy(SCRIPT, self.source / 'sync.py')
         self.repo = root / 'repo'
         (self.repo / '.git').mkdir(parents=True)
 
     def share(self, instructions):
-        (self.source / 'shared' / 'instructions.md').write_text(instructions)
+        (self.source / 'context' / 'agents.md').write_text(instructions)
 
     def doc_set(self, name, files):
         for path, text in files.items():
@@ -310,7 +310,7 @@ class GeneralDocTests(SyncCase):
         self.core = self.repo / 'docs' / 'agents' / 'synced' / 'core'
 
     def general_doc(self, name, text):
-        file = self.source / 'shared' / 'docs' / name
+        file = self.source / 'context' / 'core' / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text)
 

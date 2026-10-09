@@ -2,7 +2,7 @@
 
 Shared agent rules and docs for mjewell's repos, and the script that syncs them in. See README.md for how it fits together.
 
-<!-- agent-config:start (synced from shared/ in mjewell/agent-config; edit it there, not here) -->
+<!-- agent-config:start (synced from context/ in mjewell/agent-config; edit it there, not here) -->
 ## Collaboration
 
 I'm an experienced full-stack engineer, expert in TypeScript and React — skip basic explanations unless I ask.
@@ -80,12 +80,12 @@ Before any write to an external system — `git push`, PRs and PR edits, comment
 Exception: scheduled routines whose configuration I approved at creation may push branches and open draft PRs in their configured repos. Everything else still needs approval.
 
 Edit only files I own. Plugins, synced skills, and installed dependencies belong to someone else: report a problem in one, and leave the file alone.
-<!-- agent-config:end sha256:25f2c76f4775 -->
+<!-- agent-config:end sha256:ba8dcef10a12 -->
 
 ## Project
 
-- The shared rules live in `shared/`: inline rules in `shared/instructions.md`, general docs in `shared/docs/`. Opt-in doc sets live in `context/`.
-- This repo syncs itself. After changing `shared/`, `context/` or `sync.py`, run `./sync.py .` and commit the result with the change; the tests fail until you do.
+- Everything synced lives in `context/`: the rules pasted into each block in `context/agents.md`, general docs every repo gets in `context/core/`, and opt-in doc sets in `context/<name>/`.
+- This repo syncs itself. After changing `context/` or `sync.py`, run `./sync.py .` and commit the result with the change; the tests fail until you do.
 - `sync.py` and its tests use only the Python standard library and run on macOS's system `python3` (3.9).
 - Run the tests with `python3 -m unittest discover tests`.
 

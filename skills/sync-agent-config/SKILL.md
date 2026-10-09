@@ -5,21 +5,34 @@ description: Bring a repo's copy of the shared agent rules (the agent-config blo
 
 # Sync agent config
 
-1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it.
-2. Pull the shared rules:
+Done when the target repo's agent-config block and synced docs match agent-config's `main`, it installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
+
+1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. The workspace folder above the repos, where sessions often start, is never the target: its `AGENTS.md` links straight to the shared rules, so it's always current.
+2. Find the agent-config checkout, `<agent-config>` below. This skill's folder links into it:
    ```bash
-   git -C ~/src/agent-config pull --ff-only
+   git -C <skill-root> rev-parse --show-toplevel
    ```
-   If the pull fails, stop and show the user the error.
-3. From the target repo's root, list the doc sets:
+3. Make sure agent-config is on `main` with nothing uncommitted that the sync copies, since the sync copies the working tree:
    ```bash
-   ~/src/agent-config/sync.py . --list
+   git -C <agent-config> branch --show-current
+   git -C <agent-config> status --porcelain -- shared context sync.py
    ```
-   Each line is `[x] name: when` for an installed set, `[ ] name: when` for one that isn't. No output means agent-config has none: skip to step 5 and run the sync without `--docs`.
-4. Choose the sets. When the user's request already says which to add or remove, apply that to the installed ones. Otherwise show the user every set with its `when` line, mark the installed ones, and ask which the repo should have; keeping the installed ones unchanged is the default answer.
-5. Sync, passing every chosen set, installed ones included, since `--docs` replaces the installed list (`--docs ''` removes them all):
+   Unless that prints `main` and nothing else, stop and show the user. Otherwise pull, and if the pull fails, stop and show the error:
    ```bash
-   ~/src/agent-config/sync.py . --docs typescript,skills
+   git -C <agent-config> pull --ff-only
+   ```
+4. Note what's already changed in the target, so the report can tell the sync's changes apart:
+   ```bash
+   git -C <repo> status --short -- AGENTS.md CLAUDE.md docs/agents/synced
+   ```
+5. Choose the doc sets only when the user's request adds or removes some, or the repo has no `AGENTS.md` yet. Otherwise skip to step 6 and sync without `--docs`, which keeps the installed sets. To choose, list them:
+   ```bash
+   <agent-config>/sync.py <repo> --list
+   ```
+   Each line is `[x] name: when` for an installed set, `[ ] name: when` for one that isn't. Apply the user's requested change to the installed sets, or for a new repo show every set with its `when` line and ask which it should have.
+6. Sync. `--docs` replaces the installed list, so pass every chosen set, installed ones included (`--docs ''` removes them all):
+   ```bash
+   <agent-config>/sync.py <repo> --docs skill-authoring
    ```
    When it exits with an error, show the user the message; it says what to fix.
-6. Report the result from `git status --short -- AGENTS.md CLAUDE.md docs/agents/synced`: no output means the repo was already current. Leave the change uncommitted for the user.
+7. Report what the sync changed, from the same `git status` as step 4: no new changes means the repo was already current. Leave it uncommitted for the user.

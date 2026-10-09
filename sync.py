@@ -40,12 +40,18 @@ def available():
 
 def installed(repo):
     folder = repo / SYNCED
-    return sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
+    if not folder.is_dir():
+        return []
+    for entry in folder.iterdir():
+        if not (entry / 'index.md').is_file():
+            sys.exit(f'sync: {(SYNCED / entry.name).as_posix()} is not a doc set, since it has no index.md. '
+                     'Remove it, then sync again.')
+    return sorted(p.name for p in folder.iterdir())
 
 
 def when(name):
     entry = CONTEXT / name / 'index.md'
-    match = WHEN.match(entry.read_text())
+    match = WHEN.match(entry.read_text(encoding='utf-8'))
     if not match:
         sys.exit(f'sync: {entry.relative_to(SOURCE)} must start with front matter saying when to read it:\n\n'
                  '---\nwhen: Editing `**/*.ts`\n---')
@@ -62,13 +68,16 @@ def table(names):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('repo', type=Path)
-    parser.add_argument('--docs', help='comma-separated doc sets to install, replacing the installed ones; '
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--docs', help='comma-separated doc sets to install, replacing the installed ones; '
                                        'leave it out to keep them')
-    parser.add_argument('--list', action='store_true', help='list the doc sets, marking the installed ones')
+    action.add_argument('--list', action='store_true', help='list the doc sets, marking the installed ones')
     args = parser.parse_args()
     repo = args.repo
     if not repo.is_dir():
         sys.exit(f'sync: {repo} is not a folder')
+    if not (repo / '.git').exists():
+        sys.exit(f'sync: {repo} is not the root of a git repo. Pass the root of the repo to sync.')
 
     if args.list:
         chosen = installed(repo)
@@ -82,19 +91,28 @@ def main():
         sys.exit(f'sync: {claude_md} must be a symlink to AGENTS.md, so every agent reads the same rules. '
                  'Move its contents into AGENTS.md, delete it, then sync again.')
 
-    chosen = sorted({n for n in args.docs.split(',') if n}) if args.docs is not None else installed(repo)
+    current = installed(repo)
+    chosen = sorted({n for n in args.docs.split(',') if n}) if args.docs is not None else current
     unknown = [n for n in chosen if n not in available()]
     if unknown:
         sys.exit(f'sync: agent-config has no doc set named {", ".join(unknown)}. '
                  f'Available: {", ".join(available()) or "none"}. Choose from those with --docs.')
-    body = (SHARED / 'instructions.md').read_text() + table(chosen)
+    rules = (SHARED / 'instructions.md').read_text(encoding='utf-8')
+    # The end marker has to start its own line, or the next sync can't find the block.
+    body = rules + ('' if rules.endswith('\n') else '\n') + table(chosen)
 
     agents_md = repo / 'AGENTS.md'
-    text = agents_md.read_text() if agents_md.exists() else block('')
-    match = BLOCK.search(text)
-    if not match:
+    # Bytes, so Python doesn't quietly turn the repo's CRLF line endings into LF.
+    text = agents_md.read_bytes().decode('utf-8') if agents_md.exists() else block('')
+    if '\r' in text:
+        sys.exit(f'sync: {agents_md} has CRLF line endings. Convert it to LF, then sync again.')
+    matches = list(BLOCK.finditer(text))
+    if not matches:
         sys.exit(f'sync: {agents_md} has no agent-config block. '
                  f'Add these two lines where the shared rules should go, then sync again:\n\n{block("")}')
+    if len(matches) > 1:
+        sys.exit(f'sync: {agents_md} has more than one agent-config block. Delete all but one, then sync again.')
+    match = matches[0]
     if digest(match.group(1), snapshot(repo / SYNCED)) != match.group(2):
         sys.exit(f'sync: {agents_md}: the agent-config block or a doc in {SYNCED} was edited since the last sync. '
                  'Move the change into agent-config or outside them, revert it, then sync again.')
@@ -103,7 +121,8 @@ def main():
         shutil.rmtree(repo / SYNCED)
     for name in chosen:
         shutil.copytree(CONTEXT / name, repo / SYNCED / name)
-    agents_md.write_text(text[:match.start()] + block(body, snapshot(repo / SYNCED)) + text[match.end():])
+    text = text[:match.start()] + block(body, snapshot(repo / SYNCED)) + text[match.end():]
+    agents_md.write_bytes(text.encode('utf-8'))
     if not linked:
         claude_md.symlink_to('AGENTS.md')
 

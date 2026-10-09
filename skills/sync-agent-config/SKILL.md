@@ -7,7 +7,7 @@ description: Bring a repo's copy of the shared agent rules (the agent-config blo
 
 Done when the target repo's agent-config block and synced docs match agent-config's `main`, it installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
 
-1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. The workspace folder above the repos, where sessions often start, is never the target: its `AGENTS.md` links straight to the shared rules, so it's always current.
+1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. The workspace folder above the repos, where sessions often start, is never the target: its `AGENTS.md` links straight to the shared rules, so it's always current. Neither is agent-config itself: it syncs with `./sync.py .` in the same commit as each rule change.
 2. Find the agent-config checkout, `<agent-config>` below. This skill's folder links into it:
    ```bash
    git -C <skill-root> rev-parse --show-toplevel
@@ -32,7 +32,7 @@ Done when the target repo's agent-config block and synced docs match agent-confi
    Each line is `[x] name: when` for an installed set, `[ ] name: when` for one that isn't. Apply the user's requested change to the installed sets, or for a new repo show every set with its `when` line and ask which it should have.
 6. Sync. `--docs` replaces the installed list, so pass every chosen set, installed ones included (`--docs ''` removes them all):
    ```bash
-   <agent-config>/sync.py <repo> --docs skill-authoring
+   <agent-config>/sync.py <repo> --docs typescript
    ```
    When it exits with an error, show the user the message; it says what to fix.
 7. Report what the sync changed, from the same `git status` as step 4: no new changes means the repo was already current. Leave it uncommitted for the user.

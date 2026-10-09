@@ -8,7 +8,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'sync.py'
 
-START = '<!-- agent-config:start (synced from mjewell/agent-config; edit it there, not here) -->\n'
+START = '<!-- agent-config:start (synced from shared/ in mjewell/agent-config; edit it there, not here) -->\n'
 
 
 class SyncCase(unittest.TestCase):
@@ -159,6 +159,18 @@ class SyncTests(SyncCase):
         self.assertIn('CRLF', result.stderr)
         self.assertEqual(agents_md.read_bytes(), crlf.encode())
 
+    def test_block_with_an_older_header_gets_the_current_one(self):
+        self.share('Prefer small PRs.\n')
+        agents_md = self.repo / 'AGENTS.md'
+        agents_md.write_text('<!-- agent-config:start (an older header) -->\n'
+                             '<!-- agent-config:end sha256:e3b0c44298fc -->\n')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(agents_md.read_text(),
+                         START + 'Prefer small PRs.\n<!-- agent-config:end sha256:d3e10247057e -->\n')
+
     def test_pasted_empty_block_gets_filled(self):
         self.share('Prefer small PRs.\n')
         agents_md = self.repo / 'AGENTS.md'
@@ -289,6 +301,68 @@ class DocSetTests(SyncCase):
                          '[x] skills: Editing `**/SKILL.md`\n'
                          '[ ] typescript: Editing `**/*.ts`\n')
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), before)
+
+
+
+class GeneralDocTests(SyncCase):
+    def setUp(self):
+        super().setUp()
+        self.core = self.repo / 'docs' / 'agents' / 'synced' / 'core'
+
+    def general_doc(self, name, text):
+        file = self.source / 'shared' / 'docs' / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+
+    def test_general_docs_are_copied_into_every_repo(self):
+        self.share('| Opening a PR | `docs/agents/synced/core/prs.md` |\n')
+        self.general_doc('prs.md', 'Open PRs as drafts.\n')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.core / 'prs.md').read_text(), 'Open PRs as drafts.\n')
+
+    def test_general_docs_stay_when_no_doc_sets_are_chosen(self):
+        self.share('| Opening a PR | `docs/agents/synced/core/prs.md` |\n')
+        self.general_doc('prs.md', 'Open PRs as drafts.\n')
+        self.doc_set('typescript', {'index.md': '---\nwhen: Editing `**/*.ts`\n---\n'})
+        self.sync('--docs', 'typescript')
+
+        result = self.sync('--docs', '')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(p.name for p in self.core.parent.iterdir()), ['core'])
+
+    def test_list_leaves_out_the_general_docs(self):
+        self.share('| Opening a PR | `docs/agents/synced/core/prs.md` |\n')
+        self.general_doc('prs.md', 'Open PRs as drafts.\n')
+        self.doc_set('typescript', {'index.md': '---\nwhen: Editing `**/*.ts`\n---\n'})
+        self.sync()
+
+        result = self.sync('--list')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, '[ ] typescript: Editing `**/*.ts`\n')
+
+    def test_general_doc_the_shared_rules_dont_list_stops_the_sync(self):
+        self.share('Prefer small PRs.\n')
+        self.general_doc('prs.md', 'Open PRs as drafts.\n')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('prs.md', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
+
+    def test_shared_rules_listing_a_missing_general_doc_stops_the_sync(self):
+        self.share('| Opening a PR | `docs/agents/synced/core/prs.md` |\n')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('prs.md', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the shared agent instructions, and the context doc sets a repository chose, into that repository."""
+"""Sync the shared agent instructions and general docs, and the context doc sets a repository chose, into that repository."""
 import argparse
 import hashlib
 import os
@@ -11,11 +11,15 @@ import sys
 SOURCE = Path(__file__).resolve().parent
 SHARED = SOURCE / 'shared'
 CONTEXT = SOURCE / 'context'
+GENERAL = SHARED / 'docs'
 SYNCED = Path('docs/agents/synced')
-START = '<!-- agent-config:start (synced from mjewell/agent-config; edit it there, not here) -->\n'
+CORE = SYNCED / 'core'
+START = '<!-- agent-config:start (synced from shared/ in mjewell/agent-config; edit it there, not here) -->\n'
 BLOCK = re.compile(r'^<!-- agent-config:start[^\n]*\n(.*?)^<!-- agent-config:end sha256:([0-9a-f]{12}) -->\n?',
                    re.MULTILINE | re.DOTALL)
 WHEN = re.compile(r'---\nwhen: (.+)\n---\n')
+# The shared rules list the general docs in their own table, so the workspace's link to them works too.
+ROW = re.compile(rf'`{CORE.as_posix()}/([^`]+)`')
 
 
 def digest(body, docs=b''):
@@ -34,6 +38,17 @@ def snapshot(folder):
                     for p in sorted(folder.rglob('*')) if p.is_file())
 
 
+def general(rules):
+    files = sorted(p.name for p in GENERAL.iterdir()) if GENERAL.is_dir() else []
+    rows = sorted(set(ROW.findall(rules)))
+    unlisted = [f for f in files if f not in rows]
+    missing = [r for r in rows if r not in files]
+    if unlisted or missing:
+        sys.exit('sync: shared/instructions.md must list exactly the files in shared/docs. '
+                 f'Unlisted: {", ".join(unlisted) or "none"}. Listed but missing: {", ".join(missing) or "none"}.')
+    return files
+
+
 def available():
     return sorted(p.name for p in CONTEXT.iterdir() if p.is_dir()) if CONTEXT.is_dir() else []
 
@@ -42,11 +57,12 @@ def installed(repo):
     folder = repo / SYNCED
     if not folder.is_dir():
         return []
-    for entry in folder.iterdir():
+    sets = [p for p in folder.iterdir() if p.name != CORE.name]
+    for entry in sets:
         if not (entry / 'index.md').is_file():
             sys.exit(f'sync: {(SYNCED / entry.name).as_posix()} is not a doc set, since it has no index.md. '
                      'Remove it, then sync again.')
-    return sorted(p.name for p in folder.iterdir())
+    return sorted(p.name for p in sets)
 
 
 def when(name):
@@ -98,6 +114,7 @@ def main():
         sys.exit(f'sync: agent-config has no doc set named {", ".join(unknown)}. '
                  f'Available: {", ".join(available()) or "none"}. Choose from those with --docs.')
     rules = (SHARED / 'instructions.md').read_text(encoding='utf-8')
+    docs = general(rules)
     # The end marker has to start its own line, or the next sync can't find the block.
     body = rules + ('' if rules.endswith('\n') else '\n') + table(chosen)
 
@@ -119,6 +136,8 @@ def main():
 
     if (repo / SYNCED).exists():
         shutil.rmtree(repo / SYNCED)
+    if docs:
+        shutil.copytree(GENERAL, repo / CORE)
     for name in chosen:
         shutil.copytree(CONTEXT / name, repo / SYNCED / name)
     text = text[:match.start()] + block(body, snapshot(repo / SYNCED)) + text[match.end():]

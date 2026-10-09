@@ -1,11 +1,11 @@
 ---
 name: sync-agent-config
-description: Bring a repo's copy of the shared agent rules (the agent-config block in its AGENTS.md) up to date with mjewell/agent-config, and choose which shared context doc sets it installs. Use when asked to sync the agent config, update a repo's shared rules, or add or remove shared context docs.
+description: Bring a repo's copy of the shared agent rules (the context-packs blocks in its AGENTS.md) up to date with mjewell/agent-config, and choose which shared context doc sets it installs. Use when asked to sync the agent config, update a repo's shared rules, or add or remove shared context docs.
 ---
 
 # Sync agent config
 
-Done when the target repo's and the workspace's agent-config blocks and synced docs match agent-config's `main`, the target installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
+Done when the target repo's and the workspace's context-packs blocks and synced docs match agent-config's `main`, the target installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
 
 1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. agent-config itself is never the target: it syncs with `./sync.py .` in the same commit as each rule change.
 2. Find the agent-config checkout, `<agent-config>` below. This skill's folder links into it, and the folder containing it is the workspace, `<workspace>` below:
@@ -23,7 +23,7 @@ Done when the target repo's and the workspace's agent-config blocks and synced d
    ```
 4. Note what's already changed in the target, so the report can tell the sync's changes apart:
    ```bash
-   git -C <repo> status --short -- AGENTS.md CLAUDE.md docs/agents/synced
+   git -C <repo> status --short -- AGENTS.md CLAUDE.md docs/agents/synced docs/agents/packs
    ```
 5. Choose the doc sets only when the user's request adds or removes some, or the repo has no `AGENTS.md` yet. Otherwise skip to step 6 and sync without `--docs`, which keeps the installed sets. To choose, list them:
    ```bash

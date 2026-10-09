@@ -2,7 +2,13 @@
 
 Shared agent rules and docs for mjewell's repos, and the script that syncs them in. See README.md for how it fits together.
 
-<!-- agent-config:start (synced from context/ in mjewell/agent-config; edit it there, not here) -->
+<!-- context-packs:start header -->
+## Context Packs
+
+Context packs bring shared rules and docs in from elsewhere. Each pack has a block in this file holding its rules and a table of its context docs. Before starting work that a row in a pack's table matches, read its doc. A pack's block and its folder under `docs/agents/packs/` come from that pack: change them there, never here.
+<!-- context-packs:end sha256:e3df7e2295d6 -->
+
+<!-- context-packs:start agent-config -->
 ## Collaboration
 
 I'm an experienced full-stack engineer, expert in TypeScript and React — skip basic explanations unless I ask.
@@ -15,11 +21,11 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule, following `docs/agents/synced/instruction-files/index.md`.
+When I correct you in a way that generalizes, add or update a rule, following `docs/agents/packs/agent-config/instruction-files/index.md`.
 
 ## Context Docs
 
-Context docs hold knowledge that applies to only some work. Before starting work that a row in a context table matches, read its doc. A repo lists its own docs in a `## Project context` table in AGENTS.md, and the docs synced from agent-config in the Synced context table at the end of the agent-config block. Everything under `docs/agents/synced/` comes from mjewell/agent-config: change it there, never in the repo.
+Context docs hold knowledge that applies to only some work. A repo lists its own in a `## Project context` table in AGENTS.md, which works like a context pack's table: before starting work that a row matches, read its doc. The agent-config pack comes from mjewell/agent-config.
 
 ## Working Across Repos
 
@@ -71,20 +77,20 @@ Exception: scheduled routines whose configuration I approved at creation may pus
 
 Edit only files I own. Plugins, synced skills, and installed dependencies belong to someone else: report a problem in one, and leave the file alone.
 
-## Synced context
+## agent-config context
 
 | When | Read |
 |---|---|
-| Committing, pushing, creating a git worktree, or opening or updating a PR | `docs/agents/synced/git-and-prs/index.md` |
-| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `docs/agents/synced/instruction-files/index.md` |
-| Writing or editing a skill (`**/SKILL.md`) | `docs/agents/synced/skill-authoring/index.md` |
-| Writing or changing tests, or fixing a bug | `docs/agents/synced/testing/index.md` |
-| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `docs/agents/synced/writing-for-humans/index.md` |
-<!-- agent-config:end sha256:ad0f8633aa26 -->
+| Committing, pushing, creating a git worktree, or opening or updating a PR | `docs/agents/packs/agent-config/git-and-prs/index.md` |
+| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `docs/agents/packs/agent-config/instruction-files/index.md` |
+| Writing or editing a skill (`**/SKILL.md`) | `docs/agents/packs/agent-config/skill-authoring/index.md` |
+| Writing or changing tests, or fixing a bug | `docs/agents/packs/agent-config/testing/index.md` |
+| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `docs/agents/packs/agent-config/writing-for-humans/index.md` |
+<!-- context-packs:end sha256:dd64c1561cc5 -->
 
 ## Project
 
-- Everything synced lives in `context/`: the rules pasted into each block in `context/agents.md`, and the doc sets in `context/<name>/`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
+- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/agents.md`, and the doc sets in `context/<name>/`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
 - This repo syncs itself. After changing `context/` or `sync.py`, run `./sync.py .` and commit the result with the change; the tests fail until you do.
 - `sync.py` and its tests use only the Python standard library and run on macOS's system `python3` (3.9).
 - Run the tests with `python3 -m unittest discover tests`.
@@ -94,3 +100,4 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | When | Read |
 |---|---|
 | Changing how the rules reach sessions, or the workspace setup | `docs/design.md` |
+| Changing `sync.py` toward syncing several context packs | `docs/context-packs.md` |

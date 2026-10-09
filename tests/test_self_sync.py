@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
-SYNCED = Path('docs/agents/synced')
+SYNCED = Path('docs/agents/packs')
 
 
 def synced_files(root):

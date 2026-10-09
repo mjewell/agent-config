@@ -76,7 +76,9 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 Edit `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
-Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py` on the repo; it doesn't commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
+Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py --update` on the repo; it doesn't commit.
+
+Each pack's block records where it comes from and the commit it's pinned to, such as `from=https://github.com/mjewell/agent-config.git path=context ref=<commit>`. A plain `./sync.py <repo>` re-syncs every pack at its pinned commit, and `--update` moves each one to its origin's latest commit first. The sync fetches origins into `~/.cache/context-packs/` with your own git credentials. agent-config's own block is `from=. path=context`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
 The sync stops without changing anything when a synced block or doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 

@@ -5,10 +5,10 @@ description: Bring a repo's copy of the shared agent rules (the agent-config blo
 
 # Sync agent config
 
-Done when the target repo's agent-config block and synced docs match agent-config's `main`, it installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
+Done when the target repo's and the workspace's agent-config blocks and synced docs match agent-config's `main`, the target installs the doc sets the user wants, and the user has seen what changed, left uncommitted.
 
-1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. The workspace folder above the repos, where sessions often start, is never the target: its `AGENTS.md` links straight to the shared rules, so it's always current. Neither is agent-config itself: it syncs with `./sync.py .` in the same commit as each rule change.
-2. Find the agent-config checkout, `<agent-config>` below. This skill's folder links into it:
+1. Pick the target repo: the one the user names, else the repo this session is working in. Ask when neither settles it. Its root's absolute path is `<repo>` below. agent-config itself is never the target: it syncs with `./sync.py .` in the same commit as each rule change.
+2. Find the agent-config checkout, `<agent-config>` below. This skill's folder links into it, and the folder containing it is the workspace, `<workspace>` below:
    ```bash
    git -C <skill-root> rev-parse --show-toplevel
    ```
@@ -35,4 +35,9 @@ Done when the target repo's agent-config block and synced docs match agent-confi
    <agent-config>/sync.py <repo> --docs typescript
    ```
    When it exits with an error, show the user the message; it says what to fix.
-7. Report what the sync changed, from the same `git status` as step 4: no new changes means the repo was already current. Leave it uncommitted for the user.
+7. Sync the workspace too, so sessions started there get the same rules. It's synced like a repo, but gets no `CLAUDE.md`:
+   ```bash
+   <agent-config>/sync.py <workspace> --workspace
+   ```
+   When it exits with an error, show the user the message.
+8. Report what the repo sync changed, from the same `git status` as step 4: no new changes means the repo was already current. Leave it uncommitted for the user.

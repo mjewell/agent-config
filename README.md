@@ -8,7 +8,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 | Session | Where its rules come from |
 |---|---|
-| Started in the workspace | The workspace's `AGENTS.md`, a link to `context/agents.md`, and its `docs/agents/synced`, a link to `context/`, so both are always current and never synced. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
+| Started in the workspace | The workspace's `AGENTS.md`, synced like a repo's but with no `CLAUDE.md`. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
 | Started inside a repo | The repo's `AGENTS.md` only |
 | Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
 
@@ -22,12 +22,14 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 ### Laptop
 
 1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
-2. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
+2. Sync the workspace, which gives sessions started there the shared rules. `/sync-agent-config` keeps it current from then on:
+   ```bash
+   ~/src/agent-config/sync.py ~/src --workspace
+   ```
+3. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash
    cd ~/src/agent-config
-   mkdir -p ~/.claude/skills ~/.agents/skills ~/.config/git ~/.gemini/config ~/src/docs/agents
-   ln -sf "$PWD/context/agents.md" ~/src/AGENTS.md
-   ln -sfn "$PWD/context" ~/src/docs/agents/synced
+   mkdir -p ~/.claude/skills ~/.agents/skills ~/.config/git ~/.gemini/config
    ln -sf "$PWD/laptop/claude/settings.json" ~/.claude/settings.json
    ln -sf "$PWD/laptop/git/config" ~/.config/git/config
    ln -sf "$PWD/laptop/git/ignore" ~/.config/git/ignore
@@ -37,11 +39,10 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
    ln -sfn "$PWD/skills/sync-agent-config" ~/.agents/skills/sync-agent-config
    ln -sfn ../../.agents/skills/sync-agent-config ~/.claude/skills/sync-agent-config
    ```
-   - Never add a `CLAUDE.md` to the workspace: Claude Code would then load the workspace copy inside every repo too.
    - Claude Code and VS Code write their settings through the links, so their changes show up in `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything in its `env` would go into git too. Leave VS Code Settings Sync off, since it would compete with this repo over the same files.
    - The `autoMode` entry in `claude/settings.json` trusts github.com/mjewell, so auto mode allows pushes and draft PRs to your own repos. Force pushes, secrets and other people's repos stay blocked.
    - `agy/skills.json` holds an absolute path, because agy rejects `~` paths despite its docs. Change it if your home directory differs.
-3. Install the other skills; see [Skills](#skills).
+4. Install the other skills; see [Skills](#skills).
 
 ### Cloud environment
 
@@ -51,13 +52,15 @@ Cloud sessions don't load plugins installed on your machine or turned on in a re
 
 Codex reads skills from `~/.agents/skills`, agy reads the same folder through `agy/skills.json`, and Claude Code reads `~/.claude/skills`.
 
-| Skill | Claude Code | Codex and agy |
-|---|---|---|
-| `sync-agent-config`, from this repo | Linked in setup step 2 | Linked in setup step 2 |
-| `ask`, from [mjewell/ask-agent](https://github.com/mjewell/ask-agent) | `npx skills add mjewell/ask-agent -g -a codex -a claude-code` | Same command |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Turn on the `mattpocock-skills` plugin for your claude.ai account | `npx skills add mattpocock/skills -g -a codex` |
+| Skill | Install for every agent |
+|---|---|
+| `sync-agent-config`, from this repo | Linked in setup step 3 |
+| `ask`, from [mjewell/ask-agent](https://github.com/mjewell/ask-agent) | `npx skills add mjewell/ask-agent -g -a codex -a claude-code` |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills -g -a codex -a claude-code` |
 
 `npx skills` installs into `~/.agents/skills` and links each skill into `~/.claude/skills` for Claude Code. Update them with `npx skills update -g`.
+
+To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code then lists each one twice, as `tdd` and `mattpocock-skills:tdd`, which costs some context but breaks nothing.
 
 `sync-agent-config` is linked rather than installed with `npx skills`, so it runs from this checkout: editing or pulling this repo updates it, and it runs this checkout's `sync.py` anyway.
 
@@ -95,8 +98,8 @@ tier: required
 ---
 ```
 
-- **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo gets them, and the workspace links to them. Their table is generated into `context/agents.md` itself, so the workspace's link to the rules shows it too; `./sync.py .` here regenerates it, and syncing any other repo stops if it's out of date.
-- **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo chooses its own, and they're listed in a Synced context table at the end of its block. The workspace gets none.
+- **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
+- **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
 
 To decide which kind a set is, ask whether a repo could legitimately want something different. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./sync.py <repo> --list` shows the sets and marks the installed and required ones, `./sync.py <repo> --docs a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and a plain `./sync.py <repo>` keeps what's installed and updates it.
 

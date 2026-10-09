@@ -29,8 +29,8 @@ Done when the target repo's agent-config block and synced docs match agent-confi
    ```bash
    <agent-config>/sync.py <repo> --list
    ```
-   Each line is `[x] name: when` for an installed set, `[ ] name: when` for one that isn't. Apply the user's requested change to the installed sets, or for a new repo show every set with its `when` line and ask which it should have.
-6. Sync. `--docs` replaces the installed list, so pass every chosen set, installed ones included (`--docs ''` removes them all):
+   Each line is `[x] name: when` for an installed optional set, `[ ] name: when` for one that isn't, or `[x] name (required): when` for a set every repo gets, which isn't a choice. Apply the user's requested change to the installed optional sets, or for a new repo show every optional set with its `when` line and ask which it should have.
+6. Sync. `--docs` replaces the installed optional sets, so pass every chosen one, installed ones included (`--docs ''` removes them all); required sets are always installed:
    ```bash
    <agent-config>/sync.py <repo> --docs typescript
    ```

@@ -1,3 +1,7 @@
+---
+when: Writing or changing tests, or fixing a bug
+tier: required
+---
 # Testing
 
 Test behavior through the public interface, never private methods: a test stands in for the API's caller. If a refactor breaks a test without changing observable behavior, the test was wrong.

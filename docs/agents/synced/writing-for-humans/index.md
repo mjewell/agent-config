@@ -1,3 +1,7 @@
+---
+when: Writing commit messages, PR titles or descriptions, or anything else others will read without session context
+tier: required
+---
 # Writing for humans
 
 For prose read by someone without session context — commit messages, PR titles and descriptions, anything I ask you to draft for others — write for that reader, not the transcript.

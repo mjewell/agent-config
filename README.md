@@ -8,7 +8,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 | Session | Where its rules come from |
 |---|---|
-| Started in the workspace | The workspace's `AGENTS.md`, a link to `context/agents.md`, and its `docs/agents/synced/core`, a link to `context/core`, so both are always current and never synced. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
+| Started in the workspace | The workspace's `AGENTS.md`, a link to `context/agents.md`, and its `docs/agents/synced`, a link to `context/`, so both are always current and never synced. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
 | Started inside a repo | The repo's `AGENTS.md` only |
 | Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
 
@@ -25,9 +25,9 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 2. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash
    cd ~/src/agent-config
-   mkdir -p ~/.claude/skills ~/.agents/skills ~/.config/git ~/.gemini/config ~/src/docs/agents/synced
+   mkdir -p ~/.claude/skills ~/.agents/skills ~/.config/git ~/.gemini/config ~/src/docs/agents
    ln -sf "$PWD/context/agents.md" ~/src/AGENTS.md
-   ln -sfn "$PWD/context/core" ~/src/docs/agents/synced/core
+   ln -sfn "$PWD/context" ~/src/docs/agents/synced
    ln -sf "$PWD/laptop/claude/settings.json" ~/.claude/settings.json
    ln -sf "$PWD/laptop/git/config" ~/.config/git/config
    ln -sf "$PWD/laptop/git/ignore" ~/.config/git/ignore
@@ -84,25 +84,21 @@ Everything synced lives in `context/`, laid out like what each repo receives:
 | In agent-config | In each repo |
 |---|---|
 | `context/agents.md` | The block in `AGENTS.md` |
-| `context/core/` | `docs/agents/synced/core/`, always installed |
-| `context/<name>/` | `docs/agents/synced/<name>/`, if the repo chose it |
+| `context/<name>/` | `docs/agents/synced/<name>/`, if it's required or the repo chose it |
 
-Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the block small. There are two kinds:
-
-- **General docs** are your own working standards, such as how to write tests or PRs. Every repo gets them, and the workspace links to them. Each is a file in `context/core/` with a row in the general docs table in `context/agents.md`, and the sync stops if a file and its row don't match.
-- **Opt-in doc sets** depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo chooses its own, and the workspace gets none.
-
-An opt-in doc set's `index.md` is the entry point, starting with front matter saying when an agent should read it:
+Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set's `index.md` is its entry point, starting with front matter saying when to read it, and its other files are for the entry point to link to, like any index doc:
 
 ```markdown
 ---
-when: Editing `**/*.ts`
+when: Writing or changing tests, or fixing a bug
+tier: required
 ---
 ```
 
-The set's other files are for the entry point to link to, like any index doc.
+- **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo gets them, and the workspace links to them. Their table is generated into `context/agents.md` itself, so the workspace's link to the rules shows it too; `./sync.py .` here regenerates it, and syncing any other repo stops if it's out of date.
+- **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo chooses its own, and they're listed in a Synced context table at the end of its block. The workspace gets none.
 
-Installed sets are copied to the repo's `docs/agents/synced/`, and each gets a row in a Synced context table at the end of the block. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./sync.py <repo> --list` shows the sets and marks the installed ones, `./sync.py <repo> --docs a,b` installs exactly `a` and `b`, and a plain `./sync.py <repo>` keeps what's installed and updates it.
+To decide which kind a set is, ask whether a repo could legitimately want something different. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./sync.py <repo> --list` shows the sets and marks the installed and required ones, `./sync.py <repo> --docs a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and a plain `./sync.py <repo>` keeps what's installed and updates it.
 
 ## Tests
 

@@ -74,20 +74,20 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 ## Change the shared rules
 
-Edit `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the block.
+Edit `context/` here (see [Docs](#docs) for what goes where), run `./sync.py .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `sync.py` on the repo; it doesn't commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
-The sync stops without changing anything when the block or a synced doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
+The sync stops without changing anything when a synced block or doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 
 ## Docs
 
-Everything synced lives in `context/`, laid out like what each repo receives:
+Everything synced lives in `context/`, laid out like what each repo receives. The sync installs it as a context pack named `agent-config`: `AGENTS.md` gets a header block explaining context packs, followed by the pack's block. The blocks sit together, separated by blank lines.
 
 | In agent-config | In each repo |
 |---|---|
-| `context/agents.md` | The block in `AGENTS.md` |
-| `context/<name>/` | `docs/agents/synced/<name>/`, if it's required or the repo chose it |
+| `context/agents.md` | The `agent-config` block in `AGENTS.md` |
+| `context/<name>/` | `docs/agents/packs/agent-config/<name>/`, if it's required or the repo chose it |
 
 Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set's `index.md` is its entry point, starting with front matter saying when to read it, and its other files are for the entry point to link to, like any index doc:
 

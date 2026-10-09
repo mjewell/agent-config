@@ -8,7 +8,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'sync.py'
 
-START = '<!-- agent-config:start (synced from mjewell/agent-config; edit it there, not here) -->\n'
+START = '<!-- agent-config:start (synced from context/ in mjewell/agent-config; edit it there, not here) -->\n'
 
 
 class SyncCase(unittest.TestCase):
@@ -18,13 +18,13 @@ class SyncCase(unittest.TestCase):
         root = Path(temp.name)
         # A throwaway agent-config checkout, so tests control the shared content.
         self.source = root / 'agent-config'
-        (self.source / 'shared').mkdir(parents=True)
+        (self.source / 'context').mkdir(parents=True)
         shutil.copy(SCRIPT, self.source / 'sync.py')
         self.repo = root / 'repo'
-        self.repo.mkdir()
+        (self.repo / '.git').mkdir(parents=True)
 
     def share(self, instructions):
-        (self.source / 'shared' / 'instructions.md').write_text(instructions)
+        (self.source / 'context' / 'agents.md').write_text(instructions)
 
     def doc_set(self, name, files):
         for path, text in files.items():
@@ -102,7 +102,7 @@ class SyncTests(SyncCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('CLAUDE.md', result.stderr)
-        self.assertEqual(sorted(p.name for p in self.repo.iterdir()), ['CLAUDE.md'])
+        self.assertEqual(sorted(p.name for p in self.repo.iterdir()), ['.git', 'CLAUDE.md'])
 
     def test_missing_repo_folder_stops_the_sync(self):
         self.share('Prefer small PRs.\n')
@@ -113,6 +113,63 @@ class SyncTests(SyncCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn(f'sync: {missing} is not a folder', result.stderr)
+
+    def test_folder_that_is_not_a_repo_root_stops_the_sync_untouched(self):
+        self.share('Prefer small PRs.\n')
+        shutil.rmtree(self.repo / '.git')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('not the root of a git repo', result.stderr)
+        self.assertEqual(list(self.repo.iterdir()), [])
+
+    def test_agents_md_with_two_blocks_stops_the_sync_untouched(self):
+        self.share('Prefer small PRs.\n')
+        self.sync()
+        agents_md = self.repo / 'AGENTS.md'
+        doubled = agents_md.read_text() * 2
+        agents_md.write_text(doubled)
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('more than one agent-config block', result.stderr)
+        self.assertEqual(agents_md.read_text(), doubled)
+
+    def test_shared_rules_without_a_final_newline_still_resync(self):
+        self.share('Prefer small PRs.')
+        self.sync()
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(),
+                         START + 'Prefer small PRs.\n<!-- agent-config:end sha256:d3e10247057e -->\n')
+
+    def test_agents_md_with_crlf_line_endings_stops_the_sync_untouched(self):
+        self.share('Prefer small PRs.\n')
+        agents_md = self.repo / 'AGENTS.md'
+        crlf = ('# Repo\n\n' + START + '<!-- agent-config:end sha256:e3b0c44298fc -->\n').replace('\n', '\r\n')
+        agents_md.write_bytes(crlf.encode())
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('CRLF', result.stderr)
+        self.assertEqual(agents_md.read_bytes(), crlf.encode())
+
+    def test_block_with_an_older_header_gets_the_current_one(self):
+        self.share('Prefer small PRs.\n')
+        agents_md = self.repo / 'AGENTS.md'
+        agents_md.write_text('<!-- agent-config:start (an older header) -->\n'
+                             '<!-- agent-config:end sha256:e3b0c44298fc -->\n')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(agents_md.read_text(),
+                         START + 'Prefer small PRs.\n<!-- agent-config:end sha256:d3e10247057e -->\n')
 
     def test_pasted_empty_block_gets_filled(self):
         self.share('Prefer small PRs.\n')
@@ -217,6 +274,22 @@ class DocSetTests(SyncCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('context/python/index.md', result.stderr)
 
+    def test_stray_file_in_the_synced_folder_stops_the_sync_and_names_it(self):
+        self.sync('--docs', 'skills')
+        (self.synced / '.DS_Store').write_text('')
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('docs/agents/synced/.DS_Store is not a doc set', result.stderr)
+        self.assertTrue((self.synced / '.DS_Store').exists())
+
+    def test_list_with_docs_is_rejected(self):
+        result = self.sync('--list', '--docs', 'skills')
+
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
+
     def test_list_shows_every_doc_set_and_marks_the_installed_ones(self):
         self.sync('--docs', 'skills')
         before = (self.repo / 'AGENTS.md').read_text()
@@ -228,6 +301,93 @@ class DocSetTests(SyncCase):
                          '[x] skills: Editing `**/SKILL.md`\n'
                          '[ ] typescript: Editing `**/*.ts`\n')
         self.assertEqual((self.repo / 'AGENTS.md').read_text(), before)
+
+
+
+class RequiredDocSetTests(SyncCase):
+    def setUp(self):
+        super().setUp()
+        self.share('Prefer small PRs.\n')
+        self.doc_set('testing', {'index.md': '---\nwhen: Writing tests\ntier: required\n---\nTest behavior.\n'})
+        self.doc_set('typescript', {'index.md': '---\nwhen: Editing `**/*.ts`\n---\nUse unions.\n'})
+        self.synced = self.repo / 'docs' / 'agents' / 'synced'
+
+    def test_required_sets_are_installed_and_listed_without_being_chosen(self):
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.synced / 'testing' / 'index.md').read_text(),
+                         '---\nwhen: Writing tests\ntier: required\n---\nTest behavior.\n')
+        self.assertIn('| Writing tests | `docs/agents/synced/testing/index.md` |\n',
+                      (self.repo / 'AGENTS.md').read_text())
+
+    def test_required_sets_stay_when_no_doc_sets_are_chosen(self):
+        self.sync('--docs', 'typescript')
+
+        result = self.sync('--docs', '')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(p.name for p in self.synced.iterdir()), ['testing'])
+
+    def test_list_marks_the_required_sets(self):
+        result = self.sync('--list')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout,
+                         '[x] testing (required): Writing tests\n'
+                         '[ ] typescript: Editing `**/*.ts`\n')
+
+    def test_unknown_tier_stops_the_sync(self):
+        self.doc_set('python', {'index.md': '---\nwhen: Editing `**/*.py`\ntier: recommended\n---\n'})
+
+        result = self.sync()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('context/python/index.md', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
+
+
+class WorkspaceTests(SyncCase):
+    def setUp(self):
+        super().setUp()
+        self.share('Prefer small PRs.\n')
+        shutil.rmtree(self.repo / '.git')
+
+    def test_workspace_gets_the_rules_but_no_claude_md(self):
+        result = self.sync('--workspace')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / 'AGENTS.md').read_text(),
+                         START + 'Prefer small PRs.\n<!-- agent-config:end sha256:d3e10247057e -->\n')
+        self.assertFalse(os.path.lexists(self.repo / 'CLAUDE.md'))
+
+    def test_workspace_with_a_claude_md_stops_the_sync_untouched(self):
+        (self.repo / 'CLAUDE.md').symlink_to('AGENTS.md')
+
+        result = self.sync('--workspace')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('CLAUDE.md', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
+
+    def test_workspace_whose_agents_md_is_a_link_stops_the_sync_untouched(self):
+        target = self.source / 'old-rules.md'
+        (self.repo / 'AGENTS.md').symlink_to(target)
+
+        result = self.sync('--workspace')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('symlink', result.stderr)
+        self.assertFalse(target.exists())
+
+    def test_workspace_flag_on_a_repo_stops_the_sync(self):
+        (self.repo / '.git').mkdir()
+
+        result = self.sync('--workspace')
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('is a git repo', result.stderr)
+        self.assertFalse((self.repo / 'AGENTS.md').exists())
 
 
 if __name__ == '__main__':

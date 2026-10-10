@@ -1,3 +1,3 @@
 #!/bin/sh
 # Runs mjewell/context-packs at the commit agent-config is checked against. Move the pin to take a newer version.
-exec npx --yes github:mjewell/context-packs#a8a9047078ac4ae5a2a139c6b1493b5693121b4b "$@"
+exec npx --yes github:mjewell/context-packs#ce09457e7c321ab6653c3e94ec09d15809b5deb1 "$@"

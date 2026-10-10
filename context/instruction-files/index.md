@@ -12,12 +12,19 @@ Project-specific rules go in the repo's AGENTS.md, outside the context-packs blo
 
 ## Project context docs
 
-Knowledge that applies to only some work in a project — one area of the code, one kind of task — goes in its own file under `docs/agents/`, not inline in AGENTS.md; AGENTS.md keeps what applies to every task there. List each doc in a `## Project context` table in AGENTS.md, outside the context-packs blocks, and create the section along with the first doc:
+Knowledge that applies to only some work in a project — one area of the code, one kind of task — goes in its own doc in `docs/agents/project/`, not inline in AGENTS.md; AGENTS.md keeps what applies to every task there. Start each doc with front matter saying when to read it:
 
-| When | Read |
-|---|---|
-| Editing `src/billing/**` | `docs/agents/billing.md` |
+```markdown
+---
+when: Editing `src/billing/**`
+---
+```
 
-`When` names what the agent will be doing or touching, as a path glob or a kind of task, so a row's relevance shows before its doc is read.
+`when` names what the agent will be doing or touching, as a path glob or a kind of task, so a row's relevance shows before its doc is read. A doc is a single `<name>.md`, or a `<name>/` folder whose `index.md` links to the rest. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one entry serves better than several.
 
-Every doc must be reachable from the table, directly or through an index doc that a row points to; an index doc uses the same table. Keep it flat: each level is another read an agent can skip, so nest only when an area has enough docs that one row serves better than several.
+The repo's `project` context pack lists these docs in AGENTS.md, generated from their `when` lines. After adding a doc or changing its `when`, resync so the table matches, and the first time, install the pack:
+
+```bash
+npx github:mjewell/context-packs . add project . --path docs/agents/project  # first doc only
+npx github:mjewell/context-packs .
+```

@@ -15,7 +15,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 - **Each repo carries its own copy**, because cloud sessions see only what's committed to the repo: not the workspace, not `~/.claude`, and not plugins from your machine.
 - **The copy sits inline in `AGENTS.md`**, because Codex and agy read `AGENTS.md` and Codex can't include another file. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code reads the same file.
 
-[docs/design.md](docs/design.md) explains why the workspace gets a copy too, and why workspace sessions load the rules twice on purpose.
+[docs/agents/project/design.md](docs/agents/project/design.md) explains why the workspace gets a copy too, and why workspace sessions load the rules twice on purpose.
 
 ## One-time setup
 
@@ -74,7 +74,7 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 ## Change the shared rules
 
-Edit `context/` here (see [Docs](#docs) for what goes where), run `./context-packs .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
+Edit `context/` here (see [Docs](#docs) for what goes where), run `./context-packs .` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `./context-packs <repo> update`; it doesn't commit.
 
@@ -89,9 +89,9 @@ Everything synced lives in `context/`, laid out like what each repo receives. Th
 | In agent-config | In each repo |
 |---|---|
 | `context/agents.md` | The `agent-config` block in `AGENTS.md` |
-| `context/<name>/` | `docs/agents/packs/agent-config/<name>/`, if it's required or the repo chose it |
+| `context/<name>.md` | `docs/agents/packs/agent-config/<name>.md`, if it's required or the repo chose it |
 
-Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set's `index.md` is its entry point, starting with front matter saying when to read it, and its other files are for the entry point to link to, like any index doc:
+Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set is a single file starting with front matter saying when to read it. A set that needs several files is a folder instead, whose `index.md` starts with the front matter and links to the rest:
 
 ```markdown
 ---

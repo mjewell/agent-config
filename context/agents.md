@@ -10,11 +10,7 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule, following `docs/agents/packs/agent-config/instruction-files/index.md`.
-
-## Context Docs
-
-Context docs hold knowledge that applies to only some work. A repo lists its own in a `## Project context` table in AGENTS.md, which works like a context pack's table: before starting work that a row matches, read its doc. The agent-config pack comes from mjewell/agent-config.
+When I correct you in a way that generalizes, add or update a rule, following the doc on instruction files in the agent-config context table.
 
 ## Working Across Repos
 

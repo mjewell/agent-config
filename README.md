@@ -24,7 +24,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
 2. Sync the workspace, which gives sessions started there the shared rules. `/context-packs` keeps it current from then on, whenever it updates a repo in it:
    ```bash
-   npx github:mjewell/context-packs --dir ~/src add agent-config https://github.com/mjewell/agent-config.git --path context
+   npx context-packs --dir ~/src add agent-config https://github.com/mjewell/agent-config.git --path context
    ```
 3. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash
@@ -62,9 +62,9 @@ To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-ski
 
 ## Set up a repo
 
-- **No `AGENTS.md` or `CLAUDE.md`**: in the repo, run `npx github:mjewell/context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It creates `AGENTS.md` holding the shared rules, and `CLAUDE.md` as a symlink to it.
+- **No `AGENTS.md` or `CLAUDE.md`**: in the repo, run `npx context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It creates `AGENTS.md` holding the shared rules, and `CLAUDE.md` as a symlink to it.
 - **Has a `CLAUDE.md`**: move its contents into `AGENTS.md` (`git mv CLAUDE.md AGENTS.md` if there's no `AGENTS.md` yet, so the rename reviews as a move), reword anything that addresses Claude Code alone, delete `CLAUDE.md`, and commit that on its own. Then follow the next step.
-- **Has an `AGENTS.md`**: in the repo, run `npx github:mjewell/context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
+- **Has an `AGENTS.md`**: in the repo, run `npx context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
 
 Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 7 KB of that.
 
@@ -99,7 +99,7 @@ tier: required
 - **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
 - **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
 
-To decide which kind a set is, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's sets when you ask it to. Under the hood, `npx github:mjewell/context-packs list` in a repo shows each pack's sets and marks the installed and required ones, `npx github:mjewell/context-packs docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
+To decide which kind a set is, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's sets when you ask it to. Under the hood, `npx context-packs list` in a repo shows each pack's sets and marks the installed and required ones, `npx context-packs docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
 
 ## Tests
 

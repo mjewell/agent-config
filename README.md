@@ -8,14 +8,14 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 | Session | Where its rules come from |
 |---|---|
-| Started in the workspace | The workspace's `AGENTS.md`, synced like a repo's but with no `CLAUDE.md`. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
-| Started inside a repo | The repo's `AGENTS.md` only |
+| Started in the workspace | The workspace's `AGENTS.md`, synced like a repo's. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
+| Started inside a repo | The repo's `AGENTS.md`, plus the workspace's in Claude Code, which also reads `CLAUDE.md` in the folders above |
 | Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
 
 - **Each repo carries its own copy**, because cloud sessions see only what's committed to the repo: not the workspace, not `~/.claude`, and not plugins from your machine.
 - **The copy sits inline in `AGENTS.md`**, because Codex and agy read `AGENTS.md` and Codex can't include another file. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code reads the same file.
 
-[docs/agents/project/design.md](docs/agents/project/design.md) explains why the workspace gets a copy too, and why workspace sessions load the rules twice on purpose.
+[docs/agents/project/design.md](docs/agents/project/design.md) explains why the workspace gets a copy too, and why local sessions can load the rules twice on purpose.
 
 ## One-time setup
 
@@ -24,7 +24,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
 2. Sync the workspace, which gives sessions started there the shared rules. `/context-packs` keeps it current from then on, whenever it updates a repo in it:
    ```bash
-   npx github:mjewell/context-packs --dir ~/src --workspace add agent-config https://github.com/mjewell/agent-config.git --path context
+   npx github:mjewell/context-packs --dir ~/src add agent-config https://github.com/mjewell/agent-config.git --path context
    ```
 3. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash

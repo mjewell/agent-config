@@ -77,13 +77,13 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 | When | Read |
 |---|---|
-| Committing, pushing, creating a git worktree, or opening or updating a PR | `context/git-and-prs/index.md` |
-| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `context/instruction-files/index.md` |
-| Writing or editing a skill (`**/SKILL.md`) | `context/skill-authoring/index.md` |
-| Writing or changing tests, or fixing a bug | `context/testing/index.md` |
-| Editing `**/*.ts` or `**/*.tsx` | `context/typescript/index.md` |
-| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `context/writing-for-humans/index.md` |
-<!-- context-packs:end sha256:99972b415661 -->
+| Committing, pushing, creating a git worktree, or opening or updating a PR | `context/git-and-prs.md` |
+| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `context/instruction-files.md` |
+| Writing or editing a skill (`**/SKILL.md`) | `context/skill-authoring.md` |
+| Writing or changing tests, or fixing a bug | `context/testing.md` |
+| Editing `**/*.ts` or `**/*.tsx` | `context/typescript.md` |
+| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `context/writing-for-humans.md` |
+<!-- context-packs:end sha256:f2f60a6c6aa0 -->
 
 <!-- context-packs:start project from=. path=docs/agents/project -->
 ## project context
@@ -95,7 +95,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 ## Project
 
-- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/agents.md`, and the doc sets in `context/<name>/`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
+- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/agents.md`, and the doc sets in `context/<name>.md`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
 - This repo syncs itself, with its own pack read from the working tree (`from=.`). After changing `context/` or moving the pin in `./context-packs`, run `./context-packs .` and commit the result with the change; the tests fail until you do.
 - `./context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a commit. The sync itself lives there.
 - Run the tests with `python3 -m unittest discover tests`.

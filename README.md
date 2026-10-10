@@ -89,9 +89,9 @@ Everything synced lives in `context/`, laid out like what each repo receives. Th
 | In agent-config | In each repo |
 |---|---|
 | `context/agents.md` | The `agent-config` block in `AGENTS.md` |
-| `context/<name>/` | `docs/agents/packs/agent-config/<name>/`, if it's required or the repo chose it |
+| `context/<name>.md` | `docs/agents/packs/agent-config/<name>.md`, if it's required or the repo chose it |
 
-Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set's `index.md` is its entry point, starting with front matter saying when to read it, and its other files are for the entry point to link to, like any index doc:
+Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set is a single file starting with front matter saying when to read it. A set that needs several files is a folder instead, whose `index.md` starts with the front matter and links to the rest:
 
 ```markdown
 ---

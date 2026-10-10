@@ -22,13 +22,13 @@ class SelfSyncTests(unittest.TestCase):
         for folder in PACKS:
             shutil.copytree(REPO / folder, copy / folder)
 
-        result = subprocess.run([str(REPO / 'context-packs'), str(copy)],
+        result = subprocess.run([str(REPO / 'context-packs'), '--dir', str(copy)],
                                 text=True, capture_output=True, timeout=60)
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((copy / 'AGENTS.md').read_text(), (REPO / 'AGENTS.md').read_text(),
                          "agent-config's AGENTS.md is out of date with its own packs: "
-                         'run ./context-packs . and commit the result')
+                         'run ./context-packs and commit the result')
         self.assertFalse((REPO / 'docs' / 'agents' / 'packs').exists(),
                          'agent-config installs only packs from this repo, which sync in place')
 

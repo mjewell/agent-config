@@ -22,7 +22,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 ### Laptop
 
 1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
-2. Sync the workspace, which gives sessions started there the shared rules. `/sync-agent-config` keeps it current from then on:
+2. Sync the workspace, which gives sessions started there the shared rules. `/context-packs` keeps it current from then on, whenever it updates a repo in it:
    ```bash
    ~/src/agent-config/context-packs ~/src --workspace add agent-config https://github.com/mjewell/agent-config.git --path context
    ```
@@ -36,8 +36,6 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
    ln -sf "$PWD/laptop/agy/skills.json" ~/.gemini/config/skills.json
    ln -sf "$PWD/laptop/vscode/settings.json" ~/Library/Application\ Support/Code/User/settings.json
    ln -sf "$PWD/laptop/vscode/keybindings.json" ~/Library/Application\ Support/Code/User/keybindings.json
-   ln -sfn "$PWD/skills/sync-agent-config" ~/.agents/skills/sync-agent-config
-   ln -sfn ../../.agents/skills/sync-agent-config ~/.claude/skills/sync-agent-config
    ```
    - Claude Code and VS Code write their settings through the links, so their changes show up in `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything in its `env` would go into git too. Leave VS Code Settings Sync off, since it would compete with this repo over the same files.
    - The `autoMode` entry in `claude/settings.json` trusts github.com/mjewell, so auto mode allows pushes and draft PRs to your own repos. Force pushes, secrets and other people's repos stay blocked.
@@ -54,15 +52,13 @@ Codex reads skills from `~/.agents/skills`, agy reads the same folder through `a
 
 | Skill | Install for every agent |
 |---|---|
-| `sync-agent-config`, from this repo | Linked in setup step 3 |
+| `context-packs`, from [mjewell/context-packs](https://github.com/mjewell/context-packs) | `npx skills add mjewell/context-packs -g -a codex -a claude-code` |
 | `ask`, from [mjewell/ask-agent](https://github.com/mjewell/ask-agent) | `npx skills add mjewell/ask-agent -g -a codex -a claude-code` |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills -g -a codex -a claude-code` |
 
 `npx skills` installs into `~/.agents/skills` and links each skill into `~/.claude/skills` for Claude Code. Update them with `npx skills update -g`.
 
 To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code then lists each one twice, as `tdd` and `mattpocock-skills:tdd`, which costs some context but breaks nothing.
-
-`sync-agent-config` is linked rather than installed with `npx skills`, so it runs from this checkout: editing or pulling this repo updates it, and it runs this checkout's `./context-packs` anyway.
 
 ## Set up a repo
 
@@ -76,7 +72,7 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 Edit `context/` here (see [Docs](#docs) for what goes where), run `./context-packs .` so this repo's own `AGENTS.md` and synced docs match, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
-Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/sync-agent-config` (or ask the agent to sync the agent config) and commit the result with that work. The skill pulls this repo and runs `./context-packs <repo> update`; it doesn't commit.
+Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace; it doesn't commit.
 
 Each repo's `agent-config` block records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own block is `from=. path=context`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
@@ -103,7 +99,7 @@ tier: required
 - **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
 - **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
 
-To decide which kind a set is, ask whether a repo could legitimately want something different. `/sync-agent-config` asks which sets a repo wants when you set one up or ask to change them. Under the hood, `./context-packs <repo> list` shows each pack's sets and marks the installed and required ones, `./context-packs <repo> docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
+To decide which kind a set is, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's sets when you ask it to. Under the hood, `./context-packs <repo> list` shows each pack's sets and marks the installed and required ones, `./context-packs <repo> docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
 
 ## Tests
 

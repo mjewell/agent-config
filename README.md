@@ -40,7 +40,12 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
    - Claude Code and VS Code write their settings through the links, so their changes show up in `git status`. Read those diffs before committing: Claude Code records permission rules there, and anything in its `env` would go into git too. Leave VS Code Settings Sync off, since it would compete with this repo over the same files.
    - The `autoMode` entry in `claude/settings.json` trusts github.com/mjewell, so auto mode allows pushes and draft PRs to your own repos. Force pushes, secrets and other people's repos stay blocked.
    - `agy/skills.json` holds an absolute path, because agy rejects `~` paths despite its docs. Change it if your home directory differs.
-4. Install the other skills; see [Skills](#skills).
+4. Source the shared zsh config from `~/.zshrc`:
+   ```bash
+   echo "source $PWD/laptop/zsh/zshrc" >> ~/.zshrc
+   ```
+   `~/.zshrc` stays a local file rather than a link, because installers append to it and some replace it outright, which would silently swap a link for a copy. Installer lines and secrets stay there; put what you write yourself in `zsh/zshrc`.
+5. Install the other skills; see [Skills](#skills).
 
 ### Cloud environment
 

@@ -1,0 +1,26 @@
+# Sourced from ~/.zshrc, which keeps what installers add and anything secret.
+
+eval "$(starship init zsh)"
+
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS INC_APPEND_HISTORY
+
+source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+
+alias reload="source ~/.zshrc"
+alias gs='git status'
+alias gl="git log --graph --date=short --pretty=format:'%C(yellow)%h%C(reset) %C(green)%ad%C(reset) %s%C(auto)%d%C(reset) %C(blue)%an%C(reset)'"
+alias grb="git for-each-ref --count=15 --sort=-committerdate refs/heads/ --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) %(color:green)%(committerdate:relative)%(color:reset) %(contents:subject)'"
+
+# option+backspace deletes one path segment (stops at /); ^W still kills the whole path
+backward-kill-path-segment() {
+  local WORDCHARS=${WORDCHARS//\//}
+  zle backward-kill-word
+}
+zle -N backward-kill-path-segment
+bindkey '^[^?' backward-kill-path-segment

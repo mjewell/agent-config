@@ -85,21 +85,21 @@ Everything synced lives in `context/`, laid out like what each repo receives. Th
 | In agent-config | In each repo |
 |---|---|
 | `context/pack.md` | The `agent-config` block in `AGENTS.md` |
-| `context/<name>.md` | `docs/agents/packs/agent-config/<name>.md`, if it's required or the repo chose it |
+| `context/<name>.md` | `docs/agents/packs/agent-config/<name>.md` |
+| `context/<name>/pack.md` | `docs/agents/packs/agent-config/<name>.md`, if the repo chose it or it isn't optional |
 
-Rules needed only for some kind of task live in doc sets that agents read when a table row's `When` matches, which keeps the block small. Each set is a single file starting with front matter saying when to read it. A set that needs several files is a folder instead, whose `index.md` starts with the front matter and links to the rest:
+Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the block small. Each doc starts with front matter saying when to read it:
 
 ```markdown
 ---
 when: Writing or changing tests, or fixing a bug
-tier: required
 ---
 ```
 
-- **Required sets** (`tier: required`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
-- **Optional sets** (no `tier`) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
+- **Docs** (`context/<name>.md`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
+- **Optional nested packs** (`context/<name>/pack.md` with `optional: true` in its front matter, plus any docs beside it) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
 
-To decide which kind a set is, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's sets when you ask it to. Under the hood, `npx context-packs list` in a repo shows each pack's sets and marks the installed and required ones, `npx context-packs docs agent-config a,b` installs exactly the optional sets `a` and `b` alongside the required ones, and the other commands keep what's installed.
+To decide which kind a rule needs, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's nested packs when you ask it to. Under the hood, `npx context-packs list` in a repo shows each pack's nested packs and marks the installed ones, `npx context-packs docs agent-config a,b` installs exactly the optional nested packs `a` and `b`, and the other commands keep what's installed.
 
 ## Tests
 

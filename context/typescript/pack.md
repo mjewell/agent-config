@@ -1,5 +1,6 @@
 ---
 when: Editing `**/*.ts` or `**/*.tsx`
+optional: true
 ---
 # TypeScript
 

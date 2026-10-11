@@ -21,7 +21,8 @@ class SelfSyncTests(unittest.TestCase):
         shutil.copy(REPO / 'AGENTS.md', copy / 'AGENTS.md')
         os.symlink('AGENTS.md', copy / 'CLAUDE.md')
         for folder in PACKS:
-            shutil.copytree(REPO / folder, copy / folder)
+            if (REPO / folder).exists():
+                shutil.copytree(REPO / folder, copy / folder)
 
         result = subprocess.run([str(REPO / 'context-packs'), '--dir', str(copy)],
                                 text=True, capture_output=True, timeout=60)

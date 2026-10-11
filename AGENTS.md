@@ -5,8 +5,8 @@ Shared agent rules and docs for mjewell's repos, and the script that syncs them 
 <!-- context-packs:start header -->
 ## Context Packs
 
-Context packs bring shared rules and docs in from elsewhere. Each pack has a block in this file holding its rules and a table of its context docs. Before starting work that a row in a pack's table matches, read its doc. A pack's block, and any of its docs under `docs/agents/packs/`, are copied from the `from` and `path` in the block's start marker: change them there, never here.
-<!-- context-packs:end sha256:135a93783b06 -->
+Context packs bring shared rules and docs in from elsewhere. Each pack has a block in this file holding its rules and a table of its context docs, and a doc may hold a table of its own. Before starting work that a row in any of these tables matches, read its doc. A pack's block, and everything under `docs/agents/packs/`, are generated from the `from` and `path` in the block's start marker: change them there, never here.
+<!-- context-packs:end sha256:9ca6e3aa65e7 -->
 
 <!-- context-packs:start agent-config from=. path=context -->
 ## Collaboration
@@ -81,9 +81,9 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `context/instruction-files.md` |
 | Writing or editing a skill (`**/SKILL.md`) | `context/skill-authoring.md` |
 | Writing or changing tests, or fixing a bug | `context/testing.md` |
-| Editing `**/*.ts` or `**/*.tsx` | `context/typescript.md` |
+| Editing `**/*.ts` or `**/*.tsx` | `docs/agents/packs/agent-config/typescript.md` |
 | Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `context/writing-for-humans.md` |
-<!-- context-packs:end sha256:f2f60a6c6aa0 -->
+<!-- context-packs:end sha256:7fb8e3d076a7 -->
 
 <!-- context-packs:start project from=. path=docs/agents/project -->
 ## project context
@@ -95,8 +95,8 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 ## Project
 
-- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/pack.md`, and the doc sets in `context/<name>.md`. A set with `tier: required` in its front matter goes to every repo and the workspace; the rest are optional.
+- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/pack.md`, the docs every repo and the workspace get in `context/<name>.md`, and the optional nested packs each repo picks in `context/<name>/pack.md`.
 - This repo syncs itself, with its own pack read from the working tree (`from=.`). After changing `context/` or moving the pin in `./context-packs`, run `./context-packs` and commit the result with the change; the tests fail until you do.
 - `./context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
 - Run the tests with `python3 -m unittest discover tests`.
-- This repo's own context docs are in `docs/agents/project/`, which the `project` pack lists. Both its packs are read in place, so it has no `docs/agents/packs/`.
+- This repo's own context docs are in `docs/agents/project/`, which the `project` pack lists. Both its packs are read in place, so `docs/agents/packs/` holds only the generated indexes of the nested packs in `context/`.

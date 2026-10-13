@@ -8,7 +8,7 @@ Shared agent rules and docs for mjewell's repos, and the script that syncs them 
 Context packs bring shared rules and docs in from elsewhere. Each pack has a block in this file holding its rules and a table of its context docs, and a doc may hold a table of its own. Before starting work that a row in any of these tables matches, read its doc. A pack's block, and everything under `docs/agents/packs/`, are generated from the `from` and `path` in the block's start marker: change them there, never here.
 <!-- context-packs:end sha256:9ca6e3aa65e7 -->
 
-<!-- context-packs:start agent-config from=. path=context -->
+<!-- context-packs:start core from=. path=packs/core -->
 ## Collaboration
 
 I'm an experienced full-stack engineer, expert in TypeScript and React — skip basic explanations unless I ask.
@@ -21,7 +21,7 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule, following the doc on instruction files in the agent-config context table.
+When I correct you in a way that generalizes, add or update a rule, following the doc on instruction files in the core context table.
 
 ## Working Across Repos
 
@@ -73,16 +73,16 @@ Exception: scheduled routines whose configuration I approved at creation may pus
 
 Edit only files I own. Plugins, synced skills, and installed dependencies belong to someone else: report a problem in one, and leave the file alone.
 
-## agent-config context
+## core context
 
 | When | Read |
 |---|---|
-| Committing, pushing, creating a git worktree, or opening or updating a PR | `context/git-and-prs.md` |
-| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `context/instruction-files.md` |
-| Writing or editing a skill (`**/SKILL.md`) | `context/skill-authoring.md` |
-| Writing or changing tests, or fixing a bug | `context/testing.md` |
-| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `context/writing-for-humans.md` |
-<!-- context-packs:end sha256:c873e2416e41 -->
+| Committing, pushing, creating a git worktree, or opening or updating a PR | `packs/core/git-and-prs.md` |
+| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `packs/core/instruction-files.md` |
+| Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
+| Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
+| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
+<!-- context-packs:end sha256:160e0be55b79 -->
 
 <!-- context-packs:start project from=. path=docs/agents/project -->
 ## project context
@@ -94,8 +94,8 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 ## Project
 
-- Everything synced lives in `context/`, which the sync installs as the `agent-config` context pack: the rules pasted into its block in `context/pack.md`, the docs every repo and the workspace get in `context/<name>.md`, and the optional nested packs each repo picks in `context/<name>/pack.md`, marked `optional: true`. agent-config picks none of them for itself.
-- This repo syncs itself, with its own pack read from the working tree (`from=.`). After changing `context/` or moving the pin in `./context-packs`, run `./context-packs` and commit the result with the change; the tests fail until you do.
+- Everything synced lives in `packs/`, a folder for each context pack. `packs/core/` is the one every repo and the workspace gets, installed as the `core` pack: the rules pasted into its block in `packs/core/pack.md`, and its docs in `packs/core/<name>.md`. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies. agent-config installs none of them for itself.
+- This repo syncs itself, with its own pack read from the working tree (`from=.`). After changing `packs/core/` or moving the pin in `./context-packs`, run `./context-packs` and commit the result with the change; the tests fail until you do.
 - `./context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
 - Run the tests with `python3 -m unittest discover tests`.
 - This repo's own context docs are in `docs/agents/project/`, which the `project` pack lists. Both its packs are read in place, so `docs/agents/packs/` would hold only the generated indexes of nested packs it installs, and it installs none.

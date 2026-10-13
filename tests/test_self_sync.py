@@ -6,9 +6,9 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
-# The folders agent-config's own packs read from, its shared rules and its project docs, and the indexes the sync
+# The folders agent-config's own packs read from, the shared packs and its project docs, and the indexes the sync
 # generates for the nested packs in them.
-PACKS = [Path('context'), Path('docs/agents/project'), Path('docs/agents/packs')]
+PACKS = [Path('packs'), Path('docs/agents/project'), Path('docs/agents/packs')]
 
 
 class SelfSyncTests(unittest.TestCase):

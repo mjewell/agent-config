@@ -1,6 +1,6 @@
 # agent-config
 
-Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `agent-config` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `./context-packs` here runs it at the version this repo is checked against.
+Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `core` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `./context-packs` here runs it at the version this repo is checked against.
 
 ## How it fits together
 
@@ -24,7 +24,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
 2. Sync the workspace, which gives sessions started there the shared rules. `/context-packs` keeps it current from then on, whenever it updates a repo in it:
    ```bash
-   npx context-packs --dir ~/src add agent-config https://github.com/mjewell/agent-config.git --path context
+   npx context-packs --dir ~/src add core https://github.com/mjewell/agent-config.git --path packs/core
    ```
 3. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash
@@ -67,31 +67,31 @@ To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-ski
 
 ## Set up a repo
 
-- **No `AGENTS.md` or `CLAUDE.md`**: in the repo, run `npx context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It creates `AGENTS.md` holding the shared rules, and `CLAUDE.md` as a symlink to it.
+- **No `AGENTS.md` or `CLAUDE.md`**: in the repo, run `npx context-packs add core https://github.com/mjewell/agent-config.git --path packs/core`. It creates `AGENTS.md` holding the shared rules, and `CLAUDE.md` as a symlink to it.
 - **Has a `CLAUDE.md`**: move its contents into `AGENTS.md` (`git mv CLAUDE.md AGENTS.md` if there's no `AGENTS.md` yet, so the rename reviews as a move), reword anything that addresses Claude Code alone, delete `CLAUDE.md`, and commit that on its own. Then follow the next step.
-- **Has an `AGENTS.md`**: in the repo, run `npx context-packs add agent-config https://github.com/mjewell/agent-config.git --path context`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
+- **Has an `AGENTS.md`**: in the repo, run `npx context-packs add core https://github.com/mjewell/agent-config.git --path packs/core`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
 
 Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 7 KB of that.
 
 ## Change the shared rules
 
-Edit `context/` here (see [Docs](#docs) for what goes where), run `./context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
+Edit `packs/` here (see [Docs](#docs) for what goes where), run `./context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace; it doesn't commit.
 
-Each repo's `agent-config` block records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own block is `from=. path=context`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
+Each repo's `core` block records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own block is `from=. path=packs/core`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
 The sync stops without changing anything when a synced block or doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 
 ## Docs
 
-Everything synced lives in `context/`, laid out like what each repo receives. The sync installs it as a context pack named `agent-config`: `AGENTS.md` gets a header block explaining context packs, followed by the pack's block. The blocks sit together, separated by blank lines.
+Everything synced lives in `packs/`, a folder for each context pack, laid out like what a repo receives. `packs/core/` is the one every repo gets, installed as a pack named `core`: `AGENTS.md` gets a header block explaining context packs, followed by the pack's block. The blocks sit together, separated by blank lines. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies.
 
 | In agent-config | In each repo |
 |---|---|
-| `context/pack.md` | The `agent-config` block in `AGENTS.md` |
-| `context/<name>.md` | `docs/agents/packs/agent-config/<name>.md` |
-| `context/<name>/pack.md` | `docs/agents/packs/agent-config/<name>.md`, if the repo chose it or it isn't optional |
+| `packs/core/pack.md` | The `core` block in `AGENTS.md` |
+| `packs/core/<name>.md` | `docs/agents/packs/core/<name>.md` |
+| `packs/<name>/pack.md` | `docs/agents/packs/<name>/pack.md`, with a row in its own block in `AGENTS.md`, if the repo installs it |
 
 Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the block small. Each doc starts with front matter saying when to read it:
 
@@ -101,10 +101,10 @@ when: Writing or changing tests, or fixing a bug
 ---
 ```
 
-- **Docs** (`context/<name>.md`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
-- **Optional nested packs** (`context/<name>/pack.md` with `optional: true` in its front matter, plus any docs beside it) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, chooses its own.
+- **Docs** (`packs/core/<name>.md`) are your own working standards, such as how to write tests or PRs. Every repo and the workspace gets them.
+- **Other packs** (`packs/<name>/`, whose `pack.md` has front matter saying when to read it, plus any docs beside it) depend on a repo's stack or kind of project, where a repo might not use the stack or follow other conventions, such as TypeScript standards. Each repo, and the workspace, installs the ones that apply, such as with `npx context-packs add typescript https://github.com/mjewell/agent-config.git --path packs/typescript`.
 
-To decide which kind a rule needs, ask whether a repo could legitimately want something different. `/context-packs` changes a repo's nested packs when you ask it to. Under the hood, `npx context-packs list` in a repo shows each pack's nested packs and marks the installed ones, `npx context-packs docs agent-config a,b` installs exactly the optional nested packs `a` and `b`, and the other commands keep what's installed.
+To decide which kind a rule needs, ask whether a repo could legitimately want something different. `/context-packs` adds or removes a repo's packs when you ask it to.
 
 ## Tests
 

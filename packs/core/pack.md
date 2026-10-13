@@ -10,7 +10,7 @@ When we work through multi-point material together — code reviews, long messag
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, add or update a rule, following the doc on instruction files in the agent-config context table.
+When I correct you in a way that generalizes, add or update a rule, following the doc on instruction files in the core context table.
 
 ## Working Across Repos
 

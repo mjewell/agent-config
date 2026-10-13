@@ -8,7 +8,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[1]
 # The folders agent-config's own packs read from, the shared packs and its project docs, and the indexes the sync
 # generates for the nested packs in them.
-PACKS = [Path('packs'), Path('docs/agents/project'), Path('docs/agents/packs')]
+PACKS = [Path('packs'), Path('docs/agents/project'), Path('docs/agents/generated')]
 
 
 class SelfSyncTests(unittest.TestCase):
@@ -31,9 +31,9 @@ class SelfSyncTests(unittest.TestCase):
         self.assertEqual((copy / 'AGENTS.md').read_text(), (REPO / 'AGENTS.md').read_text(),
                          "agent-config's AGENTS.md is out of date with its own packs: "
                          'run ./context-packs and commit the result')
-        generated = sorted(p.relative_to(copy).as_posix() for p in (copy / 'docs' / 'agents' / 'packs').rglob('*'))
+        generated = sorted(p.relative_to(copy).as_posix() for p in (copy / 'docs' / 'agents' / 'generated').rglob('*'))
         self.assertEqual(generated, sorted(p.relative_to(REPO).as_posix()
-                                           for p in (REPO / 'docs' / 'agents' / 'packs').rglob('*')),
+                                           for p in (REPO / 'docs' / 'agents' / 'generated').rglob('*')),
                          "agent-config's generated indexes are out of date: run ./context-packs and commit the result")
 
 

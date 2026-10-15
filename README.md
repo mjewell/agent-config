@@ -1,6 +1,6 @@
 # agent-config
 
-Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `core` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `./context-packs` here runs it at the version this repo is checked against.
+Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `core` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `bin/context-packs` here runs it at the version this repo is checked against.
 
 ## How it fits together
 
@@ -15,7 +15,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 - **Each repo carries its own copy**, because cloud sessions see only what's committed to the repo: not the workspace, not `~/.claude`, and not plugins from your machine.
 - **The copy sits inline in `AGENTS.md`**, because Codex and agy read `AGENTS.md` and Codex can't include another file. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code reads the same file.
 
-[docs/agents/project/design.md](docs/agents/project/design.md) explains why the workspace gets a copy too, and why local sessions can load the rules twice on purpose.
+[context-packs/project/design.md](context-packs/project/design.md) explains why the workspace gets a copy too, and why local sessions can load the rules twice on purpose.
 
 ## One-time setup
 
@@ -75,23 +75,23 @@ Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 
 
 ## Change the shared rules
 
-Edit `packs/` here (see [Docs](#docs) for what goes where), run `./context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced blocks.
+Edit `packs/` here (see [Docs](#docs) for what goes where), run `bin/context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced block.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace; it doesn't commit.
 
-Each repo's import pack for `core`, `docs/agents/core/pack.md`, records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own block's marker names `packs/core`, which syncs from this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
+Each repo's import pack for `core`, `context-packs/core/pack.md`, records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own import pack for `core` holds just `path: packs/core`, which reads this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
 
-The sync stops without changing anything when a synced block or doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
+The sync stops without changing anything when the synced block or a generated doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 
 ## Docs
 
-Everything synced lives in `packs/`, a folder for each context pack, laid out like what a repo receives. `packs/core/` is the one every repo gets, installed as a pack named `core`: `AGENTS.md` gets a header block explaining context packs, followed by the pack's block. The blocks sit together, separated by blank lines. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies.
+Everything synced lives in `packs/`, a folder for each context pack, laid out like what a repo receives. `packs/core/` is the one every repo gets, installed as a pack named `core`: `AGENTS.md` gets one block, holding a header explaining context packs, then the pack's rules and table. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies.
 
 | In agent-config | In each repo |
 |---|---|
-| `packs/core/pack.md` | The `core` block in `AGENTS.md` |
-| `packs/core/<name>.md` | `docs/agents/generated/core/<name>.md` |
-| `packs/<name>/pack.md` | `docs/agents/generated/<name>/pack.md`, with a row in its own block in `AGENTS.md`, if the repo installs it |
+| `packs/core/pack.md` | The `core` rules in the context-packs block of `AGENTS.md` |
+| `packs/core/<name>.md` | `context-packs/gen/core/<name>.md` |
+| `packs/<name>/pack.md` | `context-packs/gen/<name>/pack.md`, with a row in the block's `## Context` table, if the repo installs it |
 
 Rules needed only for some kind of task live in docs that agents read when a table row's `When` matches, which keeps the block small. Each doc starts with front matter saying when to read it:
 

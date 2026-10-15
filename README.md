@@ -63,6 +63,17 @@ Codex reads skills from `~/.agents/skills`, agy reads the same folder through `a
 
 `npx skills` installs into `~/.agents/skills` and links each skill into `~/.claude/skills` for Claude Code. Update them with `npx skills update -g`.
 
+Skills written here live in `skills/`. Link each into `~/.agents/skills`, and link Claude Code's copy to that, as `npx skills` does. Edits here then take effect without reinstalling:
+
+```bash
+cd ~/src/agent-config
+for s in skills/*; do
+  n="${s#skills/}"
+  ln -sfn "$PWD/$s" ~/.agents/skills/"$n"
+  ln -sfn ../../.agents/skills/"$n" ~/.claude/skills/"$n"
+done
+```
+
 To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-skills` plugin for your claude.ai account. Claude Code then lists each one twice, as `tdd` and `mattpocock-skills:tdd`, which costs some context but breaks nothing.
 
 ## Set up a repo

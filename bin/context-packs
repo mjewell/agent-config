@@ -1,4 +1,4 @@
 #!/bin/sh
 # Runs context-packs at the version agent-config syncs itself with, which its tests check against. Other repos use
 # the latest. Move the pin to take a newer version.
-exec npx --yes context-packs@0.6.0 "$@"
+exec npx --yes context-packs@0.7.0 "$@"

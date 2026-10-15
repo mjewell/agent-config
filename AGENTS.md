@@ -2,13 +2,18 @@
 
 Shared agent rules and docs for mjewell's repos, and the script that syncs them in. See README.md for how it fits together.
 
-<!-- context-packs:start header -->
+<!-- context-packs:start -->
 ## Context Packs
 
-Context packs bring shared rules and docs in from elsewhere. Each pack has a block in this file holding its rules and a table of its context docs, and a doc may hold a table of its own. Before starting work that a row in any of these tables matches, read its doc. A pack's block, and everything under `docs/agents/generated/`, are generated from the folder its start marker names, and the import pack there if it has one: change them there, never here.
-<!-- context-packs:end sha256:7b25770825f6 -->
+Context packs bring shared rules and docs in from elsewhere. Each pack has its rules and a table of its context docs here, and a doc may hold a table of its own. Before starting work that a row in any of these tables matches, read its doc. The packs here, and everything under `context-packs/gen/`, are generated from `context-packs/`: change them there, never here.
 
-<!-- context-packs:start core path=packs/core -->
+## Context
+
+| When | Read |
+|---|---|
+| Changing how the rules reach sessions, or the workspace setup | `context-packs/project/design.md` |
+
+<!-- context-packs:pack core -->
 ## Collaboration
 
 I'm an experienced full-stack engineer, expert in TypeScript and React — skip basic explanations unless I ask.
@@ -82,20 +87,13 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
-<!-- context-packs:end sha256:160e0be55b79 -->
-
-<!-- context-packs:start project path=docs/agents/project -->
-## project context
-
-| When | Read |
-|---|---|
-| Changing how the rules reach sessions, or the workspace setup | `docs/agents/project/design.md` |
-<!-- context-packs:end sha256:88e62b637868 -->
+<!-- context-packs:pack-end core -->
+<!-- context-packs:end sha256:5974179e4996 -->
 
 ## Project
 
 - Everything synced lives in `packs/`, a folder for each context pack. `packs/core/` is the one every repo and the workspace gets, installed as the `core` pack: the rules pasted into its block in `packs/core/pack.md`, and its docs in `packs/core/<name>.md`. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies. agent-config installs none of them for itself.
-- This repo syncs itself, with its own pack read from the working tree (its marker names `packs/core`). After changing `packs/core/` or moving the pin in `./context-packs`, run `./context-packs` and commit the result with the change; the tests fail until you do.
-- `./context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
+- This repo syncs itself, with its own pack read from the working tree: its import pack, `context-packs/core/pack.md`, holds just `path: packs/core`. After changing `packs/core/` or moving the pin in `bin/context-packs`, run `bin/context-packs` and commit the result with the change; the tests fail until you do.
+- `bin/context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
 - Run the tests with `python3 -m unittest discover tests`.
-- This repo's own context docs are in `docs/agents/project/`, which the `project` pack lists. Both its packs are read in place, so `docs/agents/generated/` would hold only the generated indexes of nested packs it installs, and it installs none.
+- This repo's own context docs are in `context-packs/project/`. Its packs are read in place, so `context-packs/gen/` would hold only the generated indexes of nested packs, and it has none.

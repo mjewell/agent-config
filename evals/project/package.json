@@ -1,0 +1,15 @@
+{
+  "name": "shelf",
+  "version": "0.3.1",
+  "type": "module",
+  "bin": { "shelf": "dist/cli.js" },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "vitest": "2.1.4"
+  }
+}

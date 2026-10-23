@@ -88,9 +88,9 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `packs/core/instruction-files.md` |
 | Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
-| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
+| Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:aac7f4de7c0b -->
+<!-- context-packs:end sha256:e16332bec18d -->
 
 ## Project
 

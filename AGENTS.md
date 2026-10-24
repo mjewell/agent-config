@@ -88,9 +88,9 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `packs/core/instruction-files.md` |
 | Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
-| Writing commit messages, PR titles or descriptions, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
+| Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:aac7f4de7c0b -->
+<!-- context-packs:end sha256:e16332bec18d -->
 
 ## Project
 
@@ -98,5 +98,5 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 - This repo syncs itself, with its own pack read from the working tree: its import pack, `context-packs/core/pack.md`, holds just `path: packs/core`. After changing `packs/core/` or moving the pin in `bin/context-packs`, run `bin/context-packs` and commit the result with the change; the tests fail until you do.
 - `bin/context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
 - Run the tests with `python3 -m unittest discover tests`.
-- `evals/` checks that an agent reads the right `core` doc for a task: promptfoo runs each case in `promptfooconfig.yaml` as a Claude Code session in `evals/project/`, a fake repo that `stage.sh` installs `packs/core` into from this working tree by its absolute path. After changing a doc's `when`, run `npm run eval` in `evals/` (`npm install` first), and add a case for any task it should or shouldn't match. Runs use your Claude Code login and cost tokens, so they aren't part of the tests.
+- `packs/core/.evals/` holds, for each `core` doc, prompts that should and shouldn't make an agent read it, which run in `fixture/` beside them, a fake TypeScript repo, since `core`'s docs are about work in other repos. After changing a doc's `when`, run `bin/context-packs eval` (or `eval core/<doc>.md` for one doc), and add a prompt for any task it should or shouldn't match. Sessions use your Claude Code login and cost tokens, so they aren't part of the tests.
 - This repo's own context docs are in `context-packs/project/`. Its packs are read in place, so `context-packs/gen/` would hold only the generated indexes of nested packs, and it has none.

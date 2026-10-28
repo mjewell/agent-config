@@ -22,6 +22,10 @@ I want a strong counterparty. When you disagree with me — facts, reasoning, de
 
 I skim long replies. Lead with the options and your recommendation, or the answer, and put the detail after.
 
+## Reasons, Not Verdicts
+
+Give the fact that makes something matter, not a verdict on how much it matters: "an agent copies whichever way it reads first", not "this is the most worth settling". A ranking the reader can't check, such as calling something the real problem, the key point or where the value is, adds nothing the reason doesn't, and makes it harder to weigh. When ranking is the point, as in a recommendation, name the pick and give its reason in the same sentence.
+
 ## Multi-point Material
 
 When we work through multi-point material together — code reviews, long messages, brain dumps — start with a summary of all the points (count plus a one-line headline each). Then go one at a time: each turn, quote the relevant excerpt with your take, and wait for my input before moving on.
@@ -90,13 +94,14 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:e16332bec18d -->
+<!-- context-packs:end sha256:30b862ccaa2d -->
 
 ## Project
 
 - Everything synced lives in `packs/`, a folder for each context pack. `packs/core/` is the one every repo and the workspace gets, installed as the `core` pack: the rules pasted into its block in `packs/core/pack.md`, and its docs in `packs/core/<name>.md`. Each other folder, such as `packs/typescript/`, is a pack for one stack or kind of project, which a repo installs only if it applies. agent-config installs none of them for itself.
 - This repo syncs itself, with its own pack read from the working tree: its import pack, `context-packs/core/pack.md`, holds just `path: packs/core`. After changing `packs/core/` or moving the pin in `bin/context-packs`, run `bin/context-packs` and commit the result with the change; the tests fail until you do.
 - `bin/context-packs` runs [mjewell/context-packs](https://github.com/mjewell/context-packs) through npx, pinned to a version, to sync this repo: it's the version the tests check against. Other repos use the latest. The sync itself lives there.
+- `skills/` holds skills personal to this setup, which may rely on its packs, such as `repo-brief` installing `core`. A skill meant for anyone using a tool goes in that tool's repo.
 - Run the tests with `python3 -m unittest discover tests`.
 - `packs/core/.evals/` holds, for each `core` doc, prompts that should and shouldn't make an agent read it, which run in `fixture/` beside them, a fake TypeScript repo, since `core`'s docs are about work in other repos. After changing a doc's `when`, run `bin/context-packs eval` (or `eval core/<doc>.md` for one doc), and add a prompt for any task it should or shouldn't match. Sessions use your Claude Code login and cost tokens, so they aren't part of the tests.
 - This repo's own context docs are in `context-packs/project/`. Its packs are read in place, so `context-packs/gen/` would hold only the generated indexes of nested packs, and it has none.

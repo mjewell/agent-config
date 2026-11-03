@@ -36,7 +36,7 @@ When I correct you in a way that generalizes, or we learn something non-trivial 
 
 ## Working Across Repos
 
-Each repo's AGENTS.md governs the files in that repo. Before working on files in a repo whose AGENTS.md isn't already in your context, such as from a session started in the folder above the repos, read it. Paths and `When` globs in its tables are relative to that repo's root.
+Each repo's AGENTS.md governs the files in that repo, and an AGENTS.md in a folder inside it governs the files under that folder. Before working on files in a repo, such as from a session started in the folder above the repos, read every AGENTS.md that isn't already in your context, from the repo's root down to those files' folder. Paths and `When` globs in a repo's tables are relative to that repo's root.
 
 ## Deliberate Deviations
 
@@ -95,7 +95,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:b5934497ceed -->
+<!-- context-packs:end sha256:e19142ecf0e2 -->
 
 ## Project
 

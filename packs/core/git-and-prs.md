@@ -5,7 +5,7 @@ when: Committing, pushing, creating a git worktree, or opening or updating a PR
 
 ## Commits
 
-Ask before creating a commit: say briefly what you'll commit and why, and wait for my approval.
+Commit each finished step without asking. A commit stays on this machine until it's pushed, and pushing still needs my approval, as for any write to an external system.
 
 ## Worktrees
 

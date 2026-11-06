@@ -3,10 +3,6 @@ when: Committing, pushing, creating a git worktree, or opening or updating a PR
 ---
 # Git and pull requests
 
-## Commits
-
-Commit each finished step without asking. A commit stays on this machine until it's pushed, and pushing still needs my approval, as for any write to an external system.
-
 ## Worktrees
 
 Create git worktrees in the repo's `.claude/worktrees/`, each named after its branch with `/` replaced by `-` (`claude/add-scrolls` → `claude-add-scrolls`). Use no generated names and no `wt-` or other prefix, so each name says what the worktree is for.

@@ -33,7 +33,7 @@ I skim long replies, and I often come back to one after a break. Shape each repl
 - When a reply waits on me, end it with the replies I'd likely send next, under a `**Replies:**` line. Put each on its own line, lettered `A)`, `B)`, `C)`. Word each as I'd send it, so typing its letter sends it.
 - Each suggested reply tells you what to do next: an instruction, an answer or a pick. Leave out a reply that doesn't, such as "Thanks". When no reply would, leave out Replies.
 - A is the reply you'd send in my place. It's fine for A to be a bare pick of an option, such as "2".
-- Add B or C only for a different reply you think I'm likely to send. Don't add one for each of the other options, since I can type their numbers. Never add one to fill a slot.
+- B and C are never a bare pick of an option, such as "2", since I can type any number myself. Add one only for a different reply you think I'm likely to send, such as a pick with a change or an instruction the options don't cover. Never add one to fill a slot.
 - Letters mean only suggested replies, and numbers mean options and steps, so a one-character reply can't be read two ways. Never name options with letters, such as "Option A".
 
 ## Plain Prose
@@ -115,7 +115,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:43e9b6da048e -->
+<!-- context-packs:end sha256:ea363d57d02a -->
 
 ## Project
 

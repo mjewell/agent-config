@@ -109,12 +109,12 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 |---|---|
 | Drafting a design doc, RFC, proposal, ticket or bug report for people to read | `packs/core/docs-and-tickets.md` |
 | Committing, pushing, creating a git worktree, or opening or updating a PR | `packs/core/git-and-prs.md` |
-| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a context doc | `packs/core/instruction-files.md` |
+| Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a pack doc | `packs/core/instruction-files.md` |
 | Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:df088e581b18 -->
+<!-- context-packs:end sha256:9b5123872072 -->
 
 ## Project
 
@@ -124,4 +124,4 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 - `skills/` holds skills personal to this setup, which may rely on its packs, such as `repo-brief` installing `core`. A skill meant for anyone using a tool goes in that tool's repo.
 - Run the tests with `python3 -m unittest discover tests`.
 - `packs/core/.evals/` holds, for each `core` doc, prompts that should and shouldn't make an agent read it, which run in `fixture/` beside them, a fake TypeScript repo, since `core`'s docs are about work in other repos. After changing a doc's `when`, run `bin/context-packs eval` (or `eval core/<doc>.md` for one doc), and add a prompt for any task it should or shouldn't match. Sessions use your Claude Code login and cost tokens, so they aren't part of the tests.
-- This repo's own context docs are in `context-packs/project/`. Its packs are read in place, so `context-packs/gen/` would hold only the generated indexes of nested packs, and it has none.
+- This repo's own pack docs are in `context-packs/project/`. Its packs are read in place, so `context-packs/gen/` would hold only the generated indexes of nested packs, and it has none.

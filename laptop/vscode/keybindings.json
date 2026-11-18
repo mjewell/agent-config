@@ -37,4 +37,17 @@
     // the last two steps would close some other tab.
     "when": "resourceScheme == 'file' && editorLangId == 'html'",
   },
+  // A focused browser page keeps every Cmd+arrow (and Cmd+Shift+V) for itself,
+  // so Ctrl+Cmd+arrows can't move its tab. Ctrl+Alt+arrows reach VS Code.
+  // This replaces word-part cursor moves in the browser's URL bar.
+  {
+    "key": "ctrl+alt+right",
+    "command": "workbench.action.moveEditorToNextGroup",
+    "when": "activeEditor == 'workbench.editor.browser'",
+  },
+  {
+    "key": "ctrl+alt+left",
+    "command": "workbench.action.moveEditorToPreviousGroup",
+    "when": "activeEditor == 'workbench.editor.browser'",
+  },
 ]

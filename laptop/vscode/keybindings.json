@@ -20,4 +20,21 @@
     },
     "when": "editorTextFocus",
   },
+  // Replaces the HTML file's tab with VS Code's built-in browser.
+  // openFile reads the active editor, so the source tab can only close after it:
+  // step back to the source tab, then close it.
+  {
+    "key": "cmd+shift+v",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.action.browser.openFile",
+        "workbench.action.openPreviousRecentlyUsedEditorInGroup",
+        "workbench.action.closeActiveEditor",
+      ],
+    },
+    // openFile does nothing for non-file tabs (e.g. untitled), and then
+    // the last two steps would close some other tab.
+    "when": "resourceScheme == 'file' && editorLangId == 'html'",
+  },
 ]

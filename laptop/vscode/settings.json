@@ -11,4 +11,5 @@
   "git.autofetch": true,
   "git.detectWorktrees": true,
   "git.confirmSync": false,
+  "editor.accessibilitySupport": "off",
 }

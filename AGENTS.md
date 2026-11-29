@@ -107,6 +107,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 
 | When | Read |
 |---|---|
+| Building or changing a process in which a script runs agents through a task, such as a wizard that starts subagents and checks their answers, or writing the prompt for one of its agents | `packs/core/agent-processes.md` |
 | Drafting a design doc, RFC, proposal, ticket or bug report for people to read | `packs/core/docs-and-tickets.md` |
 | Committing, pushing, creating a git worktree, or opening or updating a PR | `packs/core/git-and-prs.md` |
 | Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a pack doc | `packs/core/instruction-files.md` |
@@ -115,7 +116,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:2cb0e802ab02 -->
+<!-- context-packs:end sha256:948baba0d3a8 -->
 
 ## Project
 

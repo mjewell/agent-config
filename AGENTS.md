@@ -112,11 +112,10 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a pack doc | `packs/core/instruction-files.md` |
 | Writing or editing a skill (`**/SKILL.md`) | `packs/core/skill-authoring.md` |
 | Writing a skill whose work a step script drives, building or changing a step script, or writing the prompt for an agent one starts | `packs/core/step-scripts.md` |
-| Drafting an overview or diagram of how a system or codebase works, such as a page or diagram of its flows, its parts, or how its files connect | `packs/core/system-overviews.md` |
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:c64714bacd4c -->
+<!-- context-packs:end sha256:788f5357a13b -->
 
 ## Project
 

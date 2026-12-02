@@ -670,7 +670,7 @@ function render(flowId, varId) {
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + (v.from ? ` Compared with: ${esc(variationOf(f, v.from).label)}.` : '') : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + (v.from ? ` Compared with: <button class="jump" data-v="${v.from}">${esc(variationOf(f, v.from).label)}</button>.` : '') : f.variations.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
@@ -753,6 +753,7 @@ $('tabs').addEventListener('click', (e) => {
 // A click focuses what it picked, so the arrow keys work from there: re-rendering replaces the chip clicked, and Safari
 // doesn't focus a button on click at all.
 $('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { switchTo(state.flowId, c.dataset.v); picked($('chips')).focus(); } });
+$('vardesc').addEventListener('click', (e) => { const j = e.target.closest('.jump[data-v]'); if (j) { switchTo(state.flowId, j.dataset.v); picked($('chips')).focus(); } });
 // Above the grid, the flow tabs and the variations are pickers, top to bottom. On one, up and down move to the picker
 // above or below, and down from the last enters the grid at its top row. Left and right pick the next tab or chip,
 // wrapping round. A flow without variations has no picker for them, so the keys skip it.

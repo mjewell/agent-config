@@ -110,7 +110,7 @@ select.toggle { font: 13px var(--mono); }
 
 /* The grid: lanes on the left three fifths, the text column on the right. Both keep a minimum width, and the box
    scrolls when the screen is narrower, so neither squeezes and the text never moves under the lanes. */
-.seq { --lanes: 4; --lane-w: 120px; --note-w: 360px; }
+.seq { --lanes: 4; --lane-w: 120px; --note-w: 420px; }
 .seq-inner { min-width: calc(var(--lanes) * var(--lane-w) + var(--note-w)); }
 .row { display: grid; grid-template-columns: minmax(calc(var(--lanes) * var(--lane-w)), 3fr) minmax(var(--note-w), 2fr); border-top: 1px solid var(--line); }
 .row.head { border-top: 0; }
@@ -169,7 +169,9 @@ select.toggle { font: 13px var(--mono); }
 .t-reply { padding: 6px 10px 6px 12px; background: var(--bg); border-left: 3px solid var(--line); }
 .t-out { color: var(--muted); white-space: pre-wrap; }
 .t-out code { color: var(--fg); background: none; padding: 0; }
-.t-x:has(.t-file) .t-out { color: var(--fg); }
+/* A file box holds samples shaped like the data, so its lines keep their shape and the box scrolls sideways. */
+.t-x:has(.t-file) .t-reply { overflow-x: auto; }
+.t-x:has(.t-file) .t-out { color: var(--fg); white-space: pre; }
 .t-write { color: var(--accent); font-weight: 500; margin-top: 4px; }
 
 /* pseudocode */

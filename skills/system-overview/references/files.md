@@ -11,4 +11,5 @@ For an overview that covers a codebase's files, filled in under `OVERVIEW.code`.
   - `pc`, pseudocode, for a function that computes something, written as the skill describes, with no line limit;
   - `ts`, a type's definition.
 - `inside` names private parts worth knowing, each in a line. `outside` names what a file takes from code the section doesn't cover, such as shared helpers.
+- Key each file by its path from the folder the section covers, such as `orders.ts` for `src/api/orders.ts` in a section on `src/api/`, so names fit the map's boxes. Name the folder in the section's lede, and give a file outside it a path that says so, such as `../cli.ts`.
 - `lines` is the file's line count, and `tests` its own test file, if it has one.

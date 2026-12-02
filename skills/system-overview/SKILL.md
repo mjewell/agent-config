@@ -26,7 +26,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 ### The map
 
 - One map of the whole system that fits on a screen: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
-- Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries.
+- Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries. A band may hold a smaller band that groups parts of one sort, such as the subagents of one run.
 - Put each band's name and note at its top left, and route arrows around them and around each other's labels. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
@@ -37,10 +37,11 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 
 - Each common flow is a tab, as a sequence diagram: one step per row, lanes on the left, the step's line on the right.
 - Label every arrow with what it carries: the command, the request, the event or the data. Put the reply in the same row, labelled with what comes back. Draw work inside one party as a box on its lane (`at`). Draw a refusal or a stop in the stop colour.
-- When a call makes other calls before it answers, give the call its own row with no reply, then a row for each call it makes, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
+- When a call makes other calls or computes something before it answers, give the call its own row with no reply, then a row for each call it makes or each piece of work it does, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
 - Mark a run of steps that repeats with `loop` and `loopEnd`, saying what ends it, such as "until every doc found is read". Without the frame, steps that run many times read as steps that run once.
 - Each row's line says what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
+- A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.
 
 ### Step detail
@@ -48,8 +49,8 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 An opened step shows what its line and arrow can't. Most steps are a party sending something and getting a reply, and a list of their checks only restates the arrow in harder words. Each step gets one of these:
 
 - **An exchange** (`ex`), when a party sends something: a command, a request, a call or a post.
-  - Give what is sent in its full form, with placeholders for its arguments, such as `read [page]` or `doc finder <n> <path> [page]`. Drop a prefix every command shares. When a command takes no arguments, say where its input comes from, such as "reads answers/found.json".
-  - Say what comes back in one line of at most about fifteen words, such as "says how big the change is, and tells the orchestrator to start the picker". The arrow already names the message, so the reply shows only what kind of thing comes back. A prompt is summarized as its task in a few words, such as "the picker's task: follow the pointers that could govern the change". The full text stays in the code.
+  - Give what is sent in its full form, with placeholders for its arguments, such as `read [page]` or `doc finder <n> <path> [page]`. Drop a prefix every command shares, and define it in the terms. When a command takes no arguments, say where its input comes from, such as "reads answers/found.json".
+  - The reply is one line of at most about fifteen words, saying what comes back, such as "says how big the change is, and tells the orchestrator to start the picker". That line is the whole reply: real output appears only as a sample of data the step decides on, below. The arrow already names the message, so the reply shows only what kind of thing comes back. A prompt is summarized as its task in a few words, such as "the picker's task: follow the pointers that could govern the change". The full text stays in the code.
   - Give a concrete sample only of the data the step decides on, such as a line a party judges and the answer it writes. Put each sample on lines of its own, shaped like the data, never inside a sentence:
 
     ```
@@ -60,11 +61,12 @@ An opened step shows what its line and arrow can't. Most steps are a party sendi
     Say what each part of a sample is, so the reader never decodes a format: "each named with the command that prints it, such as `doc finder 1 docs/testing.md`".
   - A file a party writes is a box of its own (`# path`), its content summarized in a few lines.
   - End with a line (`→`) for each change the step makes, saying what it is for: "marks the page shown, so `found` can refuse an unread page", not only a file's path.
-  - Show a refusal as its own exchange, before the one that succeeds.
 - **Pseudocode** (`pc`), when a step computes something, such as packing, merging, pricing or matching: how the data changes, in at most five lines.
 - **Neither**, when a step does neither: only its line.
 
-Add a `why` only where a reader would ask "why this way?" and the code doesn't answer. Most rows need none. A `why` that gives a fact, such as a measurement from a real run, beats one that restates the step.
+Add a `why` only where a reader would ask "why this way?" and the code doesn't answer. At most one row in four has one. A `why` that gives a fact, such as a measurement from a real run, beats one that restates the step.
+
+A step may also list `refs`, the places in the code it lives, which a button on the page shows. They're optional: add them when the code has clear places to point at.
 
 Pseudocode is code with the detail taken out. It doesn't have to run, and it doesn't have to call methods that exist. Write it as if the abstractions you need already existed, at the level the step is described at, and name each for the concept it stands for. Each line is a statement: a call, an assignment, a condition or a return. Leave out checks, types, error handling and logging. A line that reads as an English sentence belongs in the step's line instead.
 

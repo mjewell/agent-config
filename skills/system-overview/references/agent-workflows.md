@@ -13,7 +13,7 @@ For a system where agents do the work by running a CLI one step at a time: a ste
 - A command an agent runs is an arrow to the script, labelled with the command. Its reply comes back in the same row.
 - A prompt the script prints is summarized as the task it sets, such as "the picker's task: read the change, follow the pointers that could govern it, search, hand in". The full prompt stays in the code.
 - An answer an agent writes to a file is a file box, its content summarized to the decisions it records. Show a sample of the thing the agent judged, such as a pointer line in a doc, beside the answer, since that is what the step is about.
-- A refusal is a variation: the refused exchange, the agent's fix as work on its lane, then the exchange that's taken. Summarize the refusal message to what's wrong and what to do.
+- A refusal is a variation, as the skill says, with the agent's fix as work on its lane. Summarize the refusal message to what's wrong and what to do.
 - A queue the agent works through, such as docs served a few at a time, is a loop, labelled with what ends it.
 - Files the script keeps to check agents, such as marks for each page it printed, appear only as `→` lines saying what they let the script check. Name the run folder and what it holds in the terms, not in each step.
 

@@ -741,8 +741,11 @@ $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('.tab'); if (!t) return;
   history.replaceState(null, '', '#' + t.dataset.f);
   switchTo(t.dataset.f, '');
+  t.focus();
 });
-$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, c.dataset.v); });
+// A click focuses what it picked, so the arrow keys work from there: re-rendering replaces the chip clicked, and Safari
+// doesn't focus a button on click at all.
+$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { switchTo(state.flowId, c.dataset.v); picked($('chips')).focus(); } });
 // Above the grid, the flow tabs and the variations are pickers, top to bottom. On one, up and down move to the picker
 // above or below, and down from the last enters the grid at its top row. Left and right pick the next tab or chip,
 // wrapping round. A flow without variations has no picker for them, so the keys skip it.

@@ -68,6 +68,8 @@ select.toggle { font: 13px var(--mono); }
 .k.ext { border-style: dashed; border-color: var(--muted); background: transparent; }
 .k.person { border-radius: 8px; }
 .k.store { border-bottom-width: 4px; }
+/* Code that isn't on main yet, on the map: a dotted arrow, the only line no kind uses. */
+.k.future { border-width: 2px 0 0; border-style: dotted; border-radius: 0; height: 0; background: none; }
 
 /* map: draw the SVG with these classes, so a part looks the same as its lane header */
 .map-svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
@@ -87,6 +89,8 @@ select.toggle { font: 13px var(--mono); }
 .map-svg .part[data-part]:focus-visible { outline: none; }
 .map-svg .edge { fill: none; stroke: var(--fg); stroke-width: 1.3; }
 .map-svg .edge.back { stroke: var(--muted); stroke-dasharray: 5 4; }
+.map-svg .edge.future { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+/* After the kinds' fills, which would otherwise paint over it. */
 .map-svg .edge-label { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
@@ -139,7 +143,6 @@ select.toggle { font: 13px var(--mono); }
 .row.dropped > * { opacity: .38; }
 .grpn.vin, .grpn.var { color: var(--var); border-color: var(--var); }
 .grpn.skip { color: var(--muted); border-color: var(--muted); }
-.row.dropped .shaft { border-top-style: dotted !important; }
 .row.loophd { border-top: 1px solid var(--line); }
 .row.loophd .lanes { min-height: 0; padding: 0; background: none; margin: 8px 8px 0; border: 1.5px dashed var(--muted); border-bottom: 0; border-radius: 6px 6px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
 .looplbl { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--panel); background: var(--muted); padding: 2px 8px; border-radius: 4px 0 4px 0; }
@@ -272,8 +275,8 @@ button.fl:hover { color: var(--accent); }
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. This page shows who talks to whom, the common flows step by step, and how the files connect.</p>
-  <p class="prose muted">Written by hand from commit <code>abc1234</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, the common flows step by step, and how the files connect. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
+  <p class="prose muted">Written by hand from main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
   <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a><a href="#code">The files</a></nav>
 </header>
 
@@ -284,7 +287,8 @@ button.fl:hover { color: var(--accent); }
     <div class="scroll">
     <!-- The map. Group parts in bands by where they run, each with a one-line note. A part is a <g class="part KIND"
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
-         what it carries. -->
+         what it carries. A part whose code isn't on main says so in its sub line, such as "pending · #42", and its edges
+         add the class future, which draws them dotted. -->
     <svg class="map-svg" viewBox="0 0 960 300" role="img" aria-label="A shopper uses the web app, which calls the API. The API stores orders, charges the payment provider, and queues a receipt for the worker.">
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
       <rect class="band" x="12" y="12" width="936" height="130" rx="8"/>
@@ -296,13 +300,13 @@ button.fl:hover { color: var(--accent); }
       <g class="part" data-part="API" role="button" tabindex="0"><rect x="250" y="210" width="140" height="46" rx="4"/><text class="name" x="320" y="231">API</text><text class="sub" x="320" y="247">orders, prices</text></g>
       <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="480" y="210" width="130" height="46" rx="4"/><line class="base" x1="480" y1="256" x2="610" y2="256" stroke="currentColor"/><text class="name" x="545" y="237">Database</text></g>
       <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="700" y="210" width="130" height="46" rx="4"/><text class="name" x="765" y="237">Payments</text></g>
-      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">sends receipts</text></g>
+      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">pending · #42</text></g>
       <g marker-end="url(#ah)">
         <line class="edge" x1="160" y1="85" x2="248" y2="85"/>
         <line class="edge" x1="320" y1="108" x2="320" y2="208"/>
         <line class="edge" x1="390" y1="233" x2="478" y2="233"/>
         <path class="edge" d="M390 222 H440 V198 H765 V208"/>
-        <path class="edge" d="M610 222 H660 V85 H698"/>
+        <path class="edge future" d="M610 222 H660 V85 H698"/>
       </g>
       <text class="edge-label" x="204" y="78">clicks</text>
       <text class="edge-label" x="366" y="132">POST /orders</text>
@@ -318,7 +322,7 @@ button.fl:hover { color: var(--accent); }
 
 <section id="flows">
   <h2>The flows, step by step</h2>
-  <p class="prose muted">Pick a flow, then a variation. A variation's added steps are highlighted, and the typical steps it skips are faded. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
+  <p class="prose muted">Pick a flow, then a variation. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each variation links to the path it's compared with: the typical path, or a variation it builds on, whose steps it highlights only where they differ. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p id="lede" class="prose"></p>
   <div class="chips" id="chips"></div>
@@ -327,7 +331,7 @@ button.fl:hover { color: var(--accent); }
     <button class="toggle" id="groupsBtn" aria-pressed="false" hidden>Open every step's detail</button>
     <button class="toggle" id="rowsBtn" aria-pressed="false">Open every row</button>
     <button class="toggle" id="refsBtn" aria-pressed="false" hidden>Show where each step lives in the code</button>
-    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes.</span>
+    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes. Above the top row, ↑ moves to the variations and the flows, and ← → pick.</span>
   </div>
   <div class="scroll seq" id="seq"></div>
   <p class="takeaway" id="takeaway"></p>
@@ -359,7 +363,8 @@ const OVERVIEW = {
     'API': { def: 'Prices the cart, records the order, charges the shopper, and queues the receipt.', flow: 'order' },
     'Database': { def: 'Postgres. Holds products, orders and the receipt queue.', flow: 'order' },
     'Payments': { def: 'The card processor. It charges a card, or declines it.', flow: 'order' },
-    'Worker': { def: 'A process that takes jobs off the queue. Today it only sends receipts.', flow: 'receipt' },
+    'Worker': { def: 'A process that takes jobs off the queue to send receipts. It\'s in review in #42.', flow: 'receipt' },
+    'Email': { def: 'The mail provider. It sends the receipt emails.' },
   },
 
   // A term that has no part on the map, defined in a line under it.
@@ -390,7 +395,14 @@ const OVERVIEW = {
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
   //                      the group stays closed, with a badge saying the variation changes it.
-  // A variation changes the typical steps: { after: id, steps }, { replace: id, steps } or { drop: [ids] }.
+  // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
+  // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
+  // with something else carried or returned: the step given takes the original's from, to and at, and may not set
+  // them. replace skips the step and adds others, for a different call, party or purpose.
+  // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". A
+  // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted.
+  // Every variation's line ends with a link to the path it's compared with: the one from names, or Typical.
+  // A lane no row of the path shown uses is hidden, so a party a PR adds shows only where it acts.
   flows: [
     { id: 'order', tab: 'Place an order',
       lede: 'Every purchase goes through this flow. The API does all the pricing, so a changed price in the browser changes nothing.',
@@ -413,21 +425,30 @@ const OVERVIEW = {
               pc: ['for line in cart.lines:', '  price = catalogue.price(line.sku) * line.quantity', '  total += price - discountFor(line, shopper)'],
               why: 'The browser can send any price, so the API never reads one from it.' },
             { id: 'charge', from: 'a', to: 'p', label: 'charge total', back: 'charged', s: 'The API charges the card.' },
-            { id: 'save', from: 'a', to: 'd', label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
-              ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
-                   '→ queues the receipt, so the worker can send it without the API waiting'] },
+            { id: 'save', from: 'a', to: 'd', label: 'insert order', s: 'The order is written.',
+              ex: ['# orders', 'one order row and its lines'] },
             { id: 'reply', from: 'a', to: 'w', label: '201 · order id', s: 'The API answers with the order\'s id.' },
           ] },
         { id: 'done', from: 'w', to: 's', label: 'order confirmed', s: 'The shopper sees the confirmation.' },
       ],
       variations: [
         { id: 'declined', label: 'The card is declined', desc: 'The processor refuses the charge.',
-          ops: [{ replace: 'charge', steps: [{ id: 'dec', from: 'a', to: 'p', label: 'charge total', back: 'declined', backKind: 'stop', s: 'The processor declines the card.' }] },
+          ops: [{ change: 'charge', step: { label: 'charge total', back: 'declined', backKind: 'stop', s: 'The processor declines the card.' } },
                 { drop: ['save'] },
                 { replace: 'done', steps: [{ id: 'retry', from: 'w', to: 's', label: 'card declined', kind: 'stop', s: 'The shopper is asked for another card. Nothing was saved.' }] }] },
+        { id: 'queue', label: 'With #42', desc: 'In review. The API queues a receipt job with each order, for the worker to send.',
+          ops: [{ change: 'save', step: { label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
+                  ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
+                       '→ queues the receipt, so the worker can send it without the API waiting'] } }] },
+        { id: 'rollback', label: 'The receipt job isn\'t written · #42', desc: 'With #42, the insert can fail, so the transaction writes neither the order nor its job.',
+          from: 'queue',
+          ops: [{ change: 'save', step: { label: 'insert order, receipt job', back: 'rolled back', backKind: 'stop', s: 'The insert fails, and nothing is written.' } },
+                { after: 'save', steps: [{ id: 'refund', from: 'a', to: 'p', label: 'refund total', back: 'refunded', s: 'The API refunds the charge.' }] },
+                { change: 'reply', step: { label: '500', kind: 'stop', s: 'The API answers with an error.' } },
+                { replace: 'done', steps: [{ id: 'failed', from: 'w', to: 's', label: 'order failed', kind: 'stop', s: 'The shopper is told the order failed, and isn\'t charged.' }] }] },
       ] },
     { id: 'receipt', tab: 'Send a receipt',
-      lede: 'The worker sends receipts from the queue, a few seconds after each order.',
+      lede: 'The worker, in review in #42, sends receipts from the queue, a few seconds after each order.',
       takeaway: 'A failed email leaves its job in the queue, so the next poll tries again.',
       lanes: [
         { id: 'k', name: 'Worker', kind: 'ours', sub: 'queue consumer' },
@@ -494,11 +515,14 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
+const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || (o.step ? [o.step] : [])))];
 const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
 
 /* legend and terms */
 for (const kind of Object.keys(OVERVIEW.kinds)) if (!KIND_ORDER.includes(kind)) throw new Error(`unknown kind ${kind}`);
-$('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('');
+const usesFuture = !!document.querySelector('#map .future');
+$('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('') +
+  (usesFuture ? '<span><i class="k future"></i>not on main yet</span>' : '');
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
 
 /* types and pseudocode */
@@ -587,16 +611,35 @@ let allRows = false;
 let allGroups = false;
 let showRefs = false;
 let state = { flowId: OVERVIEW.flows[0].id, varId: '' };
+const rerender = () => render(state.flowId, state.varId);
 
-// The rows of a flow, with each group's steps right after its summary row and marked with the group's id. A variation
-// may name a step inside a group; a step it adds there joins that group.
-function applyOps(steps, ops) {
-  const rows = steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
+// The rows of a flow, with each group's steps right after its summary row and marked with the group's id.
+const toRows = (steps) => steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
+// A variation compared with another starts from that one's rows as if they were typical: what it skips is gone.
+const variationOf = (f, id) => f.variations.find((x) => x.id === id) || (() => { throw new Error(`flow ${f.id} has no variation ${id}`); })();
+function variationRows(f, v) {
+  if (!v) return toRows(f.steps);
+  const base = v.from ? variationRows(f, variationOf(f, v.from)).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(f.steps);
+  return applyOps(base, v.ops);
+}
+// A variation may name a step inside a group; a step it adds there joins that group.
+function applyOps(base, ops) {
+  const rows = base.map((r) => ({ ...r }));
   const find = (id) => { const i = rows.findIndex((r) => r.s.id === id); if (i < 0) throw new Error('variation names a missing step: ' + id); return i; };
   const lastOf = (i) => { let j = i; if (rows[i].gsum) while (rows[j + 1] && rows[j + 1].grp === rows[i].s.id) j++; return j; };
   const drop = (i) => { for (let j = i; j <= lastOf(i); j++) rows[j].st = 'dropped'; };
   for (const op of ops || []) {
     if (op.drop) for (const id of op.drop) drop(find(id));
+    if (op.change) {
+      const i = find(op.change);
+      // A group's summary stands for its steps, so a variation changes the steps inside it instead.
+      if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
+      // A change keeps the arrow's ends, so moving an arrow has to be a replace, which shows as a different step.
+      if (['from', 'to', 'at'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to and at: ' + op.change);
+      const { from, to, at } = rows[i].s;
+      rows[i] = { s: { ...op.step, from, to, at, id: op.change }, st: 'changed', grp: rows[i].grp };
+      continue;
+    }
     const key = op.after || op.replace;
     if (!key) continue;
     const i = find(key);
@@ -617,7 +660,11 @@ function arrow(ids, from, to, label, cls) {
 function render(flowId, varId) {
   const f = FLOWS[flowId];
   const v = f.variations.find((x) => x.id === varId);
-  const ids = f.lanes.map((l) => l.id);
+  const rows = variationRows(f, v);
+  // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
+  for (const r of rows) for (const id of [r.s.at, r.s.from, r.s.to]) if (id && !f.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
+  const lanes = f.lanes.filter((l) => rows.some((r) => [r.s.at, r.s.from, r.s.to].includes(l.id)));
+  const ids = lanes.map((l) => l.id);
   const L = ids.length;
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.f === flowId)));
   $('lede').innerHTML = fmt(f.lede);
@@ -625,18 +672,17 @@ function render(flowId, varId) {
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
-  for (const l of f.lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
-  const head = `<div class="row head"><div class="lanes">${f.lanes.map((l) =>
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
+  const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
-  const rows = applyOps(f.steps, v && v.ops);
   // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
   // whose steps it changes gets a badge instead.
   const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
   const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
-  const vin = (id) => changedInside(id) ? ' <span class="grpn vin">variation inside</span>' : '';
+  const vin = (id) => changedInside(id) ? ' <span class="grpn vin">changes inside</span>' : '';
   const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
     if (grp && !groupOpen(grp)) return '';
@@ -659,7 +705,7 @@ function render(flowId, varId) {
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
     // Badges go after the line, so a row's text always starts in the same place.
-    const badge = st === 'added' ? ' <span class="grpn var">variation</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '';
+    const badge = (st === 'added' ? ' <span class="grpn var">added</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '');
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
@@ -690,7 +736,6 @@ function render(flowId, varId) {
   markCursor();
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
-const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))];
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
 $('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
 // Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,
@@ -705,8 +750,33 @@ $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('.tab'); if (!t) return;
   history.replaceState(null, '', '#' + t.dataset.f);
   switchTo(t.dataset.f, '');
+  t.focus();
 });
-$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, c.dataset.v); });
+// A click focuses what it picked, so the arrow keys work from there: re-rendering replaces the chip clicked, and Safari
+// doesn't focus a button on click at all.
+$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { switchTo(state.flowId, c.dataset.v); picked($('chips')).focus(); } });
+$('vardesc').addEventListener('click', (e) => { const j = e.target.closest('.jump[data-v]'); if (j) { switchTo(state.flowId, j.dataset.v); picked($('chips')).focus(); } });
+// Above the grid, the flow tabs and the variations are pickers, top to bottom. On one, up and down move to the picker
+// above or below, and down from the last enters the grid at its top row. Left and right pick the next tab or chip,
+// wrapping round. A flow without variations has no picker for them, so the keys skip it.
+const pickers = () => [$('tabs'), $('chips')].filter((b) => b.children.length);
+const picked = (bar) => bar.querySelector('[aria-pressed="true"], [aria-selected="true"]');
+function enterGrid() {
+  const rows = seqRows();
+  cursor = rows.length ? rows[0].dataset.key : null;
+  markCursor();
+  $('seq').focus({ preventScroll: true });
+}
+for (const bar of [$('tabs'), $('chips')]) bar.addEventListener('keydown', (e) => {
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const bars = pickers(), i = bars.indexOf(bar);
+  if (e.key === 'ArrowUp') { if (i > 0) picked(bars[i - 1]).focus(); return; }
+  if (e.key === 'ArrowDown') { if (i < bars.length - 1) picked(bars[i + 1]).focus(); else enterGrid(); return; }
+  const items = [...bar.querySelectorAll('.tab, .chip')];
+  items[(items.indexOf(picked(bar)) + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length].click();
+  picked(bar).focus();
+});
 // Keys: clicking a row puts the cursor on it and gives the grid focus. While it has focus, up and down move the
 // cursor by row, right opens the row or group, left closes it (or moves to its group), and Enter toggles. Nothing is
 // caught while the grid doesn't have focus, so the keys still scroll the page.
@@ -718,7 +788,7 @@ function markCursor() {
   if (r) r.classList.add('cur');
 }
 function rerenderKeepingFocus() {
-  render(state.flowId, state.varId);
+  rerender();
   $('seq').focus({ preventScroll: true });
   const r = seqRows().find((x) => x.dataset.key === cursor);
   if (r) r.scrollIntoView({ block: 'nearest' });
@@ -753,6 +823,7 @@ $('seq').addEventListener('keydown', (e) => {
   if (!rows.length) return;
   e.preventDefault();
   let i = rows.findIndex((r) => r.dataset.key === cursor);
+  if (e.key === 'ArrowUp' && i <= 0) { const bars = pickers(); picked(bars[bars.length - 1]).focus(); return; }
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     i = i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
     cursor = rows[i].dataset.key;
@@ -784,19 +855,19 @@ $('groupsBtn').addEventListener('click', () => {
   if (!allGroups) openGroups.clear();
   $('groupsBtn').setAttribute('aria-pressed', String(allGroups));
   $('groupsBtn').textContent = allGroups ? 'Close every step\'s detail' : 'Open every step\'s detail';
-  render(state.flowId, state.varId);
+  rerender();
 });
 $('rowsBtn').addEventListener('click', () => {
   allRows = !allRows;
   if (!allRows) openRows.clear();
   $('rowsBtn').setAttribute('aria-pressed', String(allRows));
   $('rowsBtn').textContent = allRows ? 'Close every row' : 'Open every row';
-  render(state.flowId, state.varId);
+  rerender();
 });
 $('refsBtn').addEventListener('click', () => {
   showRefs = !showRefs;
   $('refsBtn').setAttribute('aria-pressed', String(showRefs));
-  render(state.flowId, state.varId);
+  rerender();
 });
 
 /* files */

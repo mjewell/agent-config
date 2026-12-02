@@ -30,6 +30,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
 - When the same parts run in more than one place, such as a run that happens in CI and on a laptop, draw them once in a band of their own, with an arrow from each place that starts them. Draw the files or folders they keep as data stores.
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
+- A part whose code isn't on main yet gets the `future` class, a hatch over its box, and its status in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get `future` too, which draws them dotted.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
 - A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
 - Define in `terms` each project word that has no box, such as a unit of work or a file the system keeps. A flow's row may use a project word only once the map or the terms define it.
@@ -45,6 +46,8 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
+- A variation is a path some runs take, such as a failure, a refusal or a re-run. It isn't a way to show what a PR changes: mark that code with a status.
+- Mark code that isn't on main with `status`: `{ planned: '<ticket>' }` when nothing is built yet, and `{ pending: '<PR>' }` when an open PR has it. A status on a lane marks every step to, from or at that lane, and one on a step marks that step. The page shows the system as it will be once everything lands, and the marks show which parts aren't real yet.
 - Change a step in place when the same party still makes the same call to the same party, and only what it carries or gets back differs, such as a charge that comes back declined. The row keeps its number and arrow, and shows the variation's version with a changed badge. When the call, a party or the step's purpose differs, such as the shopper seeing "card declined" in place of "order confirmed", skip the step and add the new one.
 - A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.

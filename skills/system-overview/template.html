@@ -68,6 +68,9 @@ select.toggle { font: 13px var(--mono); }
 .k.ext { border-style: dashed; border-color: var(--muted); background: transparent; }
 .k.person { border-radius: 8px; }
 .k.store { border-bottom-width: 4px; }
+/* Code that isn't on main yet: stripes over a part or lane of any kind, a dotted arrow, and a tag naming its PR or
+   ticket. Stripes and dots are the only marks no kind or variation uses. */
+.k.future { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
 
 /* map: draw the SVG with these classes, so a part looks the same as its lane header */
 .map-svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
@@ -87,6 +90,9 @@ select.toggle { font: 13px var(--mono); }
 .map-svg .part[data-part]:focus-visible { outline: none; }
 .map-svg .edge { fill: none; stroke: var(--fg); stroke-width: 1.3; }
 .map-svg .edge.back { stroke: var(--muted); stroke-dasharray: 5 4; }
+.map-svg .edge.future { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+/* After the kinds' fills, which would otherwise paint over it. */
+.map-svg .part rect.hatch { fill: url(#hatch); stroke: none; pointer-events: none; }
 .map-svg .edge-label { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
@@ -129,7 +135,10 @@ select.toggle { font: 13px var(--mono); }
 .lanehd.ext .box { border-style: dashed; border-color: var(--muted); }
 .lanehd.person .box { border-radius: 14px; }
 .lanehd.store .box { border-bottom-width: 4px; }
+/* After the kinds' backgrounds, since an agent's background shorthand would clear the stripes. */
+.lanehd.future .box { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
 .lanehd .sub { font: 10.5px var(--mono); color: var(--muted); letter-spacing: .04em; }
+.lanehd .stat, .grpn.stat { font: 500 10.5px var(--mono); color: var(--muted); border: 1px dashed var(--muted); border-radius: 3px; padding: 0 5px; white-space: nowrap; }
 .note { padding: 10px 14px 10px 16px; font-size: 14px; display: flex; gap: 10px; align-items: baseline; border-left: 1px solid var(--line); min-width: 0; }
 .note .body { display: block; min-width: 0; }
 .row.head .note { align-items: end; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
@@ -139,7 +148,6 @@ select.toggle { font: 13px var(--mono); }
 .row.dropped > * { opacity: .38; }
 .grpn.vin, .grpn.var { color: var(--var); border-color: var(--var); }
 .grpn.skip { color: var(--muted); border-color: var(--muted); }
-.row.dropped .shaft { border-top-style: dotted !important; }
 .row.loophd { border-top: 1px solid var(--line); }
 .row.loophd .lanes { min-height: 0; padding: 0; background: none; margin: 8px 8px 0; border: 1.5px dashed var(--muted); border-bottom: 0; border-radius: 6px 6px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
 .looplbl { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--panel); background: var(--muted); padding: 2px 8px; border-radius: 4px 0 4px 0; }
@@ -170,8 +178,10 @@ select.toggle { font: 13px var(--mono); }
 .arrow.back { color: var(--muted); }
 .arrow.back .shaft { border-top-style: dashed; }
 .arrow.stop { color: var(--stop); }
+.arrow.future:not(.back) .shaft { border-top-style: dotted; }
 .pill { align-self: flex-start; transform: translateX(-50%); font: 12px/1.3 var(--mono); text-align: center; padding: 4px 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; max-width: calc(100% / var(--lanes) * 1.7); }
 .pill.stop { border-color: var(--stop); color: var(--stop); }
+.pill.future { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
 .rowt { font: 14px var(--sans); color: var(--fg); text-align: left; }
 .rows-s { padding-left: 28px; display: block; }
 .rowwhy { display: block; padding: 4px 0 0 28px; font-size: 12.5px; color: var(--muted); }
@@ -284,9 +294,10 @@ button.fl:hover { color: var(--accent); }
     <div class="scroll">
     <!-- The map. Group parts in bands by where they run, each with a one-line note. A part is a <g class="part KIND"
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
-         what it carries. -->
+         what it carries. A part whose code isn't on main adds the class future, a <rect class="hatch"> the size of its box,
+         and its status in its sub line, such as "pending · #42"; its edges add the class future too. -->
     <svg class="map-svg" viewBox="0 0 960 300" role="img" aria-label="A shopper uses the web app, which calls the API. The API stores orders, charges the payment provider, and queues a receipt for the worker.">
-      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="currentColor" opacity=".16"/></pattern></defs>
       <rect class="band" x="12" y="12" width="936" height="130" rx="8"/>
       <text class="band-name" x="28" y="36">In the browser</text><text class="band-note" x="140" y="36">what the shopper sees and clicks</text>
       <rect class="band" x="12" y="156" width="936" height="130" rx="8"/>
@@ -296,13 +307,13 @@ button.fl:hover { color: var(--accent); }
       <g class="part" data-part="API" role="button" tabindex="0"><rect x="250" y="210" width="140" height="46" rx="4"/><text class="name" x="320" y="231">API</text><text class="sub" x="320" y="247">orders, prices</text></g>
       <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="480" y="210" width="130" height="46" rx="4"/><line class="base" x1="480" y1="256" x2="610" y2="256" stroke="currentColor"/><text class="name" x="545" y="237">Database</text></g>
       <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="700" y="210" width="130" height="46" rx="4"/><text class="name" x="765" y="237">Payments</text></g>
-      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">sends receipts</text></g>
+      <g class="part future" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><rect class="hatch" x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">pending · #42</text></g>
       <g marker-end="url(#ah)">
         <line class="edge" x1="160" y1="85" x2="248" y2="85"/>
         <line class="edge" x1="320" y1="108" x2="320" y2="208"/>
         <line class="edge" x1="390" y1="233" x2="478" y2="233"/>
         <path class="edge" d="M390 222 H440 V198 H765 V208"/>
-        <path class="edge" d="M610 222 H660 V85 H698"/>
+        <path class="edge future" d="M610 222 H660 V85 H698"/>
       </g>
       <text class="edge-label" x="204" y="78">clicks</text>
       <text class="edge-label" x="366" y="132">POST /orders</text>
@@ -359,7 +370,7 @@ const OVERVIEW = {
     'API': { def: 'Prices the cart, records the order, charges the shopper, and queues the receipt.', flow: 'order' },
     'Database': { def: 'Postgres. Holds products, orders and the receipt queue.', flow: 'order' },
     'Payments': { def: 'The card processor. It charges a card, or declines it.', flow: 'order' },
-    'Worker': { def: 'A process that takes jobs off the queue. Today it only sends receipts.', flow: 'receipt' },
+    'Worker': { def: 'A process that takes jobs off the queue to send receipts. It\'s in review in #42.', flow: 'receipt' },
   },
 
   // A term that has no part on the map, defined in a line under it.
@@ -386,6 +397,8 @@ const OVERVIEW = {
   //   why                a reason the code doesn't show
   //   loop / loopEnd     the first and last step of a run of steps that repeats; loop says what ends it
   //   refs               where the step lives: [path, line, label]
+  //   status             code that isn't on main yet: { planned: ticket } or { pending: PR }. A lane may carry one too,
+  //                      and then every step to, from or at it is drawn the same way.
   //   flow               the id of another flow that shows this step in detail, shown as a link
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
@@ -433,7 +446,7 @@ const OVERVIEW = {
       lede: 'The worker sends receipts from the queue, a few seconds after each order.',
       takeaway: 'A failed email leaves its job in the queue, so the next poll tries again.',
       lanes: [
-        { id: 'k', name: 'Worker', kind: 'ours', sub: 'queue consumer' },
+        { id: 'k', name: 'Worker', kind: 'ours', sub: 'queue consumer', status: { pending: '#42' } },
         { id: 'd', name: 'Database', kind: 'store', sub: 'Postgres' },
         { id: 'm', name: 'Email', kind: 'ext', sub: 'mail provider' },
       ],
@@ -497,11 +510,20 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
+const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || (o.step ? [o.step] : [])))];
+// The tag for code that isn't on main yet, such as "pending #202".
+function statusTag(status) {
+  const keys = Object.keys(status);
+  if (keys.length !== 1 || !['planned', 'pending'].includes(keys[0])) throw new Error('a status is { planned: ref } or { pending: ref }: ' + JSON.stringify(status));
+  return `${keys[0]} ${status[keys[0]]}`;
+}
 const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
 
 /* legend and terms */
 for (const kind of Object.keys(OVERVIEW.kinds)) if (!KIND_ORDER.includes(kind)) throw new Error(`unknown kind ${kind}`);
-$('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('');
+const usesStatus = !!document.querySelector('#map .future') || OVERVIEW.flows.some((f) => f.lanes.some((l) => l.status) || allSteps(f).some((s) => s.status));
+$('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('') +
+  (usesStatus ? '<span><i class="k future"></i>not on main yet: planned or pending</span>' : '');
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
 
 /* types and pseudocode */
@@ -641,7 +663,7 @@ function render(flowId, varId) {
   $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of f.lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${f.lanes.map((l) =>
-    `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
+    `<div class="lanehd ${l.kind}${l.status ? ' future' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span>${l.status ? `<span class="stat">${esc(statusTag(l.status))}</span>` : ''}</div>`).join('')}</div><div class="note">What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
   const rows = applyOps(f.steps, v && v.ops);
@@ -661,18 +683,21 @@ function render(flowId, varId) {
       return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>` +
         `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(s.id)}</span></button></span></div></div>`;
     }
+    // A step's code is planned or pending when it says so, or when it runs to, from or at a lane that is.
+    const status = s.status || [s.at, s.from, s.to].map((id) => f.lanes.find((l) => l.id === id)?.status).find(Boolean);
+    const future = status ? ' future' : '';
     let marks;
     if (s.at) {
       const i = ids.indexOf(s.at);
       if (i < 0) throw new Error(`unknown lane ${s.at}`);
-      marks = `<div class="pill ${s.kind === 'stop' ? 'stop' : ''}" style="margin-left:${((i + 0.5) / L) * 100}%">${fmt(s.label)}</div>`;
+      marks = `<div class="pill ${s.kind === 'stop' ? 'stop' : ''}${future}" style="margin-left:${((i + 0.5) / L) * 100}%">${fmt(s.label)}</div>`;
     } else {
-      marks = arrow(ids, s.from, s.to, s.label, s.kind === 'stop' ? 'stop' : '');
+      marks = arrow(ids, s.from, s.to, s.label, (s.kind === 'stop' ? 'stop' : '') + future);
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
     // Badges go after the line, so a row's text always starts in the same place.
-    const badge = st === 'added' ? ' <span class="grpn var">added</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '';
+    const badge = (status ? ` <span class="grpn stat">${esc(statusTag(status))}</span>` : '') + (st === 'added' ? ' <span class="grpn var">added</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '');
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
@@ -703,7 +728,6 @@ function render(flowId, varId) {
   markCursor();
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
-const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))];
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
 $('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
 // Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,

@@ -179,10 +179,16 @@ select.toggle { font: 13px var(--mono); }
 .t-write { color: var(--accent); font-weight: 500; margin-top: 4px; }
 
 /* pseudocode */
-pre.pc { margin: 0; padding: 10px 12px 12px; font: 12.5px/1.55 var(--mono); white-space: pre; overflow-x: auto; tab-size: 2; }
-pre.pc.rowpc { padding: 6px 0 2px 28px; font-size: 12px; white-space: pre-wrap; }
-pre.pc code { background: none; padding: 0; font-size: 1em; }
-.cm { color: var(--muted); }
+.pc, pre.pc { margin: 0; padding: 10px 12px 12px; font: 12.5px/1.55 var(--mono); }
+pre.pc { white-space: pre; overflow-x: auto; tab-size: 2; }
+.pc.rowpc { padding: 6px 0 2px 28px; font-size: 12px; }
+.pc .pl { white-space: pre-wrap; padding-left: calc((var(--in) + 4) * 1ch); text-indent: -4ch; }
+.pc code { background: none; padding: 0; font-size: 1em; color: var(--fg); }
+.pc-kw { font-weight: 600; }
+.pc-stop { color: var(--stop); font-weight: 600; }
+.pc-fn { color: var(--accent); }
+.pc-s { color: var(--muted); }
+.cm { color: var(--muted); font-style: italic; }
 button.ty-c { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px dotted currentColor; padding: 0; cursor: pointer; }
 button.ty-c:hover, button.ty-c.on { color: var(--accent); }
 
@@ -239,7 +245,8 @@ button.fl:hover { color: var(--accent); }
 .ex-h .sig { font: 12px var(--mono); color: var(--muted); }
 .ex-h .sum { flex-basis: 100%; font-size: 13px; color: var(--muted); padding-left: 28px; }
 .ex-h .nodeep { padding-left: 28px; }
-.ex pre.pc { white-space: pre-wrap; font-size: 12px; border-top: 1px solid var(--line); }
+.ex .pc, .ex pre.pc { font-size: 12px; border-top: 1px solid var(--line); }
+.ex pre.pc { white-space: pre-wrap; }
 .ex .term { margin: 0; padding: 8px 10px 10px; border-top: 1px solid var(--line); }
 .ek { font: 500 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 0 4px; border-radius: 3px; border: 1px solid var(--accent); color: var(--accent); }
 .exs.methods { padding: 8px 10px 10px 28px; border-top: 1px solid var(--line); }
@@ -474,15 +481,32 @@ $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><d
 const TYPES = OVERVIEW.types || {};
 const TYPE_RE = Object.keys(TYPES).length ? new RegExp('\\b(' + Object.keys(TYPES).sort((a, b) => b.length - a.length).join('|') + ')\\b', 'g') : null;
 const tyHtml = (s) => TYPE_RE ? esc(s).replace(TYPE_RE, (m) => `<button class="ty-c" data-ty="${m}">${m}</button>`) : esc(s);
-// A pseudocode line: "  # " starts a comment.
-function pcLine(line) {
-  let comment = '';
-  const at = line.indexOf('  # ');
-  if (line.startsWith('#')) { comment = line; line = ''; } else if (at >= 0) { comment = line.slice(at); line = line.slice(0, at); }
-  const code = tyHtml(line).replace(/`([^`]+)`/g, '<code>$1</code>');
-  return code + (comment ? `<span class="cm">${tyHtml(comment)}</span>` : '');
+// Pseudocode highlighting: control words in bold, words that refuse or stop in the stop colour, a called name in the
+// accent colour, strings and comments muted, and a type's name a button that opens its definition.
+const PC_KW = new Set(['for', 'in', 'of', 'if', 'else', 'elif', 'while', 'return', 'and', 'or', 'not', 'is', 'each', 'try', 'catch', 'switch', 'case', 'then', 'new', 'with', 'from', 'yield', 'await']);
+const PC_STOP = new Set(['refuse', 'require', 'stop', 'skip', 'throw', 'reject', 'fail', 'exit']);
+function pcCode(text) {
+  return text.replace(/"[^"]*"|`[^`]*`|[A-Za-z_][A-Za-z0-9_]*|[^"`A-Za-z_]+/g, (t, at, all) => {
+    if (t[0] === '"') return `<span class="pc-s">${esc(t)}</span>`;
+    if (t[0] === '`') return `<code>${esc(t.slice(1, -1))}</code>`;
+    if (!/^[A-Za-z_]/.test(t)) return esc(t);
+    if (TYPES[t]) return `<button class="ty-c" data-ty="${t}">${t}</button>`;
+    if (PC_STOP.has(t)) return `<span class="pc-stop">${t}</span>`;
+    if (PC_KW.has(t)) return `<span class="pc-kw">${t}</span>`;
+    if (all[at + t.length] === '(') return `<span class="pc-fn">${t}</span>`;
+    return t;
+  });
 }
-const pcHtml = (lines, cls) => `<pre class="pc ${cls || ''}">${lines.map(pcLine).join('\n')}</pre>`;
+// A pseudocode line: its leading spaces set its indent, and a line too long to fit wraps further in than it starts,
+// so the nesting stays visible. "  # " starts a comment.
+function pcLine(line) {
+  const indent = line.length - line.trimStart().length;
+  let code = line.slice(indent), comment = '';
+  const at = code.indexOf('  # ');
+  if (code.startsWith('#')) { comment = code; code = ''; } else if (at >= 0) { comment = code.slice(at + 2); code = code.slice(0, at); }
+  return `<div class="pl" style="--in:${indent}">${pcCode(code)}${comment ? `<span class="cm"> ${esc(comment)}</span>` : ''}</div>`;
+}
+const pcHtml = (lines, cls) => `<div class="pc ${cls || ''}">${lines.map(pcLine).join('')}</div>`;
 // An exchange: "$ " starts what a party sends, "# " a file it writes, "→ " a change the step makes, and the rest is
 // what comes back. Each message and its reply form one box, so the eye finds where one reply ends.
 function termHtml(lines) {
@@ -498,7 +522,8 @@ function termHtml(lines) {
     `<div class="t-x">${b.file ? `<div class="t-file">writes ${esc(b.file)}</div>` : b.cmd ? `<div class="t-cmd"><span class="t-in">$</span>${esc(b.cmd)}</div>` : ''}` +
     (b.out.length ? `<div class="t-reply">${b.out.map(outLine).join('')}</div>` : '') + '</div>').join('')}</div>`;
 }
-const refHtml = ([p, line, label]) => `<a class="ref" href="${esc(OVERVIEW.source.url + p)}#L${line}" target="_blank" rel="noopener">${esc(p.split('/').pop())}:${line} ${esc(label)}</a>`;
+// A path is from the repo root, or a full URL for a file in another repo.
+const refHtml = ([p, line, label]) => `<a class="ref" href="${esc(/^https?:/.test(p) ? p : OVERVIEW.source.url + p)}#L${line}" target="_blank" rel="noopener">${esc(p.split('/').pop())}:${line} ${esc(label)}</a>`;
 
 /* popover */
 function placePop(anchor) {

@@ -1,6 +1,6 @@
 ---
 name: system-overview
-description: Build an interactive page showing how a system or codebase works: a map of its parts, its common flows step by step, and how its files connect. Use when asked for a system overview, an architecture or flow diagram, or how a project's parts fit together.
+description: "Build an interactive page showing how a system or codebase works: a map of its parts, its common flows step by step, and how its files connect. Use when asked for a system overview, an architecture or flow diagram, or how a project's parts fit together."
 ---
 
 # System overview

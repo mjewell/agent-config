@@ -9,8 +9,8 @@
   1. the header: eyebrow, title, what the system is, and the commit it was written from;
   2. the map's SVG, drawn by hand with the classes under "map";
   3. the OVERVIEW object at the top of the script.
-  The renderer below OVERVIEW draws the legend, the terms, the flows and the files from that data. The sample data
-  describes a small made-up shop, so the page renders as it is: replace all of it.
+  The renderer below OVERVIEW draws the legend, the terms, the flows and the files from that data. Until all three are
+  replaced, they describe a small made-up shop, so the template renders as it is.
 -->
 <style>
 :root {
@@ -481,10 +481,11 @@ function termHtml(lines) {
   const blocks = [];
   for (const line of lines) {
     if (line.startsWith('# ')) blocks.push({ file: line.slice(2), out: [] });
-    else if (line.startsWith('$ ') || !blocks.length) blocks.push({ cmd: line.startsWith('$ ') ? line.slice(2) : null, out: [] });
+    else if (line.startsWith('$ ')) blocks.push({ cmd: line.slice(2), out: [] });
+    else if (!blocks.length) blocks.push({ cmd: null, out: [line] });
     else blocks[blocks.length - 1].out.push(line);
   }
-  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${esc(l)}</div>` : `<div class="t-out">${fmt(l)}</div>`;
+  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out">${fmt(l)}</div>`;
   return `<div class="term">${blocks.map((b) =>
     `<div class="t-x">${b.file ? `<div class="t-file">writes ${esc(b.file)}</div>` : b.cmd ? `<div class="t-cmd"><span class="t-in">$</span>${esc(b.cmd)}</div>` : ''}` +
     (b.out.length ? `<div class="t-reply">${b.out.map(outLine).join('')}</div>` : '') + '</div>').join('')}</div>`;
@@ -557,12 +558,12 @@ function render(flowId, varId) {
   const ids = f.lanes.map((l) => l.id);
   const L = ids.length;
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.f === flowId)));
-  $('lede').textContent = f.lede;
-  $('takeaway').textContent = f.takeaway;
+  $('lede').innerHTML = fmt(f.lede);
+  $('takeaway').innerHTML = fmt(f.takeaway);
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${esc(v.desc)}` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of f.lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${f.lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;

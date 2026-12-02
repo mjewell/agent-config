@@ -45,6 +45,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
+- A step that still happens but carries something else, such as the same call with another reply, changes in place: it keeps its number, and shows the variation's version with a changed badge. Skip a step and add others only where the variation does something else instead.
 - A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.
 

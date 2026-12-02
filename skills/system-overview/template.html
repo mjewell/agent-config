@@ -390,7 +390,9 @@ const OVERVIEW = {
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
   //                      the group stays closed, with a badge saying the variation changes it.
-  // A variation changes the typical steps: { after: id, steps }, { replace: id, steps } or { drop: [ids] }.
+  // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
+  // { drop: [ids] }. change redraws a step in its own place and number, from the step given, for a step that still
+  // happens but carries something else; replace skips the step and adds others, for one the variation does instead.
   flows: [
     { id: 'order', tab: 'Place an order',
       lede: 'Every purchase goes through this flow. The API does all the pricing, so a changed price in the browser changes nothing.',
@@ -422,7 +424,7 @@ const OVERVIEW = {
       ],
       variations: [
         { id: 'declined', label: 'The card is declined', desc: 'The processor refuses the charge.',
-          ops: [{ replace: 'charge', steps: [{ id: 'dec', from: 'a', to: 'p', label: 'charge total', back: 'declined', backKind: 'stop', s: 'The processor declines the card.' }] },
+          ops: [{ change: 'charge', step: { from: 'a', to: 'p', label: 'charge total', back: 'declined', backKind: 'stop', s: 'The processor declines the card.' } },
                 { drop: ['save'] },
                 { replace: 'done', steps: [{ id: 'retry', from: 'w', to: 's', label: 'card declined', kind: 'stop', s: 'The shopper is asked for another card. Nothing was saved.' }] }] },
       ] },
@@ -597,6 +599,13 @@ function applyOps(steps, ops) {
   const drop = (i) => { for (let j = i; j <= lastOf(i); j++) rows[j].st = 'dropped'; };
   for (const op of ops || []) {
     if (op.drop) for (const id of op.drop) drop(find(id));
+    if (op.change) {
+      const i = find(op.change);
+      // A group's summary stands for its steps, so a variation changes the steps inside it instead.
+      if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
+      rows[i] = { s: { ...op.step, id: op.change }, st: 'changed', grp: rows[i].grp };
+      continue;
+    }
     const key = op.after || op.replace;
     if (!key) continue;
     const i = find(key);
@@ -659,7 +668,7 @@ function render(flowId, varId) {
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
     // Badges go after the line, so a row's text always starts in the same place.
-    const badge = st === 'added' ? ' <span class="grpn var">variation</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '';
+    const badge = st === 'added' ? ' <span class="grpn var">variation</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '';
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);

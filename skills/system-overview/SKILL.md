@@ -1,0 +1,93 @@
+---
+name: system-overview
+description: Build an interactive page showing how a system or codebase works: a map of its parts, its common flows step by step, and how its files connect. Use when asked for a system overview, an architecture or flow diagram, or how a project's parts fit together.
+---
+
+# System overview
+
+Done when:
+
+- one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
+- every flow and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
+- every command, argument, reply and file the page shows matches the code at the commit its header names.
+
+An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Start everything small, so the structure reads at a glance, and let the reader open any part to see how it behaves.
+
+## 1. Read the system
+
+Find its entry points, the parties that act in it (people, processes, agents, services, data stores), and any spec or design doc. Pick the common flows: the paths most runs take. Pick the variations people ask about, such as a failure, a refusal or a rarer path. Read the code behind each step you will show, since the page states it as fact.
+
+When agents drive the system by running a CLI one step at a time, also read [`references/agent-workflows.md`](references/agent-workflows.md). When the overview covers a codebase's files, also read [`references/files.md`](references/files.md).
+
+## 2. Fill in the template
+
+Copy the template and fill in its three places: the header, the map's SVG and the `OVERVIEW` object. The comments in the template give the data's shape. The renderer and the styles stay as they are, so every overview looks and works alike. When a system needs something the template can't show, tell the user and propose the change to the template in this skill, so later overviews get it too.
+
+### The map
+
+- One map of the whole system that fits on a screen: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
+- Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries. A band may hold a smaller band that groups parts of one sort, such as the subagents of one run.
+- Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
+- When the same parts run in more than one place, such as a run that happens in CI and on a laptop, draw them once in a band of their own, with an arrow from each place that starts them. Draw the files or folders they keep as data stores.
+- Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
+- Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
+- A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
+- Define in `terms` each project word that has no box, such as a unit of work or a file the system keeps. A flow's row may use a project word only once the map or the terms define it.
+
+### Flows
+
+- Each common flow is a tab, as a sequence diagram: one step per row, lanes on the left, the step's line on the right. When two cases share most of their steps, make one a variation of the other, not a tab of its own.
+- Label every arrow with what it carries: the command, the request, the event or the data. Put the reply in the same row, labelled with what comes back. Draw work inside one party as a box on its lane (`at`). Draw a refusal or a stop in the stop colour.
+- When a call makes other calls or computes something before it answers, give the call its own row with no reply, then a row for each call it makes or each piece of work it does, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
+- Keep a flow's top level to the steps a reader needs to follow it, about a dozen. Put a stretch of detail, such as one party's back-and-forth with another, in a `group`: one step that sums it up as a single arrow and line, which opens to show its steps in place. A reader then sees the whole flow at once, and opens the part they care about.
+- When one step stands for a whole flow shown in another tab, such as a CI job that runs the review flow, give it `flow`, so its row links there instead of repeating it.
+- Mark a run of steps that repeats with `loop` and `loopEnd`, saying what ends it, such as "until every doc found is read". Without the frame, steps that run many times read as steps that run once.
+- Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
+- Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
+- A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
+- A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
+- Under the grid, give the flow's takeaway in one line.
+
+### Step detail
+
+An opened step shows what its line and arrow can't. Most steps are a party sending something and getting a reply, and a list of their checks only restates the arrow in harder words. Each step gets one of these:
+
+- **An exchange** (`ex`), when a party sends something: a command, a request, a call or a post.
+  - Give what is sent in its full form, with placeholders for its arguments, such as `read [page]` or `doc finder <n> <path> [page]`. Drop a prefix every command shares, and define it in the terms. When a command takes no arguments, say where its input comes from, such as "reads answers/found.json".
+  - The reply is one line of at most about fifteen words, saying what comes back, such as "says how big the change is, and tells the orchestrator to start the picker". That line is the whole reply: real output appears only as a sample of data the step decides on, below. The arrow already names the message, so the reply shows only what kind of thing comes back. A prompt is summarized as its task in a few words, such as "the picker's task: follow the pointers that could govern the change". The full text stays in the code.
+  - Give a concrete sample only of the data the step decides on, such as a line a party judges and the answer it writes. Put each sample on lines of its own, shaped like the data, never inside a sentence:
+
+    ```
+    AGENTS.md:  followed docs/testing.md    "Before changing tests, read docs/testing.md."
+                skipped  docs/releasing.md  because "the change makes no release"
+    ```
+
+    Say what each part of a sample is, so the reader never decodes a format: "each named with the command that prints it, such as `doc finder 1 docs/testing.md`". Put that in the step's line or a reply line, not inside a file box, whose lines keep their shape and don't wrap.
+  - A file a party writes is a box of its own (`# path`), its content summarized in a few lines.
+  - End with a line (`→`) for each change the step makes, saying what it is for: "marks the page shown, so `found` can refuse an unread page", not only a file's path.
+- **Pseudocode** (`pc`), when a step computes something, such as packing, merging, pricing or matching: how the data changes, in at most five lines.
+- **Neither**, when a step does neither: only its line.
+
+When a step receives something and checks it, say short checks in its line, such as "refuses an answer while a page of its docs is unread". When the checks are the point of the step, give them a row of their own, as work inside the party, with pseudocode of what is checked.
+
+Add a `why` only where a reader would ask "why this way?" and the code doesn't answer. At most one row in four has one. A `why` that gives a fact, such as a measurement from a real run, beats one that restates the step.
+
+A step may also list `refs`, the places in the code it lives, which a button on the page shows. They're optional: add them when the code has clear places to point at.
+
+Pseudocode is code with the detail taken out. It doesn't have to run, and it doesn't have to call methods that exist. Write it as if the abstractions you need already existed, at the level the step is described at, and name each for the concept it stands for. Each line is a statement: a call, an assignment, a condition or a return. Leave out checks, types, error handling and logging. A line that reads as an English sentence belongs in the step's line instead.
+
+```
+for line in cart.lines:
+  price = catalogue.price(line.item) * line.quantity
+  total += price - discountFor(line, customer)
+order = { lines: cart.lines, total }
+```
+
+### Leave out
+
+- Tables that cross every behaviour with where it lives, or list every command or state file. They're complete but not skimmable, and the spec already holds that detail.
+- Lists of candidate changes. Those come up in a conversation about the overview.
+
+## 3. Check it
+
+Open the page. In each flow, open every row and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane or a variation that names a missing step, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.

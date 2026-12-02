@@ -8,7 +8,7 @@ description: "Build an interactive page showing how a system or codebase works: 
 Done when:
 
 - one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
-- every flow and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
+- every flow, version and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
 - every command, argument, reply and file the page shows matches the code at the commit its header names.
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Start everything small, so the structure reads at a glance, and let the reader open any part to see how it behaves.
@@ -46,8 +46,9 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
-- A variation is a path some runs take, such as a failure, a refusal or a re-run. It isn't a way to show what a PR changes: mark that code with a status.
-- Mark code that isn't on main with `status`: `{ planned: '<ticket>' }` when nothing is built yet, and `{ pending: '<PR>' }` when an open PR has it. A status on a lane marks every step to, from or at that lane, and one on a step marks that step. The page shows the system as it will be once everything lands, and the marks show which parts aren't real yet.
+- A variation is a path some runs take, such as a failure, a refusal or a re-run. It isn't a way to show what a PR changes: give the flow a version for that.
+- Give a flow a version for each open PR or planned ticket that changes it, such as "With #202" or "Planned: JEL-302". A version's ops apply to the steps on main, and the page stripes the steps it adds or changes. A version that builds on another repeats that one's ops, through a shared constant. The typical steps stay as they are on main, so the page is true today, and a reader picks a version to see what it would change.
+- A variation that exists only in some versions, such as a bad mapping when main has no mapping, lists them in `in`, such as `in: ['planned']`, with `'main'` for main. Without `in`, a variation shows in every version. A lane for a party that only some versions have lists them the same way, so main shows no empty lane.
 - Change a step in place when the same party still makes the same call to the same party, and only what it carries or gets back differs, such as a charge that comes back declined. The row keeps its number and arrow, and shows the variation's version with a changed badge. When the call, a party or the step's purpose differs, such as the shopper seeing "card declined" in place of "order confirmed", skip the step and add the new one.
 - A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.
@@ -94,4 +95,4 @@ order = { lines: cart.lines, total }
 
 ## 3. Check it
 
-Open the page. In each flow, open every row and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a variation that names a missing step, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.
+Open the page. In each flow, open every row and step through every version and each variation in it. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a version or variation that names a missing step, a variation in a missing version, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.

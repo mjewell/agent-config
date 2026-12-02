@@ -138,6 +138,7 @@ select.toggle { font: 13px var(--mono); }
 .row.added { background: var(--var-bg); }
 .row.added .tag { color: var(--var); border: 1px solid var(--var); }
 .row.dropped { opacity: .38; }
+.tag.vin { color: var(--var); border: 1px solid var(--var); }
 .row.dropped .tag { color: var(--muted); border: 1px solid var(--muted); }
 .row.dropped .shaft { border-top-style: dotted !important; }
 .row.loophd { border-top: 1px solid var(--line); }
@@ -388,7 +389,8 @@ const OVERVIEW = {
   //   refs               where the step lives: [path, line, label]
   //   flow               the id of another flow that shows this step in detail, shown as a link
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
-  //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group.
+  //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
+  //                      the group stays closed, with a badge saying the variation changes it.
   // A variation changes the typical steps: { after: id, steps }, { replace: id, steps } or { drop: [ids] }.
   flows: [
     { id: 'order', tab: 'Place an order',
@@ -629,8 +631,10 @@ function render(flowId, varId) {
   let n = 0, k = 0;
   let inLoop = false;
   const rows = applyOps(f.steps, v && v.ops);
-  // A group is open when the reader opens it, when every group is open, or when the variation changes a step in it.
-  const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups || rows.some((r) => r.grp === id && r.st !== 'base');
+  // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
+  // whose steps it changes gets a badge instead.
+  const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
+  const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
   const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
     if (grp && !groupOpen(grp)) return '';
@@ -649,7 +653,8 @@ function render(flowId, varId) {
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
-    const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>' : '';
+    const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>'
+      : gsum && changedInside(s.id) ? '<span class="tag vin">variation inside</span>' : '';
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
@@ -683,12 +688,20 @@ $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" 
 const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))];
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
 $('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
+// Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,
+// since the reader set it for the whole page.
+function switchTo(flowId, varId) {
+  openRows.clear();
+  openGroups.clear();
+  cursor = null;
+  render(flowId, varId);
+}
 $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('.tab'); if (!t) return;
   history.replaceState(null, '', '#' + t.dataset.f);
-  render(t.dataset.f, '');
+  switchTo(t.dataset.f, '');
 });
-$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) render(state.flowId, c.dataset.v); });
+$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, c.dataset.v); });
 // Keys: clicking a row puts the cursor on it and gives the grid focus. While it has focus, up and down move the
 // cursor by row, right opens the row or group, left closes it (or moves to its group), and Enter toggles. Nothing is
 // caught while the grid doesn't have focus, so the keys still scroll the page.
@@ -939,7 +952,7 @@ document.addEventListener('click', (e) => {
   const ty = e.target.closest('button.ty-c');
   if (ty) { showType(ty.dataset.ty, inPop ? null : ty); return; }
   const fl = e.target.closest('[data-flow]');
-  if (fl) { closePop(); history.replaceState(null, '', '#' + fl.dataset.flow); render(fl.dataset.flow, ''); $('flows').scrollIntoView({ block: 'start' }); return; }
+  if (fl) { closePop(); history.replaceState(null, '', '#' + fl.dataset.flow); switchTo(fl.dataset.flow, ''); $('flows').scrollIntoView({ block: 'start' }); return; }
   const part = e.target.closest('[data-part]');
   if (part) { showPart(part); return; }
   const fo = e.target.closest('[data-focus]');

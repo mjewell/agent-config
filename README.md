@@ -60,10 +60,11 @@ Codex reads skills from `~/.agents/skills`, agy reads the same folder through `a
 | `context-packs`, from [mjewell/context-packs](https://github.com/mjewell/context-packs) | `npx skills add mjewell/context-packs -g -a codex -a claude-code` |
 | `ask`, from [mjewell/ask-agent](https://github.com/mjewell/ask-agent) | `npx skills add mjewell/ask-agent -g -a codex -a claude-code` |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills -g -a codex -a claude-code` |
+| `system-overview`, from this repo's `skills/` | `npx skills add mjewell/agent-config -s system-overview -g -a codex -a claude-code` |
 
 `npx skills` installs into `~/.agents/skills` and links each skill into `~/.claude/skills` for Claude Code. Update them with `npx skills update -g`.
 
-Skills written here live in `skills/`. Link each into `~/.agents/skills`, and link Claude Code's copy to that, as `npx skills` does. Edits here then take effect without reinstalling:
+Skills written here live in `skills/`. On a machine with this repo checked out, link each into `~/.agents/skills` instead of installing it, and link Claude Code's copy to that, as `npx skills` does. Edits here then take effect without reinstalling:
 
 ```bash
 cd ~/src/agent-config

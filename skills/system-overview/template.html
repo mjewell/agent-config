@@ -147,13 +147,18 @@ select.toggle { font: 13px var(--mono); }
 .row.inloop { border-top-color: transparent; }
 .row.inloop .lanes { margin: 0 8px; border-left: 1.5px dashed var(--muted); border-right: 1.5px dashed var(--muted); }
 .row.inloop.loopend .lanes { border-bottom: 1.5px dashed var(--muted); border-radius: 0 0 6px 6px; margin-bottom: 8px; }
-.row.grouphd { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--accent-bg) 60%, transparent); }
+/* An open group: a border round its header and its steps, with no fill, so variation tints still show inside. */
+.row.grouphd { border: 1.5px solid var(--accent); border-bottom-color: var(--line); border-radius: 6px 6px 0 0; margin-top: 6px; }
 .row.grouphd .lanes { min-height: 0; padding: 6px 12px; background: none; justify-content: center; }
 .grplbl { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .row.grouphd .car { transform: rotate(90deg); }
-.row.ingroup { box-shadow: inset 4px 0 0 var(--accent); background-color: color-mix(in srgb, var(--accent-bg) 30%, transparent); }
-.row.ingroup.added { background-color: var(--var-bg); }
-.row.groupend { border-bottom: 2px solid var(--accent); }
+.row.ingroup { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+.row.groupend { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 6px 6px; margin-bottom: 6px; }
+.row.groupend + .row { border-top-color: transparent; }
+/* The row the arrow keys are on, shown only while the grid has focus. */
+.seq:focus { outline: none; }
+.seq:focus-within .row.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.keyhint { font-size: 12.5px; color: var(--muted); }
 .grpn { font: 500 10.5px var(--mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
 .arrow { display: flex; flex-direction: column; align-items: center; color: var(--fg); }
 .arrow .al { font: 12px/1.3 var(--mono); text-align: center; padding: 0 6px 3px; overflow-wrap: anywhere; }
@@ -322,6 +327,7 @@ button.fl:hover { color: var(--accent); }
     <button class="toggle" id="groupsBtn" aria-pressed="false" hidden>Open every step's detail</button>
     <button class="toggle" id="rowsBtn" aria-pressed="false">Open every row</button>
     <button class="toggle" id="refsBtn" aria-pressed="false" hidden>Show where each step lives in the code</button>
+    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes.</span>
   </div>
   <div class="scroll seq" id="seq"></div>
   <p class="takeaway" id="takeaway"></p>
@@ -630,7 +636,7 @@ function render(flowId, varId) {
     if (grp && !groupOpen(grp)) return '';
     if (gsum && groupOpen(s.id)) {
       n++; k = 0;
-      return `<div class="row grouphd"><div class="lanes"><span class="grplbl">step ${n} in detail</span></div><div class="note"><span class="num">${n}</span>` +
+      return `<div class="row grouphd" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">step ${n} in detail</span></div><div class="note"><span class="num">${n}</span>` +
         `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button></span></div></div>`;
     }
     let marks;
@@ -663,13 +669,15 @@ function render(flowId, varId) {
     if (closes) inLoop = false;
     const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
     const grpCls = grp ? ' ingroup' + (last ? ' groupend' : '') : '';
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}"><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
+    const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${grp ? ` data-parent="${flowId}.${grp}"` : ''}`;
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
   }).join('');
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);
   seq.innerHTML = `<div class="seq-inner">${head}${body}</div>`;
   seq.setAttribute('aria-label', f.tab + (v ? ', variation: ' + v.label : ''));
   state = { flowId, varId: v ? v.id : '' };
+  markCursor();
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
 const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))];
@@ -681,12 +689,78 @@ $('tabs').addEventListener('click', (e) => {
   render(t.dataset.f, '');
 });
 $('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) render(state.flowId, c.dataset.v); });
-$('seq').addEventListener('click', (e) => {
-  const g = e.target.closest('[data-grp]');
-  if (g) { toggle(openGroups, g.dataset.grp); render(state.flowId, state.varId); return; }
-  const b = e.target.closest('[data-row]');
-  if (b) { toggle(openRows, b.dataset.row); render(state.flowId, state.varId); }
+// Keys: clicking a row puts the cursor on it and gives the grid focus. While it has focus, up and down move the
+// cursor by row, right opens the row or group, left closes it (or moves to its group), and Enter toggles. Nothing is
+// caught while the grid doesn't have focus, so the keys still scroll the page.
+let cursor = null;
+const seqRows = () => [...$('seq').querySelectorAll('.row[data-key]')];
+function markCursor() {
+  for (const r of $('seq').querySelectorAll('.row.cur')) r.classList.remove('cur');
+  const r = cursor && seqRows().find((x) => x.dataset.key === cursor);
+  if (r) r.classList.add('cur');
+}
+function rerenderKeepingFocus() {
+  render(state.flowId, state.varId);
+  $('seq').focus({ preventScroll: true });
+  const r = seqRows().find((x) => x.dataset.key === cursor);
+  if (r) r.scrollIntoView({ block: 'nearest' });
+}
+// "Open every …" is on: closing one item turns it into a set of open items, less the one closed.
+function closeOne(kind, key) {
+  if (kind === 'group') {
+    if (allGroups) { allGroups = false; for (const f of OVERVIEW.flows) for (const s of f.steps) if (s.group) openGroups.add(`${f.id}.${s.id}`); syncButtons(); }
+    openGroups.delete(key);
+  } else {
+    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); syncButtons(); }
+    openRows.delete(key);
+  }
+}
+function act(r, key) {
+  const k = r.dataset.key, type = r.dataset.type;
+  const opening = key === 'ArrowRight' || (key !== 'ArrowLeft' && !(type === 'ghd' || r.dataset.open));
+  if (opening) {
+    if (type === 'gsum') openGroups.add(k);
+    else if (type === 'step' && r.dataset.deep) openRows.add(k);
+    else return;
+  } else if (type === 'ghd') closeOne('group', k);
+  else if (r.dataset.open) closeOne('row', k);
+  else if (r.dataset.parent) cursor = r.dataset.parent;
+  else return;
+  rerenderKeepingFocus();
+}
+$('seq').tabIndex = 0;
+$('seq').addEventListener('keydown', (e) => {
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(e.key)) return;
+  const rows = seqRows();
+  if (!rows.length) return;
+  e.preventDefault();
+  let i = rows.findIndex((r) => r.dataset.key === cursor);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    i = i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    cursor = rows[i].dataset.key;
+    markCursor();
+    rows[i].scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (i < 0) { cursor = rows[0].dataset.key; markCursor(); return; }
+  act(rows[i], e.key);
 });
+$('seq').addEventListener('click', (e) => {
+  const r = e.target.closest('.row[data-key]');
+  if (r) cursor = r.dataset.key;
+  const g = e.target.closest('[data-grp]');
+  const b = e.target.closest('[data-row]');
+  if (g) { if (groupOpenNow(g.dataset.grp)) closeOne('group', g.dataset.grp); else openGroups.add(g.dataset.grp); }
+  else if (b) { if (openRows.has(b.dataset.row) || allRows) closeOne('row', b.dataset.row); else openRows.add(b.dataset.row); }
+  if (g || b || r) rerenderKeepingFocus();
+});
+const groupOpenNow = (key) => !!seqRows().find((x) => x.dataset.key === key && x.dataset.type === 'ghd');
+function syncButtons() {
+  $('groupsBtn').setAttribute('aria-pressed', String(allGroups));
+  $('groupsBtn').textContent = allGroups ? 'Close every step\'s detail' : 'Open every step\'s detail';
+  $('rowsBtn').setAttribute('aria-pressed', String(allRows));
+  $('rowsBtn').textContent = allRows ? 'Close every row' : 'Open every row';
+}
 $('groupsBtn').addEventListener('click', () => {
   allGroups = !allGroups;
   if (!allGroups) openGroups.clear();

@@ -138,7 +138,7 @@ select.toggle { font: 13px var(--mono); }
 .row.added { background: var(--var-bg); }
 .row.added .tag { color: var(--var); border: 1px solid var(--var); }
 .row.dropped { opacity: .38; }
-.tag.vin { color: var(--var); border: 1px solid var(--var); }
+.grpn.vin { color: var(--var); border-color: var(--var); }
 .row.dropped .tag { color: var(--muted); border: 1px solid var(--muted); }
 .row.dropped .shaft { border-top-style: dotted !important; }
 .row.loophd { border-top: 1px solid var(--line); }
@@ -605,6 +605,8 @@ function applyOps(steps, ops) {
     const grp = rows[i].gsum ? undefined : rows[i].grp;
     rows.splice(lastOf(i) + 1, 0, ...op.steps.map((s) => ({ s, st: 'added', grp })));
   }
+  // A group whose every step the variation skips is skipped as a whole, rather than shown as changed.
+  for (const r of rows) if (r.gsum && rows.filter((c) => c.grp === r.s.id).every((c) => c.st === 'dropped')) r.st = 'dropped';
   return rows;
 }
 function arrow(ids, from, to, label, cls) {
@@ -635,13 +637,17 @@ function render(flowId, varId) {
   // whose steps it changes gets a badge instead.
   const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
   const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
+  const vin = (id) => changedInside(id) ? ' <span class="grpn vin">variation inside</span>' : '';
   const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
     if (grp && !groupOpen(grp)) return '';
     if (gsum && groupOpen(s.id)) {
-      n++; k = 0;
-      return `<div class="row grouphd" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">step ${n} in detail</span></div><div class="note"><span class="num">${n}</span>` +
-        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button></span></div></div>`;
+      // A skipped group opens to show what it skips, unnumbered, like any skipped step.
+      const skipped = st === 'dropped';
+      if (!skipped) n++;
+      k = 0;
+      return `<div class="row grouphd${skipped ? ' dropped' : ''}" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>${skipped ? '<span class="tag">skipped</span>' : ''}` +
+        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? '' : vin(s.id)}</span></button></span></div></div>`;
     }
     let marks;
     if (s.at) {
@@ -653,13 +659,12 @@ function render(flowId, varId) {
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
-    const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>'
-      : gsum && changedInside(s.id) ? '<span class="tag vin">variation inside</span>' : '';
+    const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>' : '';
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
     const line = gsum
-      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span></span></button>`
+      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(s.id)}</span></button>`
       : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button>` : `<span class="rows-s">${fmt(s.s)}</span>`;
     const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') : '';
     if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);

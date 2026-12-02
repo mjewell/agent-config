@@ -28,6 +28,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - One map of the whole system that fits on a screen: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
 - Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries. A band may hold a smaller band that groups parts of one sort, such as the subagents of one run.
 - Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
+- When the same parts run in more than one place, such as a run that happens in CI and on a laptop, draw them once in a band of their own, with an arrow from each place that starts them. Draw the files or folders they keep as data stores.
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
 - A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
@@ -35,12 +36,14 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 
 ### Flows
 
-- Each common flow is a tab, as a sequence diagram: one step per row, lanes on the left, the step's line on the right.
+- Each common flow is a tab, as a sequence diagram: one step per row, lanes on the left, the step's line on the right. When two cases share most of their steps, make one a variation of the other, not a tab of its own.
 - Label every arrow with what it carries: the command, the request, the event or the data. Put the reply in the same row, labelled with what comes back. Draw work inside one party as a box on its lane (`at`). Draw a refusal or a stop in the stop colour.
 - When a call makes other calls or computes something before it answers, give the call its own row with no reply, then a row for each call it makes or each piece of work it does, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
+- Keep a flow's top level to the steps a reader needs to follow it, about a dozen. Put a stretch of detail, such as one party's back-and-forth with another, in a `group`: one step that sums it up as a single arrow and line, which opens to show its steps in place. A reader then sees the whole flow at once, and opens the part they care about.
 - When one step stands for a whole flow shown in another tab, such as a CI job that runs the review flow, give it `flow`, so its row links there instead of repeating it.
 - Mark a run of steps that repeats with `loop` and `loopEnd`, saying what ends it, such as "until every doc found is read". Without the frame, steps that run many times read as steps that run once.
-- Each row's line says what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
+- Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
+- Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
 - A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.

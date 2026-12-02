@@ -147,6 +147,14 @@ select.toggle { font: 13px var(--mono); }
 .row.inloop { border-top-color: transparent; }
 .row.inloop .lanes { margin: 0 8px; border-left: 1.5px dashed var(--muted); border-right: 1.5px dashed var(--muted); }
 .row.inloop.loopend .lanes { border-bottom: 1.5px dashed var(--muted); border-radius: 0 0 6px 6px; margin-bottom: 8px; }
+.row.grouphd { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--accent-bg) 60%, transparent); }
+.row.grouphd .lanes { min-height: 0; padding: 6px 12px; background: none; justify-content: center; }
+.grplbl { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.row.grouphd .car { transform: rotate(90deg); }
+.row.ingroup { box-shadow: inset 4px 0 0 var(--accent); background-color: color-mix(in srgb, var(--accent-bg) 30%, transparent); }
+.row.ingroup.added { background-color: var(--var-bg); }
+.row.groupend { border-bottom: 2px solid var(--accent); }
+.grpn { font: 500 10.5px var(--mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
 .arrow { display: flex; flex-direction: column; align-items: center; color: var(--fg); }
 .arrow .al { font: 12px/1.3 var(--mono); text-align: center; padding: 0 6px 3px; overflow-wrap: anywhere; }
 .arrow .al code { background: none; padding: 0; font-size: 1em; }
@@ -173,9 +181,11 @@ select.toggle { font: 13px var(--mono); }
 .t-reply { padding: 6px 10px 6px 12px; background: var(--bg); border-left: 3px solid var(--line); }
 .t-out { color: var(--muted); white-space: pre-wrap; }
 .t-out code { color: var(--fg); background: none; padding: 0; }
-/* A file box holds samples shaped like the data, so its lines keep their shape and the box scrolls sideways. */
-.t-x:has(.t-file) .t-reply { overflow-x: auto; }
-.t-x:has(.t-file) .t-out { color: var(--fg); white-space: pre; }
+/* A line aligned in columns is a sample shaped like the data, so it keeps its shape and its box scrolls sideways.
+   Other lines wrap. */
+.t-reply { overflow-x: auto; }
+.t-out.t-al { white-space: pre; }
+.t-x:has(.t-file) .t-out { color: var(--fg); }
 .t-write { color: var(--accent); font-weight: 500; margin-top: 4px; }
 
 /* pseudocode */
@@ -309,6 +319,7 @@ button.fl:hover { color: var(--accent); }
   <div class="chips" id="chips"></div>
   <p class="vardesc" id="vardesc"></p>
   <div class="modes">
+    <button class="toggle" id="groupsBtn" aria-pressed="false" hidden>Open every step's detail</button>
     <button class="toggle" id="rowsBtn" aria-pressed="false">Open every row</button>
     <button class="toggle" id="refsBtn" aria-pressed="false" hidden>Show where each step lives in the code</button>
   </div>
@@ -370,6 +381,8 @@ const OVERVIEW = {
   //   loop / loopEnd     the first and last step of a run of steps that repeats; loop says what ends it
   //   refs               where the step lives: [path, line, label]
   //   flow               the id of another flow that shows this step in detail, shown as a link
+  //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
+  //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group.
   // A variation changes the typical steps: { after: id, steps }, { replace: id, steps } or { drop: [ids] }.
   flows: [
     { id: 'order', tab: 'Place an order',
@@ -384,16 +397,20 @@ const OVERVIEW = {
       ],
       steps: [
         { id: 'pay', from: 's', to: 'w', label: 'clicks Pay', s: 'The shopper pays for the cart.' },
-        { id: 'post', from: 'w', to: 'a', label: '`POST /orders`', back: '201 · order id', s: 'The web app sends the cart.',
-          ex: ['$ POST /orders { items: [{ sku, quantity }] }', 'the new order\'s id and total'],
-          refs: [['src/api/routes.ts', 30, 'POST /orders']] },
-        { id: 'price', at: 'a', label: 'prices the cart', s: 'The API prices each line from the catalogue, not from the browser.',
-          pc: ['for line in cart.lines:', '  price = catalogue.price(line.sku) * line.quantity', '  total += price - discountFor(line, shopper)'],
-          why: 'The browser can send any price, so the API never reads one from it.' },
-        { id: 'charge', from: 'a', to: 'p', label: 'charge total', back: 'charged', s: 'The API charges the card.' },
-        { id: 'save', from: 'a', to: 'd', label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
-          ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
-               '→ queues the receipt, so the worker can send it without the API waiting'] },
+        { id: 'place', from: 'w', to: 'a', label: '`POST /orders`', back: '201 · order id', s: 'The web app places the order, and gets its id back.',
+          group: [
+            { id: 'post', from: 'w', to: 'a', label: '`POST /orders`', s: 'The web app sends the cart.',
+              ex: ['$ POST /orders { items: [{ sku, quantity }] }', 'the new order\'s id and total'],
+              refs: [['src/api/routes.ts', 30, 'POST /orders']] },
+            { id: 'price', at: 'a', label: 'prices the cart', s: 'The API prices each line from the catalogue, not from the browser.',
+              pc: ['for line in cart.lines:', '  price = catalogue.price(line.sku) * line.quantity', '  total += price - discountFor(line, shopper)'],
+              why: 'The browser can send any price, so the API never reads one from it.' },
+            { id: 'charge', from: 'a', to: 'p', label: 'charge total', back: 'charged', s: 'The API charges the card.' },
+            { id: 'save', from: 'a', to: 'd', label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
+              ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
+                   '→ queues the receipt, so the worker can send it without the API waiting'] },
+            { id: 'reply', from: 'a', to: 'w', label: '201 · order id', s: 'The API answers with the order\'s id.' },
+          ] },
         { id: 'done', from: 'w', to: 's', label: 'order confirmed', s: 'The shopper sees the confirmation.' },
       ],
       variations: [
@@ -517,7 +534,7 @@ function termHtml(lines) {
     else if (!blocks.length) blocks.push({ cmd: null, out: [line] });
     else blocks[blocks.length - 1].out.push(line);
   }
-  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out">${fmt(l)}</div>`;
+  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out${/\S {2,}\S/.test(l) ? ' t-al' : ''}">${fmt(l)}</div>`;
   return `<div class="term">${blocks.map((b) =>
     `<div class="t-x">${b.file ? `<div class="t-file">writes ${esc(b.file)}</div>` : b.cmd ? `<div class="t-cmd"><span class="t-in">$</span>${esc(b.cmd)}</div>` : ''}` +
     (b.out.length ? `<div class="t-reply">${b.out.map(outLine).join('')}</div>` : '') + '</div>').join('')}</div>`;
@@ -558,24 +575,27 @@ function closePop() {
 
 /* flows */
 const openRows = new Set();
+const openGroups = new Set();
 let allRows = false;
+let allGroups = false;
 let showRefs = false;
 let state = { flowId: OVERVIEW.flows[0].id, varId: '' };
 
+// The rows of a flow, with each group's steps right after its summary row and marked with the group's id. A variation
+// may name a step inside a group; a step it adds there joins that group.
 function applyOps(steps, ops) {
-  const rows = steps.map((s) => ({ s, st: 'base' }));
+  const rows = steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
+  const find = (id) => { const i = rows.findIndex((r) => r.s.id === id); if (i < 0) throw new Error('variation names a missing step: ' + id); return i; };
+  const lastOf = (i) => { let j = i; if (rows[i].gsum) while (rows[j + 1] && rows[j + 1].grp === rows[i].s.id) j++; return j; };
+  const drop = (i) => { for (let j = i; j <= lastOf(i); j++) rows[j].st = 'dropped'; };
   for (const op of ops || []) {
-    if (op.drop) for (const id of op.drop) {
-      const r = rows.find((x) => x.s.id === id);
-      if (!r) throw new Error('variation drops a missing step: ' + id);
-      r.st = 'dropped';
-    }
+    if (op.drop) for (const id of op.drop) drop(find(id));
     const key = op.after || op.replace;
     if (!key) continue;
-    const i = rows.findIndex((r) => r.s.id === key);
-    if (i < 0) throw new Error('variation names a missing step: ' + key);
-    if (op.replace) rows[i].st = 'dropped';
-    rows.splice(i + 1, 0, ...op.steps.map((s) => ({ s, st: 'added' })));
+    const i = find(key);
+    if (op.replace) drop(i);
+    const grp = rows[i].gsum ? undefined : rows[i].grp;
+    rows.splice(lastOf(i) + 1, 0, ...op.steps.map((s) => ({ s, st: 'added', grp })));
   }
   return rows;
 }
@@ -600,10 +620,19 @@ function render(flowId, varId) {
   for (const l of f.lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${f.lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
-  let n = 0;
+  let n = 0, k = 0;
   let inLoop = false;
-  const body = applyOps(f.steps, v && v.ops).map(({ s, st }) => {
+  const rows = applyOps(f.steps, v && v.ops);
+  // A group is open when the reader opens it, when every group is open, or when the variation changes a step in it.
+  const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups || rows.some((r) => r.grp === id && r.st !== 'base');
+  const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
+    if (grp && !groupOpen(grp)) return '';
+    if (gsum && groupOpen(s.id)) {
+      n++; k = 0;
+      return `<div class="row grouphd"><div class="lanes"><span class="grplbl">step ${n} in detail</span></div><div class="note"><span class="num">${n}</span>` +
+        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button></span></div></div>`;
+    }
     let marks;
     if (s.at) {
       const i = ids.indexOf(s.at);
@@ -613,24 +642,28 @@ function render(flowId, varId) {
       marks = arrow(ids, s.from, s.to, s.label, s.kind === 'stop' ? 'stop' : '');
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
-    const num = st === 'dropped' ? '' : String(++n);
+    const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
     const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>' : '';
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
-    const line = deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button>` : `<span class="rows-s">${fmt(s.s)}</span>`;
+    const line = gsum
+      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span></span></button>`
+      : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button>` : `<span class="rows-s">${fmt(s.s)}</span>`;
     const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') : '';
     if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);
     const link = s.flow ? `<span class="rowflow">Step by step: <button class="jump" data-flow="${s.flow}">${esc(FLOWS[s.flow].tab)}</button></span>` : '';
     const refs = showRefs && s.refs ? `<span class="refs">${s.refs.map(refHtml).join('')}</span>` : '';
     // A loop frame opens at a step with loop, and closes at the live step with loopEnd: a dropped one hands the end
     // on to the steps that replace it.
-    const loopHead = s.loop ? `<div class="row loophd"><div class="lanes"><span class="looplbl">loop</span><span class="loopwhy">${esc(s.loop)}</span></div><div class="note"></div></div>` : '';
+    const loopHead = s.loop ? `<div class="row loophd${grp ? ' ingroup' : ''}"><div class="lanes"><span class="looplbl">loop</span><span class="loopwhy">${esc(s.loop)}</span></div><div class="note"></div></div>` : '';
     if (s.loop) inLoop = true;
     const closes = inLoop && s.loopEnd && st !== 'dropped';
     const loopCls = inLoop ? ' inloop' + (closes ? ' loopend' : '') : '';
     if (closes) inLoop = false;
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}"><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
+    const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
+    const grpCls = grp ? ' ingroup' + (last ? ' groupend' : '') : '';
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}"><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
   }).join('');
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);
@@ -639,14 +672,28 @@ function render(flowId, varId) {
   state = { flowId, varId: v ? v.id : '' };
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
-$('refsBtn').hidden = !OVERVIEW.flows.some((f) => [...f.steps, ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))].some((s) => s.refs));
+const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || []))];
+$('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
+$('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
 $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('.tab'); if (!t) return;
   history.replaceState(null, '', '#' + t.dataset.f);
   render(t.dataset.f, '');
 });
 $('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) render(state.flowId, c.dataset.v); });
-$('seq').addEventListener('click', (e) => { const b = e.target.closest('[data-row]'); if (b) { toggle(openRows, b.dataset.row); render(state.flowId, state.varId); } });
+$('seq').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-grp]');
+  if (g) { toggle(openGroups, g.dataset.grp); render(state.flowId, state.varId); return; }
+  const b = e.target.closest('[data-row]');
+  if (b) { toggle(openRows, b.dataset.row); render(state.flowId, state.varId); }
+});
+$('groupsBtn').addEventListener('click', () => {
+  allGroups = !allGroups;
+  if (!allGroups) openGroups.clear();
+  $('groupsBtn').setAttribute('aria-pressed', String(allGroups));
+  $('groupsBtn').textContent = allGroups ? 'Close every step\'s detail' : 'Open every step\'s detail';
+  render(state.flowId, state.varId);
+});
 $('rowsBtn').addEventListener('click', () => {
   allRows = !allRows;
   if (!allRows) openRows.clear();

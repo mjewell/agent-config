@@ -275,8 +275,8 @@ button.fl:hover { color: var(--accent); }
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. This page shows who talks to whom, the common flows step by step, and how the files connect.</p>
-  <p class="prose muted">Written by hand from commit <code>abc1234</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, the common flows step by step, and how the files connect. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
+  <p class="prose muted">Written by hand from main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
   <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a><a href="#code">The files</a></nav>
 </header>
 
@@ -322,7 +322,7 @@ button.fl:hover { color: var(--accent); }
 
 <section id="flows">
   <h2>The flows, step by step</h2>
-  <p class="prose muted">Pick a flow, then a variation. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. A variation that builds on another names it, and highlights only what differs from it. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
+  <p class="prose muted">Pick a flow, then a variation. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each variation links to the path it's compared with: the typical path, or a variation it builds on, whose steps it highlights only where they differ. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p id="lede" class="prose"></p>
   <div class="chips" id="chips"></div>
@@ -400,7 +400,9 @@ const OVERVIEW = {
   // with something else carried or returned: the step given takes the original's from, to and at, and may not set
   // them. replace skips the step and adds others, for a different call, party or purpose.
   // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". A
-  // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted. A lane no row of the path shown uses is hidden, so a party a PR adds shows only where it acts.
+  // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted.
+  // Every variation's line ends with a link to the path it's compared with: the one from names, or Typical.
+  // A lane no row of the path shown uses is hidden, so a party a PR adds shows only where it acts.
   flows: [
     { id: 'order', tab: 'Place an order',
       lede: 'Every purchase goes through this flow. The API does all the pricing, so a changed price in the browser changes nothing.',
@@ -670,7 +672,7 @@ function render(flowId, varId) {
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + (v.from ? ` Compared with: <button class="jump" data-v="${v.from}">${esc(variationOf(f, v.from).label)}</button>.` : '') : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;

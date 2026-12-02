@@ -70,7 +70,7 @@ select.toggle { font: 13px var(--mono); }
 .k.store { border-bottom-width: 4px; }
 /* Code that isn't on main yet: stripes over a map part of any kind, or over a step a version adds or changes, and a
    dotted arrow. Stripes and dots are the only marks no kind or variation uses. */
-.k.future, .chip.ver[aria-pressed="true"] { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
+.k.future, .chip.ver[aria-pressed="true"], .chip.added, .chip.added[aria-pressed="true"] { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
 
 /* map: draw the SVG with these classes, so a part looks the same as its lane header */
 .map-svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
@@ -329,7 +329,7 @@ button.fl:hover { color: var(--accent); }
 
 <section id="flows">
   <h2>The flows, step by step</h2>
-  <p class="prose muted">Pick a flow, then, where it has them, a version of the code and a variation. A version shows the flow as an open PR or a planned ticket would make it: the steps it adds or changes are striped, with dotted arrows. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
+  <p class="prose muted">Pick a flow, then, where it has them, a version of the code and a variation. A version shows the flow as an open PR or a planned ticket would make it: the steps it adds or changes are striped, with dotted arrows, and so are the variations it adds. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p id="lede" class="prose"></p>
   <div class="chips" id="versions"></div>
@@ -691,10 +691,16 @@ function render(flowId, verId, varId) {
   $('versions').innerHTML = versionsOf(f).length ? '<span class="lbl">Version:</span>' +
     `<button class="chip base" data-ver="main" aria-pressed="${!ver}">On main</button>` +
     versionsOf(f).map((x) => `<button class="chip ver" data-ver="${x.id}" aria-pressed="${ver === x}">${esc(x.label)}</button>`).join('') : '';
-  $('verdesc').innerHTML = ver ? `<b>${esc(ver.label)}.</b> ${fmt(ver.desc)}` : versionsOf(f).length ? 'The code on main.' : '';
+  // The variations a version adds or drops, against main, from the versions each one lists.
+  const added = (x) => !!ver && !inVersion(x, 'main');
+  const adds = vars.filter(added);
+  const drops = ver ? f.variations.filter((x) => inVersion(x, 'main') && !inVersion(x, verId)) : [];
+  const names = (xs) => xs.map((x) => esc(x.label)).join(', ');
+  $('verdesc').innerHTML = ver ? `<b>${esc(ver.label)}.</b> ${fmt(ver.desc)}` + (adds.length ? ` Adds: ${names(adds)}.` : '') + (drops.length ? ` Drops: ${names(drops)}.` : '')
+    : versionsOf(f).length ? 'The code on main.' : '';
   $('chips').innerHTML = vars.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
-    vars.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
+    vars.map((x) => `<button class="chip${added(x) ? ' added' : ''}" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
   $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : vars.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>

@@ -134,12 +134,10 @@ select.toggle { font: 13px var(--mono); }
 .note .body { display: block; min-width: 0; }
 .row.head .note { align-items: end; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
 .num { font: 500 11px var(--mono); color: var(--muted); min-width: 18px; text-align: right; flex: none; }
-.tag { font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; flex: none; }
 .row.added { background: var(--var-bg); }
-.row.added .tag { color: var(--var); border: 1px solid var(--var); }
 .row.dropped { opacity: .38; }
-.grpn.vin { color: var(--var); border-color: var(--var); }
-.row.dropped .tag { color: var(--muted); border: 1px solid var(--muted); }
+.grpn.vin, .grpn.var { color: var(--var); border-color: var(--var); }
+.grpn.skip { color: var(--muted); border-color: var(--muted); }
 .row.dropped .shaft { border-top-style: dotted !important; }
 .row.loophd { border-top: 1px solid var(--line); }
 .row.loophd .lanes { min-height: 0; padding: 0; background: none; margin: 8px 8px 0; border: 1.5px dashed var(--muted); border-bottom: 0; border-radius: 6px 6px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
@@ -646,8 +644,8 @@ function render(flowId, varId) {
       const skipped = st === 'dropped';
       if (!skipped) n++;
       k = 0;
-      return `<div class="row grouphd${skipped ? ' dropped' : ''}" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>${skipped ? '<span class="tag">skipped</span>' : ''}` +
-        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? '' : vin(s.id)}</span></button></span></div></div>`;
+      return `<div class="row grouphd${skipped ? ' dropped' : ''}" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>` +
+        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(s.id)}</span></button></span></div></div>`;
     }
     let marks;
     if (s.at) {
@@ -659,13 +657,14 @@ function render(flowId, varId) {
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
-    const tag = st === 'added' ? '<span class="tag">variation</span>' : st === 'dropped' ? '<span class="tag">skipped</span>' : '';
+    // Badges go after the line, so a row's text always starts in the same place.
+    const badge = st === 'added' ? ' <span class="grpn var">variation</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '';
     const key = `${flowId}.${s.id}`;
     const deep = s.ex || s.pc || s.why;
     const open = deep && (openRows.has(key) || allRows);
     const line = gsum
-      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(s.id)}</span></button>`
-      : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button>` : `<span class="rows-s">${fmt(s.s)}</span>`;
+      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(s.id)}${badge}</span></button>`
+      : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;
     const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') : '';
     if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);
     const link = s.flow ? `<span class="rowflow">Step by step: <button class="jump" data-flow="${s.flow}">${esc(FLOWS[s.flow].tab)}</button></span>` : '';
@@ -680,7 +679,7 @@ function render(flowId, varId) {
     const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
     const grpCls = grp ? ' ingroup' + (last ? ' groupend' : '') : '';
     const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${grp ? ` data-parent="${flowId}.${grp}"` : ''}`;
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>`;
   }).join('');
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);

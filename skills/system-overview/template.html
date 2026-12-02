@@ -111,6 +111,10 @@ select.toggle { font: 13px var(--mono); }
 /* The grid: lanes on the left three fifths, the text column on the right. Both keep a minimum width, and the box
    scrolls when the screen is narrower, so neither squeezes and the text never moves under the lanes. */
 .seq { --lanes: 4; --lane-w: 120px; --note-w: 420px; }
+/* A flow with many lanes needs more than the reading column. The grid widens, centred on the page, up to the
+   window's width, and only then scrolls, so the text column never starts off-screen. */
+.scroll.seq { --need: calc(var(--lanes) * var(--lane-w) + var(--note-w) + 2px); --w: max(100%, min(var(--need), calc(100vw - 32px)));
+  width: var(--w); margin-left: calc((100% - var(--w)) / 2); box-sizing: border-box; }
 .seq-inner { min-width: calc(var(--lanes) * var(--lane-w) + var(--note-w)); }
 .row { display: grid; grid-template-columns: minmax(calc(var(--lanes) * var(--lane-w)), 3fr) minmax(var(--note-w), 2fr); border-top: 1px solid var(--line); }
 .row.head { border-top: 0; }
@@ -195,7 +199,8 @@ button.ty-c:hover, button.ty-c.on { color: var(--accent); }
 .tpop h3 { font-family: var(--mono); font-size: 14px; }
 .tpop pre { margin: 0; font: 11.5px/1.5 var(--mono); white-space: pre; overflow-x: auto; background: color-mix(in srgb, var(--line) 35%, transparent); border-radius: 4px; padding: 8px 10px; }
 .tpop .x { margin-left: auto; font: 12px var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; }
-.tpop button.jump { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+button.jump { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.rowflow { display: block; padding: 2px 0 0 28px; font-size: 12.5px; color: var(--muted); }
 
 /* files */
 .part2 { padding-top: 28px; border-top: 2px solid var(--fg); }
@@ -357,6 +362,7 @@ const OVERVIEW = {
   //   why                a reason the code doesn't show
   //   loop / loopEnd     the first and last step of a run of steps that repeats; loop says what ends it
   //   refs               where the step lives: [path, line, label]
+  //   flow               the id of another flow that shows this step in detail, shown as a link
   // A variation changes the typical steps: { after: id, steps }, { replace: id, steps } or { drop: [ids] }.
   flows: [
     { id: 'order', tab: 'Place an order',
@@ -589,6 +595,8 @@ function render(flowId, varId) {
     const open = deep && (openRows.has(key) || allRows);
     const line = deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}</span></button>` : `<span class="rows-s">${fmt(s.s)}</span>`;
     const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') : '';
+    if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);
+    const link = s.flow ? `<span class="rowflow">Step by step: <button class="jump" data-flow="${s.flow}">${esc(FLOWS[s.flow].tab)}</button></span>` : '';
     const refs = showRefs && s.refs ? `<span class="refs">${s.refs.map(refHtml).join('')}</span>` : '';
     // A loop frame opens at a step with loop, and closes at the live step with loopEnd: a dropped one hands the end
     // on to the steps that replace it.
@@ -597,7 +605,7 @@ function render(flowId, varId) {
     const closes = inLoop && s.loopEnd && st !== 'dropped';
     const loopCls = inLoop ? ' inloop' + (closes ? ' loopend' : '') : '';
     if (closes) inLoop = false;
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}"><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${more}${refs}</span></div></div>`;
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}"><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span>${tag}<span class="body">${line}${link}${more}${refs}</span></div></div>`;
   }).join('');
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);

@@ -27,7 +27,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 
 - One map of the whole system that fits on a screen: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
 - Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries. A band may hold a smaller band that groups parts of one sort, such as the subagents of one run.
-- Put each band's name and note at its top left, and route arrows around them and around each other's labels. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
+- Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
 - A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
@@ -38,6 +38,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Each common flow is a tab, as a sequence diagram: one step per row, lanes on the left, the step's line on the right.
 - Label every arrow with what it carries: the command, the request, the event or the data. Put the reply in the same row, labelled with what comes back. Draw work inside one party as a box on its lane (`at`). Draw a refusal or a stop in the stop colour.
 - When a call makes other calls or computes something before it answers, give the call its own row with no reply, then a row for each call it makes or each piece of work it does, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
+- When one step stands for a whole flow shown in another tab, such as a CI job that runs the review flow, give it `flow`, so its row links there instead of repeating it.
 - Mark a run of steps that repeats with `loop` and `loopEnd`, saying what ends it, such as "until every doc found is read". Without the frame, steps that run many times read as steps that run once.
 - Each row's line says what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
@@ -58,11 +59,13 @@ An opened step shows what its line and arrow can't. Most steps are a party sendi
                 skipped  docs/releasing.md  because "the change makes no release"
     ```
 
-    Say what each part of a sample is, so the reader never decodes a format: "each named with the command that prints it, such as `doc finder 1 docs/testing.md`".
+    Say what each part of a sample is, so the reader never decodes a format: "each named with the command that prints it, such as `doc finder 1 docs/testing.md`". Put that in the step's line or a reply line, not inside a file box, whose lines keep their shape and don't wrap.
   - A file a party writes is a box of its own (`# path`), its content summarized in a few lines.
   - End with a line (`→`) for each change the step makes, saying what it is for: "marks the page shown, so `found` can refuse an unread page", not only a file's path.
 - **Pseudocode** (`pc`), when a step computes something, such as packing, merging, pricing or matching: how the data changes, in at most five lines.
 - **Neither**, when a step does neither: only its line.
+
+When a step receives something and checks it, say short checks in its line, such as "refuses an answer while a page of its docs is unread". When the checks are the point of the step, give them a row of their own, as work inside the party, with pseudocode of what is checked.
 
 Add a `why` only where a reader would ask "why this way?" and the code doesn't answer. At most one row in four has one. A `why` that gives a fact, such as a measurement from a real run, beats one that restates the step.
 

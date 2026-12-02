@@ -68,9 +68,8 @@ select.toggle { font: 13px var(--mono); }
 .k.ext { border-style: dashed; border-color: var(--muted); background: transparent; }
 .k.person { border-radius: 8px; }
 .k.store { border-bottom-width: 4px; }
-/* Code that isn't on main yet: stripes over a map part of any kind, or over a step a version adds or changes, and a
-   dotted arrow. Stripes and dots are the only marks no kind or variation uses. */
-.k.future, .chip.ver[aria-pressed="true"], .chip.added, .chip.added[aria-pressed="true"] { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
+/* Code that isn't on main yet, on the map: a dotted arrow, the only line no kind uses. */
+.k.future { border-width: 2px 0 0; border-style: dotted; border-radius: 0; height: 0; background: none; }
 
 /* map: draw the SVG with these classes, so a part looks the same as its lane header */
 .map-svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
@@ -92,7 +91,6 @@ select.toggle { font: 13px var(--mono); }
 .map-svg .edge.back { stroke: var(--muted); stroke-dasharray: 5 4; }
 .map-svg .edge.future { stroke-dasharray: 1.5 4; stroke-linecap: round; }
 /* After the kinds' fills, which would otherwise paint over it. */
-.map-svg .part rect.hatch { fill: url(#hatch); stroke: none; pointer-events: none; }
 .map-svg .edge-label { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
@@ -108,10 +106,9 @@ select.toggle { font: 13px var(--mono); }
 .chips .lbl { font: 13px var(--sans); text-transform: none; letter-spacing: 0; margin-right: 4px; }
 .chip { font: 13px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
 .chip[aria-pressed="true"] { border-color: var(--var); background: var(--var-bg); }
-.chip.base[aria-pressed="true"], .chip.ver[aria-pressed="true"] { border-color: var(--fg); background-color: var(--panel); }
+.chip.base[aria-pressed="true"] { border-color: var(--fg); background: var(--panel); }
 .vardesc { font-size: 14px; min-height: 1.6em; }
 .vardesc b { color: var(--var); font-weight: 600; }
-#verdesc b { color: var(--fg); }
 .modes { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .takeaway { font-size: 14px; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; max-width: 80ch; }
 
@@ -142,8 +139,6 @@ select.toggle { font: 13px var(--mono); }
 .row.head .note { align-items: end; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
 .num { font: 500 11px var(--mono); color: var(--muted); min-width: 18px; text-align: right; flex: none; }
 .row.added, .row.changed { background: var(--var-bg); }
-/* A step a version adds or changes: stripes behind its lanes, over any variation tint. */
-.row.future > .lanes { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 18%, transparent) 5px 7px); }
 /* A skipped row fades its contents, not itself, so a group's border round it stays solid. */
 .row.dropped > * { opacity: .38; }
 .grpn.vin, .grpn.var { color: var(--var); border-color: var(--var); }
@@ -178,10 +173,8 @@ select.toggle { font: 13px var(--mono); }
 .arrow.back { color: var(--muted); }
 .arrow.back .shaft { border-top-style: dashed; }
 .arrow.stop { color: var(--stop); }
-.arrow.future:not(.back) .shaft { border-top-style: dotted; }
 .pill { align-self: flex-start; transform: translateX(-50%); font: 12px/1.3 var(--mono); text-align: center; padding: 4px 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; max-width: calc(100% / var(--lanes) * 1.7); }
 .pill.stop { border-color: var(--stop); color: var(--stop); }
-.pill.future { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 30%, transparent) 5px 7px); }
 .rowt { font: 14px var(--sans); color: var(--fg); text-align: left; }
 .rows-s { padding-left: 28px; display: block; }
 .rowwhy { display: block; padding: 4px 0 0 28px; font-size: 12.5px; color: var(--muted); }
@@ -294,10 +287,10 @@ button.fl:hover { color: var(--accent); }
     <div class="scroll">
     <!-- The map. Group parts in bands by where they run, each with a one-line note. A part is a <g class="part KIND"
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
-         what it carries. A part whose code isn't on main adds the class future, a <rect class="hatch"> the size of its box,
-         and its status in its sub line, such as "pending · #42"; its edges add the class future too. -->
+         what it carries. A part whose code isn't on main says so in its sub line, such as "pending · #42", and its edges
+         add the class future, which draws them dotted. -->
     <svg class="map-svg" viewBox="0 0 960 300" role="img" aria-label="A shopper uses the web app, which calls the API. The API stores orders, charges the payment provider, and queues a receipt for the worker.">
-      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="currentColor" opacity=".16"/></pattern></defs>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
       <rect class="band" x="12" y="12" width="936" height="130" rx="8"/>
       <text class="band-name" x="28" y="36">In the browser</text><text class="band-note" x="140" y="36">what the shopper sees and clicks</text>
       <rect class="band" x="12" y="156" width="936" height="130" rx="8"/>
@@ -307,7 +300,7 @@ button.fl:hover { color: var(--accent); }
       <g class="part" data-part="API" role="button" tabindex="0"><rect x="250" y="210" width="140" height="46" rx="4"/><text class="name" x="320" y="231">API</text><text class="sub" x="320" y="247">orders, prices</text></g>
       <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="480" y="210" width="130" height="46" rx="4"/><line class="base" x1="480" y1="256" x2="610" y2="256" stroke="currentColor"/><text class="name" x="545" y="237">Database</text></g>
       <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="700" y="210" width="130" height="46" rx="4"/><text class="name" x="765" y="237">Payments</text></g>
-      <g class="part future" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><rect class="hatch" x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">pending · #42</text></g>
+      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">pending · #42</text></g>
       <g marker-end="url(#ah)">
         <line class="edge" x1="160" y1="85" x2="248" y2="85"/>
         <line class="edge" x1="320" y1="108" x2="320" y2="208"/>
@@ -329,18 +322,16 @@ button.fl:hover { color: var(--accent); }
 
 <section id="flows">
   <h2>The flows, step by step</h2>
-  <p class="prose muted">Pick a flow, then, where it has them, a version of the code and a variation. A version shows the flow as an open PR or a planned ticket would make it: the steps it adds or changes are striped, with dotted arrows, and so are the variations it adds. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
+  <p class="prose muted">Pick a flow, then a variation. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p id="lede" class="prose"></p>
-  <div class="chips" id="versions"></div>
-  <p class="vardesc" id="verdesc"></p>
   <div class="chips" id="chips"></div>
   <p class="vardesc" id="vardesc"></p>
   <div class="modes">
     <button class="toggle" id="groupsBtn" aria-pressed="false" hidden>Open every step's detail</button>
     <button class="toggle" id="rowsBtn" aria-pressed="false">Open every row</button>
     <button class="toggle" id="refsBtn" aria-pressed="false" hidden>Show where each step lives in the code</button>
-    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes. Above the top row, ↑ ↓ move through the pickers, and ← → pick.</span>
+    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes. Above the top row, ↑ moves to the variations and the flows, and ← → pick.</span>
   </div>
   <div class="scroll seq" id="seq"></div>
   <p class="takeaway" id="takeaway"></p>
@@ -360,6 +351,10 @@ button.fl:hover { color: var(--accent); }
 
 <script>
 /* ==================== DATA: replace all of this ==================== */
+// A PR's change to a step, shared by the variations that show it.
+const QUEUE_SAVE = { label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
+  ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
+       '→ queues the receipt, so the worker can send it without the API waiting'] };
 const OVERVIEW = {
   // Legend text for each kind of party this system has. The kinds are fixed: person, ours (our code, no agent),
   // agent, ext (an outside service) and store (a data store). Leave out the ones the system lacks.
@@ -408,10 +403,8 @@ const OVERVIEW = {
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
   // with something else carried or returned: the step given takes the original's from, to and at, and may not set
   // them. replace skips the step and adds others, for a different call, party or purpose.
-  // A version is the flow as an open PR or a planned ticket would make it: { id, label, desc, ops }, its ops applied to
-  // the typical steps on main. A version that builds on another repeats that one's ops. A variation applies to the
-  // version picked; in lists the versions it exists in ('main' for main), and without it, it exists in every one. A lane
-  // may list its versions in in too, so a party a PR adds has no empty lane on main.
+  // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". Its
+  // ops repeat the PR's. A lane no row of the path shown uses is hidden, so a party a PR adds shows only where it acts.
   flows: [
     { id: 'order', tab: 'Place an order',
       lede: 'Every purchase goes through this flow. The API does all the pricing, so a changed price in the browser changes nothing.',
@@ -440,19 +433,15 @@ const OVERVIEW = {
           ] },
         { id: 'done', from: 'w', to: 's', label: 'order confirmed', s: 'The shopper sees the confirmation.' },
       ],
-      versions: [
-        { id: 'queue', label: 'With #42', desc: 'The API queues a receipt job with each order, for the worker to send.',
-          ops: [{ change: 'save', step: { label: 'insert order, receipt job', s: 'The order and its receipt job are written together.',
-                  ex: ['# orders, receipt_jobs', 'one order row, its lines, and one receipt job, in one transaction',
-                       '→ queues the receipt, so the worker can send it without the API waiting'] } }] },
-      ],
       variations: [
         { id: 'declined', label: 'The card is declined', desc: 'The processor refuses the charge.',
           ops: [{ change: 'charge', step: { label: 'charge total', back: 'declined', backKind: 'stop', s: 'The processor declines the card.' } },
                 { drop: ['save'] },
                 { replace: 'done', steps: [{ id: 'retry', from: 'w', to: 's', label: 'card declined', kind: 'stop', s: 'The shopper is asked for another card. Nothing was saved.' }] }] },
-        { id: 'rollback', in: ['queue'], label: 'The receipt job isn\'t written', desc: 'The insert fails, so the transaction writes neither the order nor its job.',
-          ops: [{ change: 'save', step: { label: 'insert order, receipt job', back: 'rolled back', backKind: 'stop', s: 'The insert fails, and nothing is written.' } },
+        { id: 'queue', label: 'With #42', desc: 'In review. The API queues a receipt job with each order, for the worker to send.',
+          ops: [{ change: 'save', step: QUEUE_SAVE }] },
+        { id: 'rollback', label: 'The receipt job isn\'t written · #42', desc: 'With #42, the insert can fail, so the transaction writes neither the order nor its job.',
+          ops: [{ change: 'save', step: { ...QUEUE_SAVE, back: 'rolled back', backKind: 'stop', s: 'The insert fails, and nothing is written.', ex: undefined } },
                 { after: 'save', steps: [{ id: 'refund', from: 'a', to: 'p', label: 'refund total', back: 'refunded', s: 'The API refunds the charge.' }] },
                 { change: 'reply', step: { label: '500', kind: 'stop', s: 'The API answers with an error.' } },
                 { replace: 'done', steps: [{ id: 'failed', from: 'w', to: 's', label: 'order failed', kind: 'stop', s: 'The shopper is told the order failed, and isn\'t charged.' }] }] },
@@ -525,20 +514,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
-const versionsOf = (f) => f.versions || [];
-const opSteps = (ops) => ops.flatMap((o) => o.steps || (o.step ? [o.step] : []));
-const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...[...versionsOf(f), ...f.variations].flatMap((v) => opSteps(v.ops))];
-for (const f of OVERVIEW.flows) {
-  const ids = ['main', ...versionsOf(f).map((x) => x.id)];
-  if (versionsOf(f).some((x) => x.id === 'main')) throw new Error(`flow ${f.id}: 'main' names the code on main, not a version`);
-  for (const x of [...f.lanes, ...f.variations]) for (const id of x.in || []) if (!ids.includes(id)) throw new Error(`${f.id}.${x.id} is in a missing version ${id}`);
-}
-const inVersion = (v, verId) => !v.in || v.in.includes(verId);
+const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || (o.step ? [o.step] : [])))];
 const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
 
 /* legend and terms */
 for (const kind of Object.keys(OVERVIEW.kinds)) if (!KIND_ORDER.includes(kind)) throw new Error(`unknown kind ${kind}`);
-const usesFuture = !!document.querySelector('#map .future') || OVERVIEW.flows.some((f) => versionsOf(f).length);
+const usesFuture = !!document.querySelector('#map .future');
 $('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('') +
   (usesFuture ? '<span><i class="k future"></i>not on main yet</span>' : '');
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
@@ -628,23 +609,14 @@ const openGroups = new Set();
 let allRows = false;
 let allGroups = false;
 let showRefs = false;
-let state = { flowId: OVERVIEW.flows[0].id, verId: 'main', varId: '' };
-const rerender = () => render(state.flowId, state.verId, state.varId);
+let state = { flowId: OVERVIEW.flows[0].id, varId: '' };
+const rerender = () => render(state.flowId, state.varId);
 
-// The rows of a flow, with each group's steps right after its summary row and marked with the group's id.
-const toRows = (steps) => steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
-// The rows of a version: what it adds or changes is marked ver, and what it drops is gone, so a variation on it starts
-// from its rows as if they were typical.
-function versionRows(f, ver) {
-  if (!ver) return toRows(f.steps);
-  const rows = applyOps(toRows(f.steps), ver.ops).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base', ver: r.st !== 'base' }));
-  for (const r of rows) if (r.gsum && rows.some((c) => c.grp === r.s.id && c.ver)) r.ver = true;
-  return rows;
-}
-// A version or variation may name a step inside a group; a step it adds there joins that group.
-function applyOps(base, ops) {
-  const rows = base.map((r) => ({ ...r }));
-  const find = (id) => { const i = rows.findIndex((r) => r.s.id === id); if (i < 0) throw new Error('a version or variation names a missing step: ' + id); return i; };
+// The rows of a flow, with each group's steps right after its summary row and marked with the group's id. A variation
+// may name a step inside a group; a step it adds there joins that group.
+function applyOps(steps, ops) {
+  const rows = steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
+  const find = (id) => { const i = rows.findIndex((r) => r.s.id === id); if (i < 0) throw new Error('variation names a missing step: ' + id); return i; };
   const lastOf = (i) => { let j = i; if (rows[i].gsum) while (rows[j + 1] && rows[j + 1].grp === rows[i].s.id) j++; return j; };
   const drop = (i) => { for (let j = i; j <= lastOf(i); j++) rows[j].st = 'dropped'; };
   for (const op of ops || []) {
@@ -652,11 +624,11 @@ function applyOps(base, ops) {
     if (op.change) {
       const i = find(op.change);
       // A group's summary stands for its steps, so a variation changes the steps inside it instead.
-      if (rows[i].gsum) throw new Error('a version or variation changes a group, not a step: ' + op.change);
+      if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
       // A change keeps the arrow's ends, so moving an arrow has to be a replace, which shows as a different step.
       if (['from', 'to', 'at'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to and at: ' + op.change);
       const { from, to, at } = rows[i].s;
-      rows[i] = { s: { ...op.step, from, to, at, id: op.change }, st: 'changed', grp: rows[i].grp, ver: rows[i].ver };
+      rows[i] = { s: { ...op.step, from, to, at, id: op.change }, st: 'changed', grp: rows[i].grp };
       continue;
     }
     const key = op.after || op.replace;
@@ -676,44 +648,33 @@ function arrow(ids, from, to, label, cls) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
   return `<div class="arrow ${b > a ? 'r' : 'l'} ${cls}" style="margin-left:${((lo + 0.5) / L) * 100}%;width:${((hi - lo) / L) * 100}%"><span class="al">${fmt(label)}</span><span class="shaft"></span></div>`;
 }
-function render(flowId, verId, varId) {
+function render(flowId, varId) {
   const f = FLOWS[flowId];
-  const ver = versionsOf(f).find((x) => x.id === verId);
-  verId = ver ? ver.id : 'main';
-  const vars = f.variations.filter((x) => inVersion(x, verId));
-  const v = vars.find((x) => x.id === varId);
-  const lanes = f.lanes.filter((l) => inVersion(l, verId));
+  const v = f.variations.find((x) => x.id === varId);
+  const rows = applyOps(f.steps, v && v.ops);
+  // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
+  for (const r of rows) for (const id of [r.s.at, r.s.from, r.s.to]) if (id && !f.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
+  const lanes = f.lanes.filter((l) => rows.some((r) => [r.s.at, r.s.from, r.s.to].includes(l.id)));
   const ids = lanes.map((l) => l.id);
   const L = ids.length;
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.f === flowId)));
   $('lede').innerHTML = fmt(f.lede);
   $('takeaway').innerHTML = fmt(f.takeaway);
-  $('versions').innerHTML = versionsOf(f).length ? '<span class="lbl">Version:</span>' +
-    `<button class="chip base" data-ver="main" aria-pressed="${!ver}">On main</button>` +
-    versionsOf(f).map((x) => `<button class="chip ver" data-ver="${x.id}" aria-pressed="${ver === x}">${esc(x.label)}</button>`).join('') : '';
-  // The variations a version adds or drops, against main, from the versions each one lists.
-  const added = (x) => !!ver && !inVersion(x, 'main');
-  const adds = vars.filter(added);
-  const drops = ver ? f.variations.filter((x) => inVersion(x, 'main') && !inVersion(x, verId)) : [];
-  const names = (xs) => xs.map((x) => esc(x.label)).join(', ');
-  $('verdesc').innerHTML = ver ? `<b>${esc(ver.label)}.</b> ${fmt(ver.desc)}` + (adds.length ? ` Adds: ${names(adds)}.` : '') + (drops.length ? ` Drops: ${names(drops)}.` : '')
-    : versionsOf(f).length ? 'The code on main.' : '';
-  $('chips').innerHTML = vars.length ? '<span class="lbl">Variation:</span>' +
+  $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
-    vars.map((x) => `<button class="chip${added(x) ? ' added' : ''}" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : vars.length ? 'The common path, with nothing going wrong.' : '';
+    f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
     `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
-  const rows = applyOps(versionRows(f, ver), v ? v.ops : []);
   // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
   // whose steps it changes gets a badge instead.
   const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
   const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
   const vin = (id) => changedInside(id) ? ' <span class="grpn vin">changes inside</span>' : '';
-  const body = rows.map(({ s, st, gsum, grp, ver: future }, i) => {
+  const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
     if (grp && !groupOpen(grp)) return '';
     if (gsum && groupOpen(s.id)) {
@@ -728,9 +689,9 @@ function render(flowId, verId, varId) {
     if (s.at) {
       const i = ids.indexOf(s.at);
       if (i < 0) throw new Error(`unknown lane ${s.at}`);
-      marks = `<div class="pill ${s.kind === 'stop' ? 'stop' : ''}${future ? ' future' : ''}" style="margin-left:${((i + 0.5) / L) * 100}%">${fmt(s.label)}</div>`;
+      marks = `<div class="pill ${s.kind === 'stop' ? 'stop' : ''}" style="margin-left:${((i + 0.5) / L) * 100}%">${fmt(s.label)}</div>`;
     } else {
-      marks = arrow(ids, s.from, s.to, s.label, (s.kind === 'stop' ? 'stop' : '') + (future ? ' future' : ''));
+      marks = arrow(ids, s.from, s.to, s.label, s.kind === 'stop' ? 'stop' : '');
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
     const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
@@ -756,37 +717,36 @@ function render(flowId, verId, varId) {
     const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
     const grpCls = (grp ? ' ingroup' + (last ? ' groupend' : '') : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
     const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${grp ? ` data-parent="${flowId}.${grp}"` : ''}`;
-    return `${loopHead}<div class="row ${st}${future ? ' future' : ''}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>`;
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>`;
   }).join('');
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);
   seq.innerHTML = `<div class="seq-inner">${head}${body}</div>`;
-  seq.setAttribute('aria-label', f.tab + (ver ? ', ' + ver.label : '') + (v ? ', variation: ' + v.label : ''));
-  state = { flowId, verId, varId: v ? v.id : '' };
+  seq.setAttribute('aria-label', f.tab + (v ? ', variation: ' + v.label : ''));
+  state = { flowId, varId: v ? v.id : '' };
   markCursor();
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
 $('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
-// Switching flow, version or variation shows it from the start: rows and groups opened by hand close. "Open every …"
-// stays on, since the reader set it for the whole page. A new version keeps the variation when it exists there too.
-function switchTo(flowId, verId, varId) {
+// Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,
+// since the reader set it for the whole page.
+function switchTo(flowId, varId) {
   openRows.clear();
   openGroups.clear();
   cursor = null;
-  render(flowId, verId, varId);
+  render(flowId, varId);
 }
 $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('.tab'); if (!t) return;
   history.replaceState(null, '', '#' + t.dataset.f);
-  switchTo(t.dataset.f, 'main', '');
+  switchTo(t.dataset.f, '');
 });
-$('versions').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, c.dataset.ver, state.varId); });
-$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, state.verId, c.dataset.v); });
-// Above the grid, the flow tabs, the versions and the variations are pickers, top to bottom. On one, up and down move
-// to the picker above or below, and down from the last enters the grid at its top row. Left and right pick the next
-// tab or chip, wrapping round. A flow without versions or variations has no picker for them, so the keys skip it.
-const pickers = () => [$('tabs'), $('versions'), $('chips')].filter((b) => b.children.length);
+$('chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) switchTo(state.flowId, c.dataset.v); });
+// Above the grid, the flow tabs and the variations are pickers, top to bottom. On one, up and down move to the picker
+// above or below, and down from the last enters the grid at its top row. Left and right pick the next tab or chip,
+// wrapping round. A flow without variations has no picker for them, so the keys skip it.
+const pickers = () => [$('tabs'), $('chips')].filter((b) => b.children.length);
 const picked = (bar) => bar.querySelector('[aria-pressed="true"], [aria-selected="true"]');
 function enterGrid() {
   const rows = seqRows();
@@ -794,7 +754,7 @@ function enterGrid() {
   markCursor();
   $('seq').focus({ preventScroll: true });
 }
-for (const bar of [$('tabs'), $('versions'), $('chips')]) bar.addEventListener('keydown', (e) => {
+for (const bar of [$('tabs'), $('chips')]) bar.addEventListener('keydown', (e) => {
   if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   e.preventDefault();
   const bars = pickers(), i = bars.indexOf(bar);
@@ -1055,7 +1015,7 @@ document.addEventListener('click', (e) => {
   const ty = e.target.closest('button.ty-c');
   if (ty) { showType(ty.dataset.ty, inPop ? null : ty); return; }
   const fl = e.target.closest('[data-flow]');
-  if (fl) { closePop(); history.replaceState(null, '', '#' + fl.dataset.flow); switchTo(fl.dataset.flow, 'main', ''); $('flows').scrollIntoView({ block: 'start' }); return; }
+  if (fl) { closePop(); history.replaceState(null, '', '#' + fl.dataset.flow); switchTo(fl.dataset.flow, ''); $('flows').scrollIntoView({ block: 'start' }); return; }
   const part = e.target.closest('[data-part]');
   if (part) { showPart(part); return; }
   const fo = e.target.closest('[data-focus]');
@@ -1070,7 +1030,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && part) showPart(part);
 });
 // Only a flow's id in the hash switches the flow. Section links leave it where it was.
-function fromHash(first) { const h = location.hash.slice(1); if (FLOWS[h]) render(h, 'main', ''); else if (first) render(state.flowId, 'main', ''); }
+function fromHash(first) { const h = location.hash.slice(1); if (FLOWS[h]) render(h, ''); else if (first) render(state.flowId, ''); }
 window.addEventListener('hashchange', () => fromHash(false));
 fromHash(true);
 </script>

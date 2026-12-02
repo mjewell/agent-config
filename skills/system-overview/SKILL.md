@@ -8,7 +8,7 @@ description: "Build an interactive page showing how a system or codebase works: 
 Done when:
 
 - one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
-- every flow, version and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
+- every flow and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
 - every command, argument, reply and file the page shows matches the code at the commit its header names.
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Start everything small, so the structure reads at a glance, and let the reader open any part to see how it behaves.
@@ -30,7 +30,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
 - When the same parts run in more than one place, such as a run that happens in CI and on a laptop, draw them once in a band of their own, with an arrow from each place that starts them. Draw the files or folders they keep as data stores.
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
-- A part whose code isn't on main yet gets the `future` class, a hatch over its box, and its status in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get `future` too, which draws them dotted.
+- A part whose code isn't on main yet says so in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get the `future` class, which draws them dotted.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
 - A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
 - Define in `terms` each project word that has no box, such as a unit of work or a file the system keeps. A flow's row may use a project word only once the map or the terms define it.
@@ -46,10 +46,10 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - A variation shows a change to the typical path: the steps it adds are highlighted, and the steps it skips fade. The reader learns the common path once.
-- A variation is a path some runs take, such as a failure, a refusal or a re-run. It isn't a way to show what a PR changes: give the flow a version for that.
-- Give a flow a version for each open PR or planned ticket that changes it, such as "With #202" or "Planned: JEL-302". A version's ops apply to the steps on main, and the page stripes the steps it adds or changes. A version that builds on another repeats that one's ops, through a shared constant. The typical steps stay as they are on main, so the page is true today, and a reader picks a version to see what it would change.
-- A variation that exists only in some versions, such as a bad mapping when main has no mapping, lists them in `in`, such as `in: ['planned']`, with `'main'` for main. Without `in`, a variation shows in every version. The page stripes the chips of the variations a version adds, and its line names the ones it adds and drops, so a reader sees a PR's new paths without opening each one. A lane for a party that only some versions have lists them the same way, so main shows no empty lane.
-- Change a step in place when the same party still makes the same call to the same party, and only what it carries or gets back differs, such as a charge that comes back declined. The row keeps its number and arrow, and shows the variation's version with a changed badge. When the call, a party or the step's purpose differs, such as the shopper seeing "card declined" in place of "order confirmed", skip the step and add the new one.
+- A variation is a path some runs take, such as a failure, a refusal or a re-run. The typical path and the variations about it show the code on main, so the page is true today.
+- When an open PR or a planned ticket changes a path, show that as a variation of its own, named for both, such as "With #202" or "The mapping is bad · JEL-303". Its ops repeat the PR's changes, through a shared constant, so several of the PR's paths agree. Add one only where the PR changes something a reader would ask about.
+- A lane shows only when a row of the path shown uses it, so a party a PR adds appears only in that PR's variations.
+- Change a step in place when the same party still makes the same call to the same party, and only what it carries or gets back differs, such as a charge that comes back declined. The row keeps its number and arrow, and shows the variation's step with a changed badge. When the call, a party or the step's purpose differs, such as the shopper seeing "card declined" in place of "order confirmed", skip the step and add the new one.
 - A refusal is a variation, never part of the typical path. In it, the refused exchange comes first, then the fix, then the exchange that's taken.
 - Under the grid, give the flow's takeaway in one line.
 
@@ -95,4 +95,4 @@ order = { lines: cart.lines, total }
 
 ## 3. Check it
 
-Open the page. In each flow, open every row and step through every version and each variation in it. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a version or variation that names a missing step, a variation in a missing version, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.
+Open the page. In each flow, open every row and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a variation that names a missing step, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.

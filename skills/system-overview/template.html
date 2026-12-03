@@ -803,10 +803,12 @@ function pinHeads() {
   for (const head of $('seq').querySelectorAll('.row.head')) {
     const grid = head.parentElement;
     while (stack.length && !stack.at(-1).grid.contains(grid)) stack.pop();
-    const h = head.offsetHeight;
+    const h = head.getBoundingClientRect().height; // exact: offsetHeight rounds, which would change the overlap below
     grid.style.setProperty('--pin', stack.reduce((sum, x) => sum + x.h, 0) + h + 'px');
     const box = grid.getBoundingClientRect();
-    const top = stack.length ? Math.max(0, stack.at(-1).bottom) : 0;
+    // A stacked header tucks 1px under the one above, which is drawn over it. The browser draws a moved header up to
+    // half a pixel off where it measures, so edges that only meet can leave a sliver the rows behind show through.
+    const top = stack.length ? Math.max(0, stack.at(-1).bottom - 1) : 0;
     const shift = Math.max(0, Math.min(top - box.top, box.height - h));
     head.style.transform = shift ? `translateY(${shift}px)` : '';
     head.classList.toggle('pinned', shift > 0);

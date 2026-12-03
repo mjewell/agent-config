@@ -178,6 +178,13 @@ select.toggle { font: 13px var(--mono); }
 .nest-box { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow-x: auto; }
 .nest-box.seq { --lane-w: 104px; --note-w: 320px; }
 .nest-foot { padding: 6px 2px 0; font-size: 13px; color: var(--muted); }
+/* A loop's sides behind a nested block: the same columns as a row, with the frame's dashed sides on the lanes. */
+.nest.inloop { position: relative; }
+.nest.inloop > :not(.loopguide) { position: relative; }
+.loopguide { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(calc(var(--lanes) * var(--lane-w)), 3fr) minmax(var(--note-w), 2fr); pointer-events: none; }
+/* An opened step's border would shift the sides inward, off the rows above and below, so they start at its outer edge. */
+.nest.insideend > .loopguide { left: -1.5px; right: -1.5px; }
+.loopguide > div { margin: 0 8px; border-left: 1.5px dashed var(--muted); border-right: 1.5px dashed var(--muted); }
 .lanehd.outside .box { border-style: dotted; border-color: var(--muted); color: var(--muted); font-weight: 500; }
 /* The row the arrow keys are on, shown only while the grid has focus. */
 .seq:focus { outline: none; }
@@ -785,9 +792,11 @@ function seqHtml(f, v, src, owner) {
   };
   const offer = (s, key) => { const open = insideOpen(key);
     return `<span class="rowinside"><button class="tw" data-ins="${key}" aria-expanded="${open}"><span class="car${open ? ' on' : ''}" aria-hidden="true"></span><b>Inside ${esc(intoName(s))}</b></button>${open ? '' : vin(insideChanged(f, v, s.inside))}</span>`; };
-  const nest = (s, num, key, cls) => {
+  const nest = (s, num, key, cls, looped) => {
     const inner = seqHtml(f, v, s.inside, key);
-    return `<div class="nest${cls}" data-nest="${key}"><div class="nest-hd"><b>Inside ${esc(intoName(s))}</b><span class="muted">during step ${num}, ${fmt(s.label)}</span></div>` +
+    // In a loop, the frame's sides run on behind the nested diagram, so the frame reads as one piece around it.
+    const guide = looped ? '<div class="loopguide" aria-hidden="true"><div></div></div>' : '';
+    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd"><b>Inside ${esc(intoName(s))}</b><span class="muted">during step ${num}, ${fmt(s.label)}</span></div>` +
       `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
   };
   let groupNum = '';
@@ -797,7 +806,7 @@ function seqHtml(f, v, src, owner) {
     const sum = grp && rows.find((r) => r.gsum && r.s.id === grp).s;
     const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
     // The group's own inside, when shown, closes the group after its last step.
-    const sumNest = last && sum.inside && insideOpen(`${flowId}.${grp}`) ? nest(sum, groupNum, `${flowId}.${grp}`, ' ingroup groupend') : '';
+    const sumOpen = last && sum.inside && insideOpen(`${flowId}.${grp}`);
     if (gsum && groupOpen(s.id)) {
       // A skipped group opens to show what it skips, unnumbered, like any skipped step.
       const skipped = st === 'dropped';
@@ -840,10 +849,11 @@ function seqHtml(f, v, src, owner) {
     const loopCls = inLoop ? ' inloop' + (closes ? ' loopend' : '') : '';
     if (closes) inLoop = false;
     // A nested sequence after this row takes over the group's closing border, or draws one round the row if it has none.
-    const grpCls = (grp ? ' ingroup' + (last && !ownNest && !sumNest ? ' groupend' : '') : ownNest ? ' insidehd' : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
+    const grpCls = (grp ? ' ingroup' + (last && !ownNest && !sumOpen ? ' groupend' : '') : ownNest ? ' insidehd' : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
     const parent = grp ? `${flowId}.${grp}` : owner;
     const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${open && s.inside ? ` data-inside="${ownNest ? 1 : 0}"` : ''}${parent ? ` data-parent="${parent}"` : ''}`;
-    const after = ownNest ? nest(s, num, key, grp ? ' ingroup' + (last && !sumNest ? ' groupend' : '') : ' insideend') : '';
+    const after = ownNest ? nest(s, num, key, grp ? ' ingroup' + (last && !sumOpen ? ' groupend' : '') : ' insideend', inLoop) : '';
+    const sumNest = sumOpen ? nest(sum, groupNum, `${flowId}.${grp}`, ' ingroup groupend', inLoop) : '';
     return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>${after}${sumNest}`;
   }).join('');
   return { L, html: `<div class="seq-inner">${head}${body}</div>` };

@@ -9,8 +9,8 @@
   1. the header: eyebrow, title, what the system is, and the commit it was written from;
   2. the map's SVG, drawn by hand with the classes under "map";
   3. the OVERVIEW object at the top of the script.
-  The renderer below OVERVIEW draws the legend, the terms, the flows and the files from that data. Until all three are
-  replaced, they describe a small made-up shop, so the template renders as it is.
+  The renderer below OVERVIEW draws the legend, the terms and the flows from that data. Until all three are replaced,
+  they describe a small made-up shop, so the template renders as it is.
 -->
 <style>
 :root {
@@ -57,7 +57,7 @@ select.toggle { font: 13px var(--mono); }
 .car { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); transition: transform .12s; }
 .tw:hover .car { border-color: var(--fg); }
 .car::before { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-1px) rotate(-45deg); }
-.open > .car, .open > * > .car, .row.open .car, .ex.open > .ex-h .car { transform: rotate(90deg); }
+.open > .car, .open > * > .car, .row.open .car { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* party kinds: the same mark on the map, in a lane header and in the legend */
@@ -269,58 +269,15 @@ button.ty-c:hover, button.ty-c.on { color: var(--accent); }
 button.jump { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .rowflow { display: block; padding: 2px 0 0 28px; font-size: 12.5px; color: var(--muted); }
 
-/* files */
-.part2 { padding-top: 28px; border-top: 2px solid var(--fg); }
-.fmap svg { display: block; width: 100%; height: auto; color: var(--fg); }
-.fmap .mh { font: 500 11px var(--mono); letter-spacing: .08em; fill: var(--muted); }
-.fmap .mb { cursor: pointer; }
-.fmap .mr { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
-.fmap .mb.hot .mr { stroke: var(--accent); stroke-width: 1.5; }
-.fmap .mb.on .mr { stroke: var(--fg); stroke-width: 2.5; }
-.fmap .mb:hover .mr, .fmap .mb:focus-visible .mr { stroke: var(--fg); }
-.fmap .mt { font: 12px var(--mono); fill: currentColor; }
-.fmap .mn { font: 11px var(--mono); fill: var(--muted); }
-.fmap .me { fill: none; stroke: var(--accent); stroke-width: 1.6; }
-.fmap .ml { font: 11px var(--mono); fill: var(--accent); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
-ul.deciding, ul.chains, ul.inside { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 4px; }
-.fc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-@media (max-width: 900px) { .fc { grid-template-columns: minmax(0, 1fr); } .fc-mid { order: -1; } }
-.fc-col { display: grid; gap: 8px; }
-.fc-mid { background: var(--panel); border: 1.5px solid var(--fg); border-radius: 8px; padding: 14px; display: grid; gap: 8px; font-size: 14px; min-width: 0; }
-.fc-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-.fc-h h3 { font: 600 16px var(--mono); }
-.fc-h .muted { font-size: 12.5px; }
-.ed { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; display: grid; gap: 3px; }
-.ed.outside { border-style: dashed; }
-.ed .nm { font: 12px var(--mono); }
-.ed .why { color: var(--muted); font-size: 12.5px; }
-.tn { color: var(--muted); font-style: italic; }
-button.fl, span.fl { font: 600 12.5px var(--mono); color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; justify-self: start; }
-span.fl { cursor: default; text-decoration: none; color: var(--muted); }
-button.fl:hover { color: var(--accent); }
-.tests { font-size: 12.5px; color: var(--muted); }
-.exs { display: grid; gap: 4px; }
-.ex { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
-.ex-h { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 10px; }
-.ex-h b { font: 600 13px var(--mono); }
-.ex-h .sig { font: 12px var(--mono); color: var(--muted); }
-.ex-h .sum { flex-basis: 100%; font-size: 13px; color: var(--muted); padding-left: 28px; }
-.ex-h .nodeep { padding-left: 28px; }
-.ex .pc, .ex pre.pc { font-size: 12px; border-top: 1px solid var(--line); }
-.ex pre.pc { white-space: pre-wrap; }
-.ex .term { margin: 0; padding: 8px 10px 10px; border-top: 1px solid var(--line); }
-.ek { font: 500 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 0 4px; border-radius: 3px; border: 1px solid var(--accent); color: var(--accent); }
-.exs.methods { padding: 8px 10px 10px 28px; border-top: 1px solid var(--line); }
-.exs.methods .ex { background: var(--panel); }
 </style>
 
 <div class="wrap">
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, the common flows step by step, and how the files connect. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
   <p class="prose muted">Written by hand from main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
-  <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a><a href="#code">The files</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a></nav>
 </header>
 
 <section id="map">
@@ -380,15 +337,6 @@ button.fl:hover { color: var(--accent); }
   <p class="takeaway" id="takeaway"></p>
 </section>
 
-<section class="part2" id="code" hidden>
-  <div class="eyebrow">Part two</div>
-  <h2>The files, and why each exists</h2>
-  <p class="prose" id="codeLede"></p>
-  <div id="cMap"></div>
-  <div class="chips"><span class="lbl">Focus on:</span><select id="cPick" class="toggle" aria-label="File to focus on"></select></div>
-  <div class="fc" id="cFocus"></div>
-</section>
-
 <div class="panel tpop" id="tpop" role="dialog" hidden></div>
 </div>
 
@@ -423,7 +371,7 @@ const OVERVIEW = {
     Order: { src: ['src/api/orders.ts', 12], ts: 'interface Order {\n  id: string;\n  lines: Line[];\n  total: number;   // in cents\n}' },
   },
 
-  // Where step and file references link to: the repo at the commit the page was written from.
+  // Where step and type references link to: the repo at the commit the page was written from.
   source: { url: 'https://github.com/example/shop/blob/abc1234/' },
 
   // Each common flow, as a sequence diagram in its own tab. A step is one row:
@@ -537,57 +485,12 @@ const OVERVIEW = {
       ] },
   ],
 
-  // The files section, for a codebase. Leave code out to drop the section.
-  //   sides     who starts the code: each entry point belongs to one side. A file's group is the set of sides that
-  //             reach it through imports, worked out by the page, so the groups are facts about the code.
-  //   entries   each entry point: its side, what runs it, and how
-  //   files     each file: lines, why it exists, its interface (commands, exports, each with pc, ts or ex), the
-  //             private parts worth knowing, and its tests
-  //   imports   each file's imports of other files here: the names it takes, and why
-  //   outside   what a file takes from outside these files, such as shared helpers
-  code: {
-    lede: 'The files in <code>src/</code>, grouped by which entry points reach them, worked out from their imports. The map draws only the imports that decide a file\'s group. Pick a file to put it in the middle.',
-    sides: [
-      { id: 'api', name: 'API' },
-      { id: 'worker', name: 'Worker' },
-    ],
-    entries: {
-      'api/server.ts': { side: 'api', by: 'npm start', why: 'starts the HTTP server' },
-      'worker/main.ts': { side: 'worker', by: 'npm run worker', why: 'starts the queue consumer' },
-    },
-    files: {
-      'api/server.ts': { lines: 40, why: 'Starts the HTTP server and mounts the routes.', exports: [] },
-      'api/routes.ts': { lines: 120, why: 'The HTTP routes. Each one checks its input, then calls the code that does the work.', tests: 'routes.test.ts',
-        commands: [{ k: 'route', name: 'POST /orders', sig: '{ items }', sum: 'Place an order.',
-          ex: ['$ POST /orders { items: [{ sku, quantity }] }', 'the new order\'s id and total, or 402 when the card is declined'] }],
-        exports: [] },
-      'api/orders.ts': { lines: 90, why: 'Prices a cart and places the order: charge first, then write.', tests: 'orders.test.ts',
-        exports: [
-          { k: 'fn', name: 'placeOrder', sig: '(cart, shopper) → Order', sum: 'Price, charge, then write the order and its receipt job.',
-            pc: ['order = price(cart, shopper)', 'payments.charge(order.total)   # throws when declined', 'db.transaction: insert(order); queue(receiptJob(order))', 'return order'] },
-          { k: 'type', name: 'Order', sig: '{ id, lines, total }', sum: 'An order as stored.' },
-        ] },
-      'db.ts': { lines: 30, why: 'One connection pool, shared by the API and the worker.', exports: [{ k: 'const', name: 'db', sig: 'Pool', sum: 'The pool.' }] },
-      'worker/main.ts': { lines: 25, why: 'Polls the queue and hands each job to its handler.', exports: [] },
-      'worker/receipts.ts': { lines: 50, why: 'Emails one order\'s receipt.', exports: [{ k: 'fn', name: 'sendReceipt', sig: '(job)', sum: 'Render the receipt and send it.' }] },
-    },
-    imports: {
-      'api/server.ts': [{ to: 'api/routes.ts', names: ['routes'], why: 'mounts them' }],
-      'api/routes.ts': [{ to: 'api/orders.ts', names: ['placeOrder'], why: 'POST /orders places one' }],
-      'api/orders.ts': [{ to: 'db.ts', names: ['db'], why: 'writes the order' }],
-      'worker/main.ts': [{ to: 'worker/receipts.ts', names: ['sendReceipt'], why: 'handles a receipt job' }],
-      'worker/receipts.ts': [{ to: 'db.ts', names: ['db'], why: 'reads the order' }, { to: 'api/orders.ts', names: ['type Order'], why: 'the order\'s shape' }],
-    },
-    outside: {},
-    focus: 'api/orders.ts',
-  },
 };
 /* ==================== RENDERER: leave this as it is ==================== */
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
 // A step and the steps under it: its group's, and its inside's, at any depth.
 const under = (s) => [s, ...(s.group || []).flatMap(under), ...(s.inside ? s.inside.steps.flatMap(under) : [])];
@@ -1061,158 +964,6 @@ $('refsBtn').addEventListener('click', () => {
   rerender();
 });
 
-/* files */
-const C = OVERVIEW.code;
-let cFocus = C ? C.focus : null;
-const cOpen = new Set();
-if (C) {
-  for (const [f, e] of Object.entries(C.entries)) {
-    if (!C.files[f]) throw new Error(`entry ${f} isn't in files`);
-    if (!C.sides.some((s) => s.id === e.side)) throw new Error(`entry ${f} names an unknown side ${e.side}`);
-  }
-  for (const [from, es] of Object.entries(C.imports)) for (const e of es) {
-    if (!C.files[from] || !C.files[e.to]) throw new Error(`import ${from} → ${e.to} names a file that isn't in files`);
-  }
-}
-// The files each side reaches, following imports from its entry points, and the import that first reached each.
-function reach(imports, side) {
-  const starts = Object.keys(C.entries).filter((f) => C.entries[f].side === side);
-  const via = new Map(starts.map((f) => [f, null]));
-  const queue = [...starts];
-  while (queue.length) {
-    const f = queue.shift();
-    for (const e of imports[f] || []) if (!via.has(e.to)) { via.set(e.to, f); queue.push(e.to); }
-  }
-  return via;
-}
-// A file's group is the sides that reach it, in the order C.sides lists them.
-function groupsWith(imports) {
-  const reached = C.sides.map((s) => reach(imports, s.id));
-  return Object.fromEntries(Object.keys(C.files).map((f) => [f, C.sides.filter((_, i) => reached[i].has(f)).map((s) => s.id).join('+') || 'none']));
-}
-function groupName(key) {
-  if (key === 'none') return 'Reached by no entry point';
-  const names = key.split('+').map((id) => C.sides.find((s) => s.id === id).name);
-  return names.length === 1 && C.sides.length > 1 ? `${names[0]} only` : names.join(' + ');
-}
-let GROUP, REACH, DECIDING, GROUP_KEYS;
-if (C) {
-  GROUP = groupsWith(C.imports);
-  REACH = Object.fromEntries(C.sides.map((s) => [s.id, reach(C.imports, s.id)]));
-  // The imports that decide a group: without one, some file it reaches would be reached from fewer sides.
-  DECIDING = Object.entries(C.imports).flatMap(([from, es]) => es.flatMap((e, i) => {
-    const without = groupsWith({ ...C.imports, [from]: es.filter((_, j) => j !== i) });
-    const moved = Object.keys(C.files).filter((f) => without[f] !== GROUP[f]).map((f) => [f, without[f]]);
-    return moved.length ? [{ from, ...e, moved }] : [];
-  }));
-  // Columns: with two sides, the shared group sits between the two, so its edges reach both without crossing a
-  // column. Otherwise, groups with fewer sides come first.
-  const two = C.sides.length === 2 ? [C.sides[0].id, `${C.sides[0].id}+${C.sides[1].id}`, C.sides[1].id] : null;
-  const rank = (k) => k === 'none' ? 99 : two ? two.indexOf(k) : k.split('+').length * 10 + C.sides.findIndex((s) => s.id === k.split('+')[0]);
-  GROUP_KEYS = [...new Set(Object.values(GROUP))].sort((a, b) => rank(a) - rank(b));
-}
-const importersOf = (f) => Object.entries(C.imports).flatMap(([from, es]) => es.filter((e) => e.to === f).map((e) => ({ from, ...e })));
-const namesHtml = (names) => names.map((n) => n.startsWith('type ') ? `<span class="tn">${esc(n.slice(5))}</span>` : esc(n)).join(', ');
-const fileBtn = (f) => `<button class="fl" data-focus="${esc(f)}">${esc(f)}</button>`;
-function chain(via, f) {
-  const path = [f];
-  while (via.get(path[0])) path.unshift(via.get(path[0]));
-  const last = path.length > 1 ? (C.imports[path[path.length - 2]] || []).find((e) => e.to === f) : null;
-  return { path, names: last ? last.names : [] };
-}
-function itemHtml(file, x, owner) {
-  const key = `${file}:${owner ? owner + '.' : ''}${x.name}`;
-  const deep = x.pc || x.ts || x.ex || x.methods;
-  const open = deep && cOpen.has(key);
-  const kind = owner ? 'method' : x.k;
-  return `<div class="ex${open ? ' open' : ''}"><div class="ex-h">` +
-    (deep ? `<button class="tw" data-ex="${esc(key)}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span>` : '<span class="tw nodeep">') +
-    `<span class="ek">${esc(kind)}</span><b>${esc(x.name)}</b>${deep ? '</button>' : '</span>'}<span class="sig">${esc(x.sig || '')}</span><span class="sum">${fmt(x.sum)}</span></div>` +
-    (!open ? '' : x.methods ? `<div class="exs methods">${x.methods.map((m) => itemHtml(file, m, x.name)).join('')}</div>`
-      : x.ex ? termHtml(x.ex) : x.ts ? `<pre class="pc">${tyHtml(x.ts)}</pre>` : pcHtml(x.pc)) + '</div>';
-}
-function fileDetail(f) {
-  const d = C.files[f];
-  const sides = GROUP[f] === 'none' ? [] : GROUP[f].split('+');
-  const chains = sides.length > 1 ? `<div class="lbl">How each side reaches it</div><ul class="chains">${sides.map((id) => {
-    const ch = chain(REACH[id], f);
-    const name = C.sides.find((s) => s.id === id).name;
-    return ch.path.length === 1 ? `<li>${esc(name)}: it's an entry point, run by ${esc(C.entries[f].by)}</li>`
-      : `<li>${esc(name)}: ${ch.path.map(fileBtn).join(' → ')} <span class="muted">takes</span> ${namesHtml(ch.names)}</li>`;
-  }).join('')}</ul>` : '';
-  const inside = d.inside ? `<div class="lbl">Inside, not exported</div><ul class="inside">${d.inside.map(([n, t]) => `<li><code>${esc(n)}</code> ${fmt(t)}</li>`).join('')}</ul>` : '';
-  return `<p>${fmt(d.why)}</p>${chains}` +
-    (d.commands ? `<div class="lbl">Its interface</div><div class="exs">${d.commands.map((x) => itemHtml(f, x)).join('')}</div>` : '') +
-    ((d.exports || []).length ? `<div class="lbl">Exports</div><div class="exs">${d.exports.map((x) => itemHtml(f, x)).join('')}</div>` : '') +
-    inside + `<p class="tests">${d.tests ? `Tests: <code>${esc(d.tests)}</code>` : 'No test file of its own.'}</p>`;
-}
-function focusHtml() {
-  const f = cFocus;
-  const d = C.files[f];
-  if (!d) throw new Error(`focus names a missing file ${f}`);
-  const edge = (other, e) => `<div class="ed">${fileBtn(other)}<div class="nm">${namesHtml(e.names)}</div><div class="why">${fmt(e.why)}</div></div>`;
-  const ins = (C.imports[f] || []).map((e) => edge(e.to, e)).join('') +
-    (C.outside[f] || []).map((o) => `<div class="ed outside"><span class="fl">${esc(o.from)}</span><div class="nm">${namesHtml(o.names)}</div><div class="why">${fmt(o.why)}</div></div>`).join('');
-  const outs = importersOf(f).map((e) => edge(e.from, e)).join('') +
-    (C.entries[f] ? `<div class="ed outside"><span class="fl">${esc(C.entries[f].by)}</span><div class="why">${fmt(C.entries[f].why)}</div></div>` : '');
-  return `<div class="fc-col"><div class="lbl">Imports</div>${ins || '<p class="muted">Nothing from here.</p>'}</div>` +
-    `<div class="fc-mid"><div class="fc-h"><h3>${esc(f)}</h3><span class="muted">${d.lines} lines · ${esc(groupName(GROUP[f]))}</span></div>${fileDetail(f)}</div>` +
-    `<div class="fc-col"><div class="lbl">Imported by</div>${outs || '<p class="muted">Nothing.</p>'}</div>`;
-}
-function mapHtml() {
-  const BW = 210, BH = 26, GAP = 9, TOP = 34, COL = 365;
-  const cols = GROUP_KEYS.map((k) => Object.keys(C.files).filter((f) => GROUP[f] === k).sort());
-  const W = 20 + cols.length * COL - (COL - BW) + 20;
-  const pos = {};
-  cols.forEach((files, c) => files.forEach((f, i) => { pos[f] = { x: 20 + c * COL, y: TOP + i * (BH + GAP), c }; }));
-  const H = TOP + Math.max(...cols.map((c) => c.length)) * (BH + GAP) + 6;
-  let edges = '', labels = '';
-  for (const d of DECIDING) {
-    const a = pos[d.from], b = pos[d.to];
-    let path, lx, ly;
-    if (a.c === b.c) {
-      const x = a.x + BW, y1 = a.y + BH / 2, y2 = b.y + BH / 2, bend = 34 + Math.abs(y2 - y1) * 0.12;
-      path = `M${x} ${y1} C${x + bend} ${y1} ${x + bend} ${y2} ${x + 4} ${y2}`;
-      lx = x + bend * 0.78 + 4; ly = (y1 + y2) / 2 + 4;
-    } else {
-      const right = b.x > a.x;
-      const x1 = right ? a.x + BW : a.x, x2 = right ? b.x - 4 : b.x + BW + 4;
-      const y1 = a.y + BH / 2, y2 = b.y + BH / 2, mx = (x1 + x2) / 2;
-      path = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
-      lx = mx; ly = (y1 + y2) / 2 - 5;
-    }
-    edges += `<path d="${path}" class="me" marker-end="url(#mah)"/>`;
-    labels += `<text x="${lx}" y="${ly}" class="ml" text-anchor="${a.c === b.c ? 'start' : 'middle'}">${esc(d.names.map((n) => n.replace(/^type /, '')).join(', '))}</text>`;
-  }
-  const boxes = Object.entries(pos).map(([f, p]) => {
-    const hot = DECIDING.some((d) => d.from === f || d.to === f);
-    return `<g class="mb${f === cFocus ? ' on' : ''}${hot ? ' hot' : ''}" data-focus="${esc(f)}" role="button" tabindex="0" aria-label="Focus on ${esc(f)}">` +
-      `<rect x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="4" class="mr"/>` +
-      `<text x="${p.x + 9}" y="${p.y + 16}" class="mt">${esc(f)}</text><text x="${p.x + BW - 8}" y="${p.y + 16}" class="mn" text-anchor="end">${C.files[f].lines}</text></g>`;
-  }).join('');
-  const heads = GROUP_KEYS.map((k, c) => `<text x="${20 + c * COL}" y="18" class="mh">${esc(groupName(k).toUpperCase())} · ${cols[c].length}</text>`).join('');
-  const list = DECIDING.map((d) => `<li>${fileBtn(d.from)} → ${fileBtn(d.to)} takes ${namesHtml(d.names)}. Without it, ${d.moved.map(([f, k]) => `<code>${esc(f)}</code> would be ${esc(groupName(k))}`).join(', and ')}.</li>`).join('');
-  return `<figure class="fmap"><div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:${W}px" role="img" aria-label="The files grouped by which entry points reach them, with only the imports that decide a file's group drawn">` +
-    `<defs><marker id="mah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>` +
-    heads + boxes + edges + labels + `</svg></div>` +
-    `<figcaption>The number beside each name is its line count. Each drawn edge is an import that decides a file's group. Click a box to focus on it.</figcaption>` +
-    (list ? `<ul class="deciding">${list}</ul>` : '') + '</figure>';
-}
-function renderCode() {
-  $('cMap').innerHTML = mapHtml();
-  $('cFocus').innerHTML = focusHtml();
-  $('cPick').value = cFocus;
-}
-if (C) {
-  $('code').hidden = false;
-  $('codeLede').innerHTML = C.lede;
-  $('cPick').innerHTML = Object.keys(C.files).sort().map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
-  $('cPick').addEventListener('change', () => { cFocus = $('cPick').value; renderCode(); });
-  renderCode();
-} else {
-  document.querySelector('nav.toc a[href="#code"]').remove();
-}
-
 /* clicks and keys */
 document.addEventListener('click', (e) => {
   const inPop = e.target.closest('#tpop');
@@ -1222,10 +973,6 @@ document.addEventListener('click', (e) => {
   if (fl) { closePop(); history.replaceState(null, '', '#' + fl.dataset.flow); switchTo(fl.dataset.flow, ''); $('flows').scrollIntoView({ block: 'start' }); return; }
   const part = e.target.closest('[data-part]');
   if (part) { showPart(part); return; }
-  const fo = e.target.closest('[data-focus]');
-  if (fo) { cFocus = fo.dataset.focus; renderCode(); $('cFocus').scrollIntoView({ block: 'nearest' }); return; }
-  const ex = e.target.closest('[data-ex]');
-  if (ex) { toggle(cOpen, ex.dataset.ex); renderCode(); return; }
   if (e.target.closest('[data-close]') || (!inPop && !$('tpop').hidden)) closePop();
 });
 document.addEventListener('keydown', (e) => {

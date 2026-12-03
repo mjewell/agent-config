@@ -1,6 +1,6 @@
 ---
 name: system-overview
-description: "Build an interactive page showing how a system or codebase works: a map of its parts, its common flows step by step, and how its files connect. Use when asked for a system overview, an architecture or flow diagram, or how a project's parts fit together."
+description: "Build an interactive page showing how a system or codebase works: a map of its parts and its common flows step by step. Use when asked for a system overview, an architecture or flow diagram, or how a project's parts fit together."
 ---
 
 # System overview
@@ -21,7 +21,7 @@ Find its entry points, the parties that act in it (people, processes, agents, se
 
 Find out what the reader wants from the page, such as reviewing a change or learning the system. When the request doesn't say, judge from it: a request that names a PR is a review of that PR.
 
-When agents drive the system by running a CLI one step at a time, also read [`references/agent-workflows.md`](references/agent-workflows.md). When the overview covers a codebase's files, also read [`references/files.md`](references/files.md).
+When agents drive the system by running a CLI one step at a time, also read [`references/agent-workflows.md`](references/agent-workflows.md).
 
 ## 2. Fill in the template
 
@@ -99,6 +99,7 @@ order = { lines: cart.lines, total }
 
 - Tables that cross every behaviour with where it lives, or list every command or state file. They're complete but not skimmable, and the spec already holds that detail.
 - Lists of candidate changes. Those come up in a conversation about the overview.
+- A section on the files and how they import each other. It made pages harder to take in, and a step's `refs` already point at the code.
 
 ## 3. Check it
 

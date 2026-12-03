@@ -115,9 +115,10 @@ select.toggle { font: 13px var(--mono); }
 /* The grid: lanes on the left three fifths, the text column on the right. Both keep a minimum width, and the box
    scrolls when the screen is narrower, so neither squeezes and the text never moves under the lanes. */
 .seq { --lanes: 4; --lane-w: 120px; --note-w: 420px; }
-/* A flow with many lanes needs more than the reading column. The grid widens, centred on the page, up to the
-   window's width, and only then scrolls, so the text column never starts off-screen. */
-.scroll.seq { --need: calc(var(--lanes) * var(--lane-w) + var(--note-w) + 2px); --w: max(100%, min(var(--need), calc(100vw - 32px)));
+/* A flow uses the room it has: the grid widens past the reading column, centred on the page, to 1460px or to what
+   its lanes need if that's more, up to the window's width. Only then does it scroll, so the text column never starts
+   off-screen. */
+.scroll.seq { --need: calc(var(--lanes) * var(--lane-w) + var(--note-w) + 2px); --w: max(100%, min(max(var(--need), 1460px), calc(100vw - 32px)));
   width: var(--w); margin-left: calc((100% - var(--w)) / 2); box-sizing: border-box; }
 .seq-inner { min-width: calc(var(--lanes) * var(--lane-w) + var(--note-w)); }
 .row { display: grid; grid-template-columns: minmax(calc(var(--lanes) * var(--lane-w)), 3fr) minmax(var(--note-w), 2fr); border-top: 1px solid var(--line); }

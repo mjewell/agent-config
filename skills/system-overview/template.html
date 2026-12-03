@@ -173,8 +173,9 @@ select.toggle { font: 13px var(--mono); }
 .row .rowinside .car { transform: none; }
 .row .rowinside .car.on { transform: rotate(90deg); }
 .rowinside .tw:hover b { text-decoration: underline; }
-/* The nested sequence: its own lanes, on the page's ground, at the end of its step's border. */
-.nest { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: var(--bg); }
+/* The nested sequence: its own lanes, in a box set in from its step's border. The gap round the box is striped, so the
+   step between the inside's header and the flow's, when both are pinned, reads as a frame. */
+.nest { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent) 0 6px, transparent 6px 12px), var(--bg); }
 .nest.ingroup { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
 .nest.groupend, .nest.insideend { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 6px 6px; margin-bottom: 6px; }
 .nest.insideend { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }

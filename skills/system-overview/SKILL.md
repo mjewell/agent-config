@@ -8,7 +8,7 @@ description: "Build an interactive page showing how a system or codebase works: 
 Done when:
 
 - one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
-- every flow and variation renders with every row open, and every map part and lane name opens its definition, with no script error;
+- every flow and variation renders with every row and group open, which opens every `inside` too, and every map part and lane name opens its definition, with no script error;
 - every command, argument, reply and file the page shows matches the code at the commits its header names.
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Start everything small, so the structure reads at a glance, and let the reader open any part to see how it behaves.
@@ -42,6 +42,8 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - When a call makes other calls or computes something before it answers, give the call its own row with no reply, then a row for each call it makes or each piece of work it does, then a row for its answer, drawn back to the caller. Its exchange goes on its first row.
 - Keep a flow's top level to the steps a reader needs to follow it, about a dozen. Put a stretch of detail, such as one party's back-and-forth with another, in a `group`: one step that sums it up as a single arrow and line, which opens to show its steps in place. A reader then sees the whole flow at once, and opens the part they care about.
 - When one step stands for a whole flow shown in another tab, such as a CI job that runs the review flow, give it `flow`, so its row links there instead of repeating it.
+- When a reader needs to see what one party's parts do during a step, give the step an `inside`: a nested sequence of that party's parts, which its opened row offers last. Choose by how the reader thinks of the detail. A flow they would read on its own, such as the local review a CI job links to, is a tab, linked with `flow`. The same flow at a finer level, such as how a controller handles one request, is an `inside`.
+- Add an `inside` only where an open PR changes something in it, or the user asks for it, since each one is another sequence to keep true. Its lanes are the party's parts, plus the parties outside it that they talk to, marked `outside`. It follows the rules for a flow's steps, and the flow's variations reach its steps by their ids.
 - Mark a run of steps that repeats with `loop` and `loopEnd`, saying what ends it, such as "until every doc found is read". Without the frame, steps that run many times read as steps that run once.
 - Each row's line is one sentence saying what the step means, in words the reader already has. A reader who looks only at the lanes can follow the flow, and so can a reader who looks only at the lines.
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
@@ -96,4 +98,4 @@ order = { lines: cart.lines, total }
 
 ## 3. Check it
 
-Open the page. In each flow, open every row and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a variation that names a missing step, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.
+Open the page. In each flow, open every row and group, which opens every `inside` too, and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a variation that names a missing step, or a change that moves an arrow, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user.

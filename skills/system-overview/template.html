@@ -158,6 +158,26 @@ select.toggle { font: 13px var(--mono); }
 .row.ingroup { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
 .row.groupend { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 6px 6px; margin-bottom: 6px; }
 .row.groupend + .row { border-top-color: transparent; }
+/* A step opened with its inside shown: a border round the step and the nested sequence after it, as for a group. */
+.row.insidehd { border: 1.5px solid var(--accent); border-bottom-color: var(--line); border-radius: 6px 6px 0 0; margin-top: 6px; }
+.rowinside { display: block; padding: 6px 0 0 28px; }
+.rowinside .tw b { font-weight: 600; color: var(--accent); }
+/* Its caret turns only for its own nested sequence, not with the row or group it sits in. */
+.row .rowinside .car { transform: none; }
+.row .rowinside .car.on { transform: rotate(90deg); }
+.rowinside .tw:hover b { text-decoration: underline; }
+/* The nested sequence: its own lanes, on the page's ground, at the end of its step's border. */
+.nest { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: var(--bg); }
+.nest.ingroup { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+.nest.groupend, .nest.insideend { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 6px 6px; margin-bottom: 6px; }
+.nest.insideend { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+.nest.groupend + .row, .nest.insideend + .row { border-top-color: transparent; }
+.nest-hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 0 2px 6px; font-size: 13.5px; }
+.nest-hd b { font-weight: 600; }
+.nest-box { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow-x: auto; }
+.nest-box.seq { --lane-w: 104px; --note-w: 320px; }
+.nest-foot { padding: 6px 2px 0; font-size: 13px; color: var(--muted); }
+.lanehd.outside .box { border-style: dotted; border-color: var(--muted); color: var(--muted); font-weight: 500; }
 /* The row the arrow keys are on, shown only while the grid has focus. */
 .seq:focus { outline: none; }
 .seq:focus-within .row.cur { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -365,6 +385,8 @@ const OVERVIEW = {
     'Payments': { def: 'The card processor. It charges a card, or declines it.', flow: 'order' },
     'Worker': { def: 'A process that takes jobs off the queue to send receipts. It\'s in review in #42.', flow: 'receipt' },
     'Email': { def: 'The mail provider. It sends the receipt emails.' },
+    'worker/main.ts': { def: 'Polls the queue, and hands each job to its handler.' },
+    'worker/receipts.ts': { def: 'The receipt handler: reads the order, renders the email and sends it.' },
   },
 
   // A term that has no part on the map, defined in a line under it.
@@ -391,14 +413,21 @@ const OVERVIEW = {
   //   why                a reason the code doesn't show
   //   loop / loopEnd     the first and last step of a run of steps that repeats; loop says what ends it
   //   refs               where the step lives: [path, line, label]
-  //   flow               the id of another flow that shows this step in detail, shown as a link
+  //   flow               the id of another flow that shows this step in detail, shown as a link. Use it for a flow a
+  //                      reader would read on its own.
+  //   inside             what the parts of one lane do during this step, as a nested sequence: { into, lanes, steps,
+  //                      takeaway }. into is the lane broken down, one of the step's ends. lanes are its parts, plus
+  //                      the parties outside it that they talk to, marked outside: true. steps are rows as here, and
+  //                      may have groups and insides of their own. The opened row offers it last; opening it shows
+  //                      the nested sequence at the end of the step. Step ids are unique across a flow, insides
+  //                      included, so a variation reaches a nested step by its id as it does any other.
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
   //                      the group stays closed, with a badge saying the variation changes it.
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
-  // with something else carried or returned: the step given takes the original's from, to and at, and may not set
-  // them. replace skips the step and adds others, for a different call, party or purpose.
+  // with something else carried or returned: the step given takes the original's from, to, at and inside, and may not
+  // set them. replace skips the step and adds others, for a different call, party or purpose.
   // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". A
   // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted.
   // Every variation's line ends with a link to the path it's compared with: the one from names, or Typical.
@@ -457,10 +486,32 @@ const OVERVIEW = {
       ],
       steps: [
         { id: 'poll', loop: 'every 5 seconds', from: 'k', to: 'd', label: 'take next job', back: 'a receipt job', s: 'The worker takes the oldest job off the queue.' },
-        { id: 'send', from: 'k', to: 'm', label: 'send receipt', back: 'sent', s: 'It emails the receipt.' },
+        { id: 'send', from: 'k', to: 'm', label: 'send receipt', back: 'sent', s: 'It emails the receipt.',
+          inside: { into: 'k', takeaway: 'Only receipts.ts talks to the mail provider. main.ts polls and hands off.',
+            lanes: [
+              { id: 'km', name: 'worker/main.ts', kind: 'ours' },
+              { id: 'kr', name: 'worker/receipts.ts', kind: 'ours' },
+              { id: 'kd', name: 'Database', kind: 'store', sub: 'Postgres', outside: true },
+              { id: 'ke', name: 'Email', kind: 'ext', sub: 'mail provider', outside: true },
+            ],
+            steps: [
+              { id: 'hand', from: 'km', to: 'kr', label: '`sendReceipt(job)`', s: 'main.ts hands the job to the receipt handler.' },
+              { id: 'read', from: 'kr', to: 'kd', label: 'select order', back: 'the order and its lines', s: 'The handler reads the order the job names.' },
+              { id: 'render', at: 'kr', label: 'renders the receipt', s: 'It renders the email from the order.',
+                pc: ['html = templates.receipt({ lines: order.lines, total: order.total })'] },
+              { id: 'mail', from: 'kr', to: 'ke', label: '`POST /send`', back: '202 · accepted', s: 'It sends the email.',
+                ex: ['$ POST /send { to, subject, html }', 'an id for the queued email'] },
+              { id: 'done', from: 'kr', to: 'km', label: 'returns', s: 'It returns, so main.ts can delete the job.' },
+            ] } },
         { id: 'ack', loopEnd: true, from: 'k', to: 'd', label: 'delete job', s: 'It deletes the job once the email is sent.' },
       ],
-      variations: [] },
+      variations: [
+        { id: 'emailfails', label: 'The email fails', desc: 'The mail provider refuses the email, so the job stays in the queue.',
+          ops: [{ change: 'send', step: { label: 'send receipt', back: 'failed', backKind: 'stop', s: 'The email fails.' } },
+                { change: 'mail', step: { label: '`POST /send`', back: '503', backKind: 'stop', s: 'The mail provider refuses the email.' } },
+                { replace: 'done', steps: [{ id: 'throws', from: 'kr', to: 'km', label: 'throws', kind: 'stop', s: 'The handler throws, so main.ts keeps the job.' }] },
+                { replace: 'ack', steps: [{ id: 'keep', at: 'k', label: 'leaves the job', loopEnd: true, s: 'The job stays in the queue, and the next poll tries again.' }] }] },
+      ] },
   ],
 
   // The files section, for a codebase. Leave code out to drop the section.
@@ -515,7 +566,18 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
-const allSteps = (f) => [...f.steps.flatMap((s) => [s, ...(s.group || [])]), ...f.variations.flatMap((v) => v.ops.flatMap((o) => o.steps || (o.step ? [o.step] : [])))];
+// A step and the steps under it: its group's, and its inside's, at any depth.
+const under = (s) => [s, ...(s.group || []).flatMap(under), ...(s.inside ? s.inside.steps.flatMap(under) : [])];
+const allSteps = (f) => [...f.steps.flatMap(under), ...f.variations.flatMap((v) => v.ops.flatMap((o) => (o.steps || (o.step ? [o.step] : [])).flatMap(under)))];
+// Each sequence in a flow is a scope: the flow itself, and each step's inside. A variation's ops apply in the scope
+// that holds the step they name.
+function scopesOf(f) {
+  const out = [];
+  const walk = (src) => { out.push(src); for (const s of src.steps.flatMap((x) => [x, ...(x.group || [])])) if (s.inside) walk(s.inside); };
+  walk(f);
+  for (const v of f.variations) for (const o of v.ops) for (const s of (o.steps || []).flatMap((x) => [x, ...(x.group || [])])) if (s.inside) walk(s.inside);
+  return out;
+}
 const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
 
 /* legend and terms */
@@ -607,6 +669,7 @@ function closePop() {
 /* flows */
 const openRows = new Set();
 const openGroups = new Set();
+const openInsides = new Set();
 let allRows = false;
 let allGroups = false;
 let showRefs = false;
@@ -617,10 +680,26 @@ const rerender = () => render(state.flowId, state.varId);
 const toRows = (steps) => steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
 // A variation compared with another starts from that one's rows as if they were typical: what it skips is gone.
 const variationOf = (f, id) => f.variations.find((x) => x.id === id) || (() => { throw new Error(`flow ${f.id} has no variation ${id}`); })();
-function variationRows(f, v) {
-  if (!v) return toRows(f.steps);
-  const base = v.from ? variationRows(f, variationOf(f, v.from)).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(f.steps);
-  return applyOps(base, v.ops);
+function variationRows(f, v, src = f) {
+  if (!v) return toRows(src.steps);
+  const base = v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(src.steps);
+  return applyOps(base, opsIn(v.ops, new Set(base.map((r) => r.s.id))));
+}
+// The ops that name a step in this scope.
+const opKey = (o) => o.change || o.after || o.replace;
+const opsIn = (ops, ids) => ops.flatMap((o) => o.drop ? (o.drop.some((id) => ids.has(id)) ? [{ drop: o.drop.filter((id) => ids.has(id)) }] : []) : ids.has(opKey(o)) ? [o] : []);
+// Every op names a step in some scope of its flow, and no two steps in a flow share an id, so an op can't miss.
+for (const f of OVERVIEW.flows) {
+  const seen = new Set();
+  for (const src of scopesOf(f)) for (const s of src.steps.flatMap((x) => [x, ...(x.group || [])])) { if (seen.has(s.id)) throw new Error(`flow ${f.id} has two steps with the id ${s.id}`); seen.add(s.id); }
+  for (const v of f.variations) {
+    const claimed = new Set();
+    for (const src of scopesOf(f)) {
+      const base = v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped') : toRows(src.steps);
+      for (const r of base) claimed.add(r.s.id);
+    }
+    for (const o of v.ops) for (const id of o.drop || [opKey(o)]) if (!claimed.has(id)) throw new Error(`variation ${f.id}.${v.id} names a missing step: ${id}`);
+  }
 }
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
@@ -635,9 +714,9 @@ function applyOps(base, ops) {
       // A group's summary stands for its steps, so a variation changes the steps inside it instead.
       if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
       // A change keeps the arrow's ends, so moving an arrow has to be a replace, which shows as a different step.
-      if (['from', 'to', 'at'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to and at: ' + op.change);
-      const { from, to, at } = rows[i].s;
-      rows[i] = { s: { ...op.step, from, to, at, id: op.change }, st: 'changed', grp: rows[i].grp };
+      if (['from', 'to', 'at', 'inside'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to, at and inside: ' + op.change);
+      const { from, to, at, inside } = rows[i].s;
+      rows[i] = { s: { ...op.step, from, to, at, inside, id: op.change }, st: 'changed', grp: rows[i].grp };
       continue;
     }
     const key = op.after || op.replace;
@@ -660,12 +739,6 @@ function arrow(ids, from, to, label, cls) {
 function render(flowId, varId) {
   const f = FLOWS[flowId];
   const v = f.variations.find((x) => x.id === varId);
-  const rows = variationRows(f, v);
-  // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
-  for (const r of rows) for (const id of [r.s.at, r.s.from, r.s.to]) if (id && !f.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
-  const lanes = f.lanes.filter((l) => rows.some((r) => [r.s.at, r.s.from, r.s.to].includes(l.id)));
-  const ids = lanes.map((l) => l.id);
-  const L = ids.length;
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.f === flowId)));
   $('lede').innerHTML = fmt(f.lede);
   $('takeaway').innerHTML = fmt(f.takeaway);
@@ -673,26 +746,66 @@ function render(flowId, varId) {
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
   $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  const { L, html } = seqHtml(f, v, f, null);
+  const seq = $('seq');
+  seq.style.setProperty('--lanes', L);
+  seq.innerHTML = html;
+  seq.setAttribute('aria-label', f.tab + (v ? ', variation: ' + v.label : ''));
+  state = { flowId, varId: v ? v.id : '' };
+  markCursor();
+}
+// A variation changes something inside a step's nested sequence, at any depth.
+const insideChanged = (f, v, inside) => variationRows(f, v, inside).some((r) => r.st !== 'base' || (r.s.inside && insideChanged(f, v, r.s.inside)));
+// One sequence: the flow's own, or a step's inside (src), whose rows hand the arrow keys back to the step (owner).
+function seqHtml(f, v, src, owner) {
+  const flowId = f.id;
+  const rows = variationRows(f, v, src);
+  // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
+  for (const r of rows) for (const id of [r.s.at, r.s.from, r.s.to]) if (id && !src.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
+  const lanes = src.lanes.filter((l) => rows.some((r) => [r.s.at, r.s.from, r.s.to].includes(l.id)));
+  const ids = lanes.map((l) => l.id);
+  const L = ids.length;
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
-    `<div class="lanehd ${l.kind}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
+    `<div class="lanehd ${l.kind}${l.outside ? ' outside' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.outside ? (l.sub ? l.sub + ' · outside' : 'outside') : l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
   // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
   // whose steps it changes gets a badge instead.
   const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
+  const insideOpen = (key) => openInsides.has(key) || allRows;
   const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
-  const vin = (id) => changedInside(id) ? ' <span class="grpn vin">changes inside</span>' : '';
+  const vin = (on) => on ? ' <span class="grpn vin">changes inside</span>' : '';
+  // The offer of a step's inside, last in its opened row, and the nested sequence it opens.
+  const intoName = (s) => {
+    const into = src.lanes.find((l) => l.id === s.inside.into);
+    if (!into || (s.inside.into !== s.from && s.inside.into !== s.to)) throw new Error(`step ${flowId}.${s.id} breaks down ${s.inside.into}, which isn't one of its ends`);
+    return into.name;
+  };
+  const offer = (s, key) => { const open = insideOpen(key);
+    return `<span class="rowinside"><button class="tw" data-ins="${key}" aria-expanded="${open}"><span class="car${open ? ' on' : ''}" aria-hidden="true"></span><b>Inside ${esc(intoName(s))}</b></button>${open ? '' : vin(insideChanged(f, v, s.inside))}</span>`; };
+  const nest = (s, num, key, cls) => {
+    const inner = seqHtml(f, v, s.inside, key);
+    return `<div class="nest${cls}" data-nest="${key}"><div class="nest-hd"><b>Inside ${esc(intoName(s))}</b><span class="muted">during step ${num}, ${fmt(s.label)}</span></div>` +
+      `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
+  };
+  let groupNum = '';
   const body = rows.map(({ s, st, gsum, grp }, i) => {
     if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
     if (grp && !groupOpen(grp)) return '';
+    const sum = grp && rows.find((r) => r.gsum && r.s.id === grp).s;
+    const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
+    // The group's own inside, when shown, closes the group after its last step.
+    const sumNest = last && sum.inside && insideOpen(`${flowId}.${grp}`) ? nest(sum, groupNum, `${flowId}.${grp}`, ' ingroup groupend') : '';
     if (gsum && groupOpen(s.id)) {
       // A skipped group opens to show what it skips, unnumbered, like any skipped step.
       const skipped = st === 'dropped';
       if (!skipped) n++;
       k = 0;
-      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${flowId}.${s.id}" data-type="ghd"><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>` +
-        `<span class="body"><button class="tw rowt" data-grp="${flowId}.${s.id}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(s.id)}</span></button></span></div></div>`;
+      groupNum = String(n);
+      const key = `${flowId}.${s.id}`;
+      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${key}" data-type="ghd"${s.inside ? ` data-inside="${insideOpen(key) ? 1 : 0}"` : ''}><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>` +
+        `<span class="body"><button class="tw rowt" data-grp="${key}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(changedInside(s.id))}</span></button>${s.inside ? offer(s, key) : ''}</span></div></div>`;
     }
     let marks;
     if (s.at) {
@@ -707,12 +820,14 @@ function render(flowId, varId) {
     // Badges go after the line, so a row's text always starts in the same place.
     const badge = (st === 'added' ? ' <span class="grpn var">added</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '');
     const key = `${flowId}.${s.id}`;
-    const deep = s.ex || s.pc || s.why;
+    const deep = !gsum && (s.ex || s.pc || s.why || s.inside);
     const open = deep && (openRows.has(key) || allRows);
+    const ownNest = open && s.inside && insideOpen(key);
+    const insideBadge = (gsum || (deep && !open)) && s.inside && st !== 'dropped' ? vin(insideChanged(f, v, s.inside)) : '';
     const line = gsum
-      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(s.id)}${badge}</span></button>`
-      : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;
-    const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') : '';
+      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(changedInside(s.id))}${insideBadge}${badge}</span></button>`
+      : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${insideBadge}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;
+    const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') + (s.inside ? offer(s, key) : '') : '';
     if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);
     const link = s.flow ? `<span class="rowflow">Step by step: <button class="jump" data-flow="${s.flow}">${esc(FLOWS[s.flow].tab)}</button></span>` : '';
     const refs = showRefs && s.refs ? `<span class="refs">${s.refs.map(refHtml).join('')}</span>` : '';
@@ -723,26 +838,24 @@ function render(flowId, varId) {
     const closes = inLoop && s.loopEnd && st !== 'dropped';
     const loopCls = inLoop ? ' inloop' + (closes ? ' loopend' : '') : '';
     if (closes) inLoop = false;
-    const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
-    const grpCls = (grp ? ' ingroup' + (last ? ' groupend' : '') : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
-    const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${grp ? ` data-parent="${flowId}.${grp}"` : ''}`;
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>`;
+    // A nested sequence after this row takes over the group's closing border, or draws one round the row if it has none.
+    const grpCls = (grp ? ' ingroup' + (last && !ownNest && !sumNest ? ' groupend' : '') : ownNest ? ' insidehd' : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
+    const parent = grp ? `${flowId}.${grp}` : owner;
+    const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${open && s.inside ? ` data-inside="${ownNest ? 1 : 0}"` : ''}${parent ? ` data-parent="${parent}"` : ''}`;
+    const after = ownNest ? nest(s, num, key, grp ? ' ingroup' + (last && !sumNest ? ' groupend' : '') : ' insideend') : '';
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>${after}${sumNest}`;
   }).join('');
-  const seq = $('seq');
-  seq.style.setProperty('--lanes', L);
-  seq.innerHTML = `<div class="seq-inner">${head}${body}</div>`;
-  seq.setAttribute('aria-label', f.tab + (v ? ', variation: ' + v.label : ''));
-  state = { flowId, varId: v ? v.id : '' };
-  markCursor();
+  return { L, html: `<div class="seq-inner">${head}${body}</div>` };
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
-$('groupsBtn').hidden = !OVERVIEW.flows.some((f) => f.steps.some((s) => s.group));
+$('groupsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.group));
 // Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,
 // since the reader set it for the whole page.
 function switchTo(flowId, varId) {
   openRows.clear();
   openGroups.clear();
+  openInsides.clear();
   cursor = null;
   render(flowId, varId);
 }
@@ -796,21 +909,27 @@ function rerenderKeepingFocus() {
 // "Open every …" is on: closing one item turns it into a set of open items, less the one closed.
 function closeOne(kind, key) {
   if (kind === 'group') {
-    if (allGroups) { allGroups = false; for (const f of OVERVIEW.flows) for (const s of f.steps) if (s.group) openGroups.add(`${f.id}.${s.id}`); syncButtons(); }
+    if (allGroups) { allGroups = false; for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) openGroups.add(`${f.id}.${s.id}`); syncButtons(); }
     openGroups.delete(key);
+  } else if (kind === 'inside') {
+    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); for (const x of $('seq').querySelectorAll('[data-nest]')) openInsides.add(x.dataset.nest); syncButtons(); }
+    openInsides.delete(key);
   } else {
-    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); syncButtons(); }
+    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); for (const x of $('seq').querySelectorAll('[data-nest]')) openInsides.add(x.dataset.nest); syncButtons(); }
     openRows.delete(key);
   }
 }
 function act(r, key) {
   const k = r.dataset.key, type = r.dataset.type;
+  // An opened row or group whose step has an inside opens it next, and closes it first.
   const opening = key === 'ArrowRight' || (key !== 'ArrowLeft' && !(type === 'ghd' || r.dataset.open));
   if (opening) {
     if (type === 'gsum') openGroups.add(k);
-    else if (type === 'step' && r.dataset.deep) openRows.add(k);
+    else if (type === 'step' && r.dataset.deep && !r.dataset.open) openRows.add(k);
+    else if (r.dataset.inside === '0') openInsides.add(k);
     else return;
-  } else if (type === 'ghd') closeOne('group', k);
+  } else if (r.dataset.inside === '1') closeOne('inside', k);
+  else if (type === 'ghd') closeOne('group', k);
   else if (r.dataset.open) closeOne('row', k);
   else if (r.dataset.parent) cursor = r.dataset.parent;
   else return;
@@ -839,6 +958,8 @@ $('seq').addEventListener('click', (e) => {
   if (r) cursor = r.dataset.key;
   const g = e.target.closest('[data-grp]');
   const b = e.target.closest('[data-row]');
+  const ins = e.target.closest('[data-ins]');
+  if (ins) { if (openInsides.has(ins.dataset.ins) || allRows) closeOne('inside', ins.dataset.ins); else openInsides.add(ins.dataset.ins); rerenderKeepingFocus(); return; }
   if (g) { if (groupOpenNow(g.dataset.grp)) closeOne('group', g.dataset.grp); else openGroups.add(g.dataset.grp); }
   else if (b) { if (openRows.has(b.dataset.row) || allRows) closeOne('row', b.dataset.row); else openRows.add(b.dataset.row); }
   if (g || b || r) rerenderKeepingFocus();

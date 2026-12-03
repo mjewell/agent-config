@@ -184,6 +184,11 @@ select.toggle { font: 13px var(--mono); }
 .nest-hd b { font-weight: 600; }
 .nest-box { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow-x: auto; }
 .nest-box.seq { --lane-w: 104px; --note-w: 320px; }
+/* While an inside's header is pinned, its band has scrolled away, so the header's empty text cell repeats what the band said. */
+.row.head .note { position: relative; }
+.pinctx { display: none; position: absolute; top: 12px; left: 16px; right: 14px; font: 13.5px/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); }
+.pinctx b { font-weight: 600; }
+.row.head.pinned .pinctx { display: block; }
 .nest-foot { padding: 6px 2px 0; font-size: 13px; color: var(--muted); }
 /* A loop's sides behind a nested block: the same columns as a row, with the frame's dashed sides on the lanes. */
 .nest.inloop { position: relative; }
@@ -815,7 +820,8 @@ addEventListener('resize', queuePin);
 // A variation changes something inside a step's nested sequence, at any depth.
 const insideChanged = (f, v, inside) => variationRows(f, v, inside).some((r) => r.st !== 'base' || (r.s.inside && insideChanged(f, v, r.s.inside)));
 // One sequence: the flow's own, or a step's inside (src), whose rows hand the arrow keys back to the step (owner).
-function seqHtml(f, v, src, owner) {
+// ctx, for an inside, says whose inside it is and during which step, shown in its header while the header is pinned.
+function seqHtml(f, v, src, owner, ctx) {
   const flowId = f.id;
   const rows = variationRows(f, v, src);
   // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
@@ -825,7 +831,7 @@ function seqHtml(f, v, src, owner) {
   const L = ids.length;
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
-    `<div class="lanehd ${l.kind}${l.outside ? ' outside' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.outside ? (l.sub ? l.sub + ' · outside' : 'outside') : l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
+    `<div class="lanehd ${l.kind}${l.outside ? ' outside' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.outside ? (l.sub ? l.sub + ' · outside' : 'outside') : l.sub || '')}</span></div>`).join('')}</div><div class="note">${ctx ? `<span class="pinctx">${ctx}</span>` : ''}What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
   // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
@@ -843,10 +849,11 @@ function seqHtml(f, v, src, owner) {
   const offer = (s, key) => { const open = insideOpen(key);
     return `<span class="rowinside"><button class="tw" data-ins="${key}" aria-expanded="${open}"><span class="car${open ? ' on' : ''}" aria-hidden="true"></span><b>Inside ${esc(intoName(s))}</b></button>${open ? '' : vin(insideChanged(f, v, s.inside))}</span>`; };
   const nest = (s, num, key, cls, looped) => {
-    const inner = seqHtml(f, v, s.inside, key);
+    const ctx = `<b>Inside ${esc(intoName(s))}</b> <span class="muted">during step ${num}, ${fmt(s.label)}</span>`;
+    const inner = seqHtml(f, v, s.inside, key, ctx);
     // In a loop, the frame's sides run on behind the nested diagram, so the frame reads as one piece around it.
     const guide = looped ? '<div class="loopguide" aria-hidden="true"><div></div></div>' : '';
-    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd"><b>Inside ${esc(intoName(s))}</b><span class="muted">during step ${num}, ${fmt(s.label)}</span></div>` +
+    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd">${ctx}</div>` +
       `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
   };
   let groupNum = '';

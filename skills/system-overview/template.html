@@ -695,7 +695,16 @@ function variationRows(f, v, src = f) {
 }
 // The ops that name a step in this scope.
 const opKey = (o) => o.change || o.after || o.replace;
-const opsIn = (ops, ids) => ops.flatMap((o) => o.drop ? (o.drop.some((id) => ids.has(id)) ? [{ drop: o.drop.filter((id) => ids.has(id)) }] : []) : ids.has(opKey(o)) ? [o] : []);
+// An op may name a step an earlier op of the same variation added, so the ids grow as the ops are taken.
+const addedIds = (o) => (o.steps || (o.step ? [o.step] : [])).flatMap((x) => [x, ...(x.group || [])]).map((x) => x.id);
+function opsIn(ops, ids) {
+  const known = new Set(ids);
+  return ops.flatMap((o) => {
+    const kept = o.drop ? (o.drop.some((id) => known.has(id)) ? [{ drop: o.drop.filter((id) => known.has(id)) }] : []) : known.has(opKey(o)) ? [o] : [];
+    if (kept.length) for (const id of addedIds(o)) known.add(id);
+    return kept;
+  });
+}
 // Every op names a step in some scope of its flow, and no two steps in a flow share an id, so an op can't miss.
 for (const f of OVERVIEW.flows) {
   const seen = new Set();
@@ -704,7 +713,7 @@ for (const f of OVERVIEW.flows) {
     const claimed = new Set();
     for (const src of scopesOf(f)) {
       const base = v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped') : toRows(src.steps);
-      for (const r of base) claimed.add(r.s.id);
+      for (const o of opsIn(v.ops, new Set(base.map((r) => r.s.id)))) for (const id of o.drop || [opKey(o)]) claimed.add(id);
     }
     for (const o of v.ops) for (const id of o.drop || [opKey(o)]) if (!claimed.has(id)) throw new Error(`variation ${f.id}.${v.id} names a missing step: ${id}`);
   }

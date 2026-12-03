@@ -122,7 +122,13 @@ select.toggle { font: 13px var(--mono); }
   width: var(--w); margin-left: calc((100% - var(--w)) / 2); box-sizing: border-box; }
 .seq-inner { min-width: calc(var(--lanes) * var(--lane-w) + var(--note-w)); }
 .row { display: grid; grid-template-columns: minmax(calc(var(--lanes) * var(--lane-w)), 3fr) minmax(var(--note-w), 2fr); border-top: 1px solid var(--line); }
-.row.head { border-top: 0; }
+.row.head { border-top: 0; position: relative; z-index: 3; background: var(--panel); }
+/* An inside's header slides under the flow's header at the end of its grid, not over it. */
+.nest .row.head { z-index: 2; }
+/* A header pinned to the top of the window, by pinHeads in the script, gets a rule under it to part it from the rows. */
+.row.head.pinned { box-shadow: 0 1px 0 var(--line), 0 6px 10px -8px rgb(0 0 0 / .35); }
+/* Scrolling a row into view with the arrow keys stops below the headers pinned over it. */
+.row { scroll-margin-top: var(--pin, 0px); }
 .lanes { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 0; min-height: 44px;
   background-image: linear-gradient(to right, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px));
   background-size: calc(100% / var(--lanes)) 100%; }
@@ -167,8 +173,9 @@ select.toggle { font: 13px var(--mono); }
 .row .rowinside .car { transform: none; }
 .row .rowinside .car.on { transform: rotate(90deg); }
 .rowinside .tw:hover b { text-decoration: underline; }
-/* The nested sequence: its own lanes, on the page's ground, at the end of its step's border. */
-.nest { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: var(--bg); }
+/* The nested sequence: its own lanes, in a box set in from its step's border. The gap round the box is striped, so the
+   step between the inside's header and the flow's, when both are pinned, reads as a frame. */
+.nest { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent) 0 6px, transparent 6px 12px), var(--bg); }
 .nest.ingroup { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
 .nest.groupend, .nest.insideend { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 6px 6px; margin-bottom: 6px; }
 .nest.insideend { border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
@@ -177,6 +184,11 @@ select.toggle { font: 13px var(--mono); }
 .nest-hd b { font-weight: 600; }
 .nest-box { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow-x: auto; }
 .nest-box.seq { --lane-w: 104px; --note-w: 320px; }
+/* While an inside's header is pinned, its band has scrolled away, so the header's empty text cell repeats what the band said. */
+.row.head .note { position: relative; }
+.pinctx { display: none; position: absolute; top: 12px; left: 16px; right: 14px; font: 13.5px/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); }
+.pinctx b { font-weight: 600; }
+.row.head.pinned .pinctx { display: block; }
 .nest-foot { padding: 6px 2px 0; font-size: 13px; color: var(--muted); }
 /* A loop's sides behind a nested block: the same columns as a row, with the frame's dashed sides on the lanes. */
 .nest.inloop { position: relative; }
@@ -721,6 +733,13 @@ for (const f of OVERVIEW.flows) {
     for (const o of v.ops) for (const id of o.drop || [opKey(o)]) if (!claimed.has(id)) throw new Error(`variation ${f.id}.${v.id} names a missing step: ${id}`);
   }
 }
+// A group's summary row stands for its steps, so its arrows start and end where they do: its first arrow is its first
+// step's, and its last arrow is its last step's last, compared by lane, since a summary may word them its own way.
+const arrowsOf = (s) => s.at ? [`at ${s.at}`] : [`${s.from}→${s.to}`, ...(s.back ? [`${s.to}→${s.from}`] : [])];
+for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
+  const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);
+  if (sum[0] !== first || sum.at(-1) !== last) throw new Error(`group ${f.id}.${s.id} draws ${sum.join(' then ')}, but its steps start ${first} and end ${last}`);
+}
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
   const rows = base.map((r) => ({ ...r }));
@@ -773,11 +792,38 @@ function render(flowId, varId) {
   seq.setAttribute('aria-label', f.tab + (v ? ', variation: ' + v.label : ''));
   state = { flowId, varId: v ? v.id : '' };
   markCursor();
+  pinHeads();
 }
+// Each grid's header row follows the window down while its grid is on screen, so a long flow keeps its lanes named.
+// An open inside's header stacks under the headers of the grids round it, since their rows are on screen too. CSS
+// sticky can't do this: the grid's box scrolls sideways, which makes it the scroll container a sticky header would
+// stick in, and it never scrolls down.
+function pinHeads() {
+  const stack = []; // the headers round the current one: their grid, height and bottom edge on screen
+  for (const head of $('seq').querySelectorAll('.row.head')) {
+    const grid = head.parentElement;
+    while (stack.length && !stack.at(-1).grid.contains(grid)) stack.pop();
+    const h = head.getBoundingClientRect().height; // exact: offsetHeight rounds, which would change the overlap below
+    grid.style.setProperty('--pin', stack.reduce((sum, x) => sum + x.h, 0) + h + 'px');
+    const box = grid.getBoundingClientRect();
+    // A stacked header tucks 1px under the one above, which is drawn over it. The browser draws a moved header up to
+    // half a pixel off where it measures, so edges that only meet can leave a sliver the rows behind show through.
+    const top = stack.length ? Math.max(0, stack.at(-1).bottom - 1) : 0;
+    const shift = Math.max(0, Math.min(top - box.top, box.height - h));
+    head.style.transform = shift ? `translateY(${shift}px)` : '';
+    head.classList.toggle('pinned', shift > 0);
+    stack.push({ grid, h, bottom: box.top + shift + h });
+  }
+}
+let pinQueued = false;
+const queuePin = () => { if (!pinQueued) { pinQueued = true; requestAnimationFrame(() => { pinQueued = false; pinHeads(); }); } };
+addEventListener('scroll', queuePin, { passive: true });
+addEventListener('resize', queuePin);
 // A variation changes something inside a step's nested sequence, at any depth.
 const insideChanged = (f, v, inside) => variationRows(f, v, inside).some((r) => r.st !== 'base' || (r.s.inside && insideChanged(f, v, r.s.inside)));
 // One sequence: the flow's own, or a step's inside (src), whose rows hand the arrow keys back to the step (owner).
-function seqHtml(f, v, src, owner) {
+// ctx, for an inside, says whose inside it is and during which step, shown in its header while the header is pinned.
+function seqHtml(f, v, src, owner, ctx) {
   const flowId = f.id;
   const rows = variationRows(f, v, src);
   // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
@@ -787,7 +833,7 @@ function seqHtml(f, v, src, owner) {
   const L = ids.length;
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
   const head = `<div class="row head"><div class="lanes">${lanes.map((l) =>
-    `<div class="lanehd ${l.kind}${l.outside ? ' outside' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.outside ? (l.sub ? l.sub + ' · outside' : 'outside') : l.sub || '')}</span></div>`).join('')}</div><div class="note">What happens</div></div>`;
+    `<div class="lanehd ${l.kind}${l.outside ? ' outside' : ''}"><span class="box" data-part="${esc(l.name)}" role="button" tabindex="0">${esc(l.name)}</span><span class="sub">${esc(l.outside ? (l.sub ? l.sub + ' · outside' : 'outside') : l.sub || '')}</span></div>`).join('')}</div><div class="note">${ctx ? `<span class="pinctx">${ctx}</span>` : ''}What happens</div></div>`;
   let n = 0, k = 0;
   let inLoop = false;
   // A group is open when the reader opens it, or when every group is open. A variation never opens one: a closed group
@@ -805,10 +851,11 @@ function seqHtml(f, v, src, owner) {
   const offer = (s, key) => { const open = insideOpen(key);
     return `<span class="rowinside"><button class="tw" data-ins="${key}" aria-expanded="${open}"><span class="car${open ? ' on' : ''}" aria-hidden="true"></span><b>Inside ${esc(intoName(s))}</b></button>${open ? '' : vin(insideChanged(f, v, s.inside))}</span>`; };
   const nest = (s, num, key, cls, looped) => {
-    const inner = seqHtml(f, v, s.inside, key);
+    const ctx = `<b>Inside ${esc(intoName(s))}</b> <span class="muted">during step ${num}, ${fmt(s.label)}</span>`;
+    const inner = seqHtml(f, v, s.inside, key, ctx);
     // In a loop, the frame's sides run on behind the nested diagram, so the frame reads as one piece around it.
     const guide = looped ? '<div class="loopguide" aria-hidden="true"><div></div></div>' : '';
-    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd"><b>Inside ${esc(intoName(s))}</b><span class="muted">during step ${num}, ${fmt(s.label)}</span></div>` +
+    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd">${ctx}</div>` +
       `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
   };
   let groupNum = '';

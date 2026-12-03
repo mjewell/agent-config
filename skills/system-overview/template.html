@@ -727,6 +727,13 @@ for (const f of OVERVIEW.flows) {
     for (const o of v.ops) for (const id of o.drop || [opKey(o)]) if (!claimed.has(id)) throw new Error(`variation ${f.id}.${v.id} names a missing step: ${id}`);
   }
 }
+// A group's summary row stands for its steps, so its arrows start and end where they do: its first arrow is its first
+// step's, and its last arrow is its last step's last, compared by lane, since a summary may word them its own way.
+const arrowsOf = (s) => s.at ? [`at ${s.at}`] : [`${s.from}→${s.to}`, ...(s.back ? [`${s.to}→${s.from}`] : [])];
+for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
+  const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);
+  if (sum[0] !== first || sum.at(-1) !== last) throw new Error(`group ${f.id}.${s.id} draws ${sum.join(' then ')}, but its steps start ${first} and end ${last}`);
+}
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
   const rows = base.map((r) => ({ ...r }));

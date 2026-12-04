@@ -18,36 +18,62 @@
   --accent: #0f6e68; --accent-bg: #e3f2f0;   /* an agent; also links, focus and commands */
   --var: #a3530a; --var-bg: #fbf0df;         /* a variation's added steps */
   --stop: #b42318;                           /* a refusal or a stop */
+  /* the party kinds: a border and a tint each. agent uses --accent. */
+  --k-ours: #1d5bbf; --k-ours-bg: #e8f0fc; --k-person: #6941c6; --k-person-bg: #f1ecfd;
+  --k-store: #a8327a; --k-store-bg: #fbe9f3; --k-ext: #5b6472; --k-ext-bg: #f0f2f5;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #101317; --panel: #171b20; --fg: #e5e8ec; --muted: #98a1ad; --line: #2b3138;
-  --accent: #5cc9bd; --accent-bg: #123029; --var: #f0b25c; --var-bg: #31250f; --stop: #f97066; color-scheme: dark } }
+/* Dark colours: the script at the top of the page sets .dark from the system, and the button at the top flips it. */
+:root.dark {
+  --bg: #0e1114; --panel: #1a1f26; --fg: #e5e8ec; --muted: #98a1ad; --line: #2b3138;
+  --accent: #5cc9bd; --accent-bg: #123029; --var: #f0b25c; --var-bg: #31250f; --stop: #f97066;
+  --k-ours: #7fb0f5; --k-ours-bg: #172a45; --k-person: #b69cf7; --k-person-bg: #2a2142;
+  --k-store: #f08bc4; --k-store-bg: #3a1a2d; --k-ext: #98a1ad; --k-ext-bg: #20252c; color-scheme: dark }
 
-body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); margin: 0; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); }
+/* A faint dot grid behind the header, fading out by 420px down the page. */
+body { background: linear-gradient(transparent, var(--bg)) 0 0 / 100% 420px no-repeat, linear-gradient(var(--bg), var(--bg)) 0 420px / 100% 100% no-repeat,
+  radial-gradient(color-mix(in srgb, var(--fg) 16%, transparent) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); margin: 0; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); }
 .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 56px; }
 .wrap > * { min-width: 0; }
 .prose { max-width: 68ch; }
 h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; font-weight: 600; }
-h1 { font-size: 30px; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.025em; line-height: 1.1; }
 h2 { font-size: 21px; }
 h3 { font-size: 16px; }
 p { margin: 0; }
 section, header { display: grid; gap: 16px; }
-.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+/* The commits the page was read at, as chips. */
+header code { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: .82em; }
 code { font-family: var(--mono); font-size: .88em; background: color-mix(in srgb, var(--line) 55%, transparent); padding: 1px 4px; border-radius: 3px; }
 .muted { color: var(--muted); }
 a { color: var(--accent); }
 nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
 nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a::before { content: "→ "; color: var(--accent); }
 nav.toc a:hover { color: var(--fg); text-decoration: underline; }
 figure { margin: 0; display: grid; gap: 10px; }
 figcaption { font-size: 13px; color: var(--muted); max-width: 80ch; }
 /* Every diagram sits in a box of its own that scrolls sideways, so nothing in it squeezes. */
-.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px -8px rgb(0 0 0 / .08); }
+.dark .scroll, .dark .panel { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 8px 24px -12px rgb(0 0 0 / .6); }
+.wrap { position: relative; }
+#themeBtn { position: absolute; top: 0; right: 0; }
 .toggle { font: 13px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-.toggle[aria-pressed="true"] { border-color: var(--fg); }
+.toggle:hover { border-color: var(--muted); }
+.toggle:focus-visible, .switch:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A setting that stays on is a switch: a track and a knob that slides across when it's on. */
+.switch { all: unset; position: relative; font: 13px var(--sans); color: var(--fg); padding: 4px 0 4px 36px; cursor: pointer; border-radius: 4px; }
+.switch::before { content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 16px; border-radius: 999px; transform: translateY(-50%); background: var(--line); transition: background .15s; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translateY(-50%); background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform .15s; }
+.switch[aria-checked="true"]::before { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translate(12px, -50%); }
+.switch[hidden] { display: none; }
+.icon-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.icon-btn:hover { color: var(--fg); border-color: var(--line); }
+.icon-btn svg { width: 16px; height: 16px; }
 select.toggle { font: 13px var(--mono); }
 .lbl { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
@@ -60,27 +86,30 @@ select.toggle { font: 13px var(--mono); }
 .open > .car, .open > * > .car, .row.open .car { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* party kinds: the same mark on the map, in a lane header and in the legend */
+/* party kinds: the same mark and colour on the map, in a lane header and in the legend */
+.map-svg .part, .lanehd, .legend .k { --kc: var(--k-ours); --kb: var(--k-ours-bg); }
+.map-svg .part.person, .lanehd.person, .legend .k.person { --kc: var(--k-person); --kb: var(--k-person-bg); }
+.map-svg .part.store, .lanehd.store, .legend .k.store { --kc: var(--k-store); --kb: var(--k-store-bg); }
+.map-svg .part.ext, .lanehd.ext, .legend .k.ext { --kc: var(--k-ext); --kb: var(--k-ext-bg); }
+.map-svg .part.agent, .lanehd.agent, .legend .k.agent { --kc: var(--accent); --kb: var(--accent-bg); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.k { display: inline-block; width: 22px; height: 12px; border-radius: 3px; border: 1.5px solid var(--fg); background: var(--panel); }
-.k.agent { background: var(--accent-bg); border-color: var(--accent); }
-.k.ext { border-style: dashed; border-color: var(--muted); background: transparent; }
+.k { display: inline-block; width: 22px; height: 12px; border-radius: 3px; border: 1.5px solid var(--kc); background: var(--kb); }
+.k.ext { border-style: dashed; }
 .k.person { border-radius: 8px; }
 .k.store { border-bottom-width: 4px; }
 /* Code that isn't on main yet, on the map: a dotted arrow, the only line no kind uses. */
-.k.future { border-width: 2px 0 0; border-style: dotted; border-radius: 0; height: 0; background: none; }
+.k.future { border-width: 2px 0 0; border-style: dotted; border-color: var(--fg); border-radius: 0; height: 0; background: none; }
 
 /* map: draw the SVG with these classes, so a part looks the same as its lane header */
 .map-svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
 .map-svg .band { fill: none; stroke: var(--line); }
 .map-svg .band-name { font: 600 12px var(--sans); fill: var(--fg); }
 .map-svg .band-note { font: 12px var(--sans); fill: var(--muted); }
-.map-svg .part rect, .map-svg .part path { fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
-.map-svg .part.agent rect { fill: var(--accent-bg); stroke: var(--accent); }
-.map-svg .part.ext rect, .map-svg .part.ext path { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.map-svg .part rect, .map-svg .part path { fill: var(--kb); stroke: var(--kc); stroke-width: 1.5; }
+.map-svg .part.ext rect, .map-svg .part.ext path { stroke-dasharray: 4 3; }
 .map-svg .part.store rect { stroke-width: 1.5; }
-.map-svg .part.store .base { stroke-width: 4; }
+.map-svg .part.store .base { stroke-width: 4; stroke: var(--kc); }
 .map-svg .part text { text-anchor: middle; fill: var(--fg); }
 .map-svg .part .name { font: 600 12.5px var(--sans); }
 .map-svg .part .sub { font: 11px var(--sans); fill: var(--muted); }
@@ -98,17 +127,28 @@ select.toggle { font: 13px var(--mono); }
 .terms dd { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 
 /* flow player */
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
-.tab { font: 500 14px var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; margin-bottom: -1px; }
-.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+/* The flows: a segmented control, the picked flow raised out of the track. */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; justify-self: start; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); }
+.tab { font: 500 14px var(--sans); color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; transition: color .12s, background .12s; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--fg); background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
 .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chips .lbl { font: 13px var(--sans); text-transform: none; letter-spacing: 0; margin-right: 4px; }
 .chip { font: 13px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.chip { transition: border-color .12s, background .12s; }
+.chip:hover { border-color: var(--muted); }
 .chip[aria-pressed="true"] { border-color: var(--var); background: var(--var-bg); }
 .chip.base[aria-pressed="true"] { border-color: var(--fg); background: var(--panel); }
-.vardesc { font-size: 14px; min-height: 1.6em; }
-.vardesc b { color: var(--var); font-weight: 600; }
+.varbox { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+/* A flow with no variations shows no box. */
+.varbox:not(:has(.chip)) { display: none; }
+.varbox .chips { padding: 10px 12px; }
+.vardesc { font-size: 14px; min-height: 1.6em; padding: 10px 14px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--line) 25%, transparent); }
+/* A picked variation tints the description, in the colour of its chip. */
+.varbox:has(.chip:not(.base)[aria-pressed="true"]) .vardesc { background: var(--var-bg); }
+.vardesc b { font-weight: 600; }
+.varbox:has(.chip:not(.base)[aria-pressed="true"]) .vardesc b { color: var(--var); }
 .modes { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .takeaway { font-size: 14px; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; max-width: 80ch; }
 
@@ -134,10 +174,9 @@ select.toggle { font: 13px var(--mono); }
   background-size: calc(100% / var(--lanes)) 100%; }
 .row.head .lanes { display: grid; grid-template-columns: repeat(var(--lanes), 1fr); background: none; padding: 14px 0 10px; }
 .lanehd { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 4px; }
-.lanehd .box { font-size: 12.5px; font-weight: 600; line-height: 1.25; padding: 6px 8px; border: 1.5px solid var(--fg); border-radius: 4px; background: var(--panel); max-width: 100%; cursor: pointer; }
+.lanehd .box { font-size: 12.5px; font-weight: 600; line-height: 1.25; padding: 6px 8px; border: 1.5px solid var(--kc); border-radius: 4px; background: var(--kb); max-width: 100%; cursor: pointer; }
 .lanehd .box:hover, .lanehd .box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.lanehd.agent .box { background: var(--accent-bg); border-color: var(--accent); }
-.lanehd.ext .box { border-style: dashed; border-color: var(--muted); }
+.lanehd.ext .box { border-style: dashed; }
 .lanehd.person .box { border-radius: 14px; }
 .lanehd.store .box { border-bottom-width: 4px; }
 .lanehd .sub { font: 10.5px var(--mono); color: var(--muted); letter-spacing: .04em; }
@@ -154,7 +193,7 @@ select.toggle { font: 13px var(--mono); }
 .row.loophd .lanes { min-height: 0; padding: 0; background: none; margin: 8px 8px 0; border: 1.5px dashed var(--muted); border-bottom: 0; border-radius: 6px 6px 0 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
 .looplbl { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--panel); background: var(--muted); padding: 2px 8px; border-radius: 4px 0 4px 0; }
 .loopwhy { font: 11.5px var(--mono); color: var(--muted); }
-.row.inloop { border-top-color: transparent; }
+.row.loophd + .row.inloop { border-top-color: transparent; }
 .row.inloop .lanes { margin: 0 8px; border-left: 1.5px dashed var(--muted); border-right: 1.5px dashed var(--muted); }
 .row.inloop.loopend .lanes { border-bottom: 1.5px dashed var(--muted); border-radius: 0 0 6px 6px; margin-bottom: 8px; }
 /* An open group: a border round its header and its steps, with no fill, so variation tints still show inside. */
@@ -270,13 +309,15 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
 .rowflow { display: block; padding: 2px 0 0 28px; font-size: 12.5px; color: var(--muted); }
 
 </style>
+<script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);</script>
 
 <div class="wrap">
+<button class="icon-btn" id="themeBtn"></button>
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
-  <p class="prose muted">Written by hand from main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, an agent checks it for fraud, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
+  <p class="prose muted">From main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
   <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a></nav>
 </header>
 
@@ -289,30 +330,33 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
          what it carries. A part whose code isn't on main says so in its sub line, such as "pending · #42", and its edges
          add the class future, which draws them dotted. -->
-    <svg class="map-svg" viewBox="0 0 960 300" role="img" aria-label="A shopper uses the web app, which calls the API. The API stores orders, charges the payment provider, and queues a receipt for the worker.">
+    <svg class="map-svg" viewBox="0 0 960 320" role="img" aria-label="A shopper uses the web app, which calls the API. The API has an agent review each order, stores orders, charges the payment provider, and queues a receipt for the worker.">
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
       <rect class="band" x="12" y="12" width="936" height="130" rx="8"/>
       <text class="band-name" x="28" y="36">In the browser</text><text class="band-note" x="140" y="36">what the shopper sees and clicks</text>
-      <rect class="band" x="12" y="156" width="936" height="130" rx="8"/>
+      <rect class="band" x="12" y="156" width="936" height="150" rx="8"/>
       <text class="band-name" x="28" y="180">On the server</text><text class="band-note" x="134" y="180">prices, records and pays for each order</text>
-      <g class="part person" data-part="Shopper" role="button" tabindex="0"><rect x="40" y="62" width="120" height="46" rx="23"/><text class="name" x="100" y="90">Shopper</text></g>
-      <g class="part" data-part="Web app" role="button" tabindex="0"><rect x="250" y="62" width="140" height="46" rx="4"/><text class="name" x="320" y="83">Web app</text><text class="sub" x="320" y="99">React</text></g>
-      <g class="part" data-part="API" role="button" tabindex="0"><rect x="250" y="210" width="140" height="46" rx="4"/><text class="name" x="320" y="231">API</text><text class="sub" x="320" y="247">orders, prices</text></g>
-      <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="480" y="210" width="130" height="46" rx="4"/><line class="base" x1="480" y1="256" x2="610" y2="256" stroke="currentColor"/><text class="name" x="545" y="237">Database</text></g>
-      <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="700" y="210" width="130" height="46" rx="4"/><text class="name" x="765" y="237">Payments</text></g>
-      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="700" y="62" width="130" height="46" rx="4"/><text class="name" x="765" y="83">Worker</text><text class="sub" x="765" y="99">pending · #42</text></g>
+      <g class="part person" data-part="Shopper" role="button" tabindex="0"><rect x="100" y="62" width="120" height="46" rx="23"/><text class="name" x="160" y="90">Shopper</text></g>
+      <g class="part" data-part="Web app" role="button" tabindex="0"><rect x="420" y="62" width="140" height="46" rx="4"/><text class="name" x="490" y="83">Web app</text><text class="sub" x="490" y="99">React</text></g>
+      <g class="part" data-part="API" role="button" tabindex="0"><rect x="420" y="210" width="140" height="46" rx="4"/><text class="name" x="490" y="231">API</text><text class="sub" x="490" y="247">orders, prices</text></g>
+      <g class="part agent" data-part="Order review" role="button" tabindex="0"><rect x="200" y="210" width="140" height="46" rx="4"/><text class="name" x="270" y="231">Order review</text><text class="sub" x="270" y="247">Claude agent</text></g>
+      <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="640" y="210" width="130" height="46" rx="4"/><line class="base" x1="640" y1="256" x2="770" y2="256" stroke="currentColor"/><text class="name" x="705" y="237">Database</text></g>
+      <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="810" y="210" width="130" height="46" rx="4"/><text class="name" x="875" y="237">Payments</text></g>
+      <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="640" y="62" width="130" height="46" rx="4"/><text class="name" x="705" y="83">Worker</text><text class="sub" x="705" y="99">pending · #42</text></g>
       <g marker-end="url(#ah)">
-        <line class="edge" x1="160" y1="85" x2="248" y2="85"/>
-        <line class="edge" x1="320" y1="108" x2="320" y2="208"/>
-        <line class="edge" x1="390" y1="233" x2="478" y2="233"/>
-        <path class="edge" d="M390 222 H440 V198 H765 V208"/>
-        <path class="edge future" d="M610 222 H660 V85 H698"/>
+        <line class="edge" x1="220" y1="85" x2="418" y2="85"/>
+        <line class="edge" x1="490" y1="108" x2="490" y2="208"/>
+        <line class="edge" x1="560" y1="233" x2="638" y2="233"/>
+        <line class="edge" x1="420" y1="233" x2="342" y2="233"/>
+        <path class="edge" d="M520 256 V284 H875 V258"/>
+        <path class="edge future" d="M705 210 V110"/>
       </g>
-      <text class="edge-label" x="204" y="78">clicks</text>
-      <text class="edge-label" x="366" y="132">POST /orders</text>
-      <text class="edge-label" x="434" y="250">orders</text>
-      <text class="edge-label" x="600" y="190">charge</text>
-      <text class="edge-label" x="702" y="150" style="text-anchor:start">receipt job</text>
+      <text class="edge-label" x="319" y="78">clicks</text>
+      <text class="edge-label" x="498" y="132" style="text-anchor:start">POST /orders</text>
+      <text class="edge-label" x="599" y="226">orders</text>
+      <text class="edge-label" x="381" y="226">review</text>
+      <text class="edge-label" x="790" y="278">charge</text>
+      <text class="edge-label" x="713" y="132" style="text-anchor:start">receipt job</text>
     </svg>
     </div>
     <figcaption>Click a part for what it is, and for the flow that shows it step by step.</figcaption>
@@ -321,17 +365,17 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
 </section>
 
 <section id="flows">
-  <h2>The flows, step by step</h2>
-  <p class="prose muted">Pick a flow, then a variation. A variation's added and changed steps are highlighted, and the typical steps it skips are faded. Each variation links to the path it's compared with: the typical path, or a variation it builds on, whose steps it highlights only where they differ. Each row says in a line what happens. Open a row to see the step: what is sent and, in a line, what comes back, or a few lines of pseudocode for a step that computes something, and why, where the code doesn't show it.</p>
+  <h2>The flows</h2>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p id="lede" class="prose"></p>
-  <div class="chips" id="chips"></div>
-  <p class="vardesc" id="vardesc"></p>
+  <div class="varbox">
+    <div class="chips" id="chips"></div>
+    <p class="vardesc" id="vardesc"></p>
+  </div>
   <div class="modes">
-    <button class="toggle" id="groupsBtn" aria-pressed="false" hidden>Open every step's detail</button>
-    <button class="toggle" id="rowsBtn" aria-pressed="false">Open every row</button>
-    <button class="toggle" id="refsBtn" aria-pressed="false" hidden>Show where each step lives in the code</button>
-    <span class="keyhint">Click a row, then ↑ ↓ move, → opens, ← closes. Above the top row, ↑ moves to the variations and the flows, and ← → pick.</span>
+    <button class="toggle" id="expandBtn">Expand all</button>
+    <button class="switch" id="refsBtn" role="switch" aria-checked="false" hidden>Show file paths</button>
+    <span class="keyhint">Use the arrow keys to navigate.</span>
   </div>
   <div class="scroll seq" id="seq"></div>
   <p class="takeaway" id="takeaway"></p>
@@ -345,13 +389,14 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
 const OVERVIEW = {
   // Legend text for each kind of party this system has. The kinds are fixed: person, ours (our code, no agent),
   // agent, ext (an outside service) and store (a data store). Leave out the ones the system lacks.
-  kinds: { person: 'person', ours: 'our code', store: 'data store', ext: 'outside service' },
+  kinds: { person: 'person', ours: 'our code', agent: 'agent', store: 'data store', ext: 'outside service' },
 
   // A one-line definition for every map part and lane name. flow names the flow that shows a map part step by step.
   parts: {
     'Shopper': { def: 'Someone buying from the shop, in their browser.', flow: 'order' },
     'Web app': { def: 'The React app the shopper uses. It holds the cart, and calls the API to place an order.', flow: 'order' },
-    'API': { def: 'Prices the cart, records the order, charges the shopper, and queues the receipt.', flow: 'order' },
+    'API': { def: 'Prices the cart, has it reviewed, records the order, charges the shopper, and queues the receipt.', flow: 'order' },
+    'Order review': { def: 'A Claude agent that reads each order before it\'s charged, and holds one that looks like fraud.', flow: 'order' },
     'Database': { def: 'Postgres. Holds products, orders and the receipt queue.', flow: 'order' },
     'Payments': { def: 'The card processor. It charges a card, or declines it.', flow: 'order' },
     'Worker': { def: 'A process that takes jobs off the queue to send receipts. It\'s in review in #42.', flow: 'receipt' },
@@ -411,6 +456,7 @@ const OVERVIEW = {
         { id: 's', name: 'Shopper', kind: 'person', sub: 'browser' },
         { id: 'w', name: 'Web app', kind: 'ours', sub: 'React' },
         { id: 'a', name: 'API', kind: 'ours', sub: 'Node' },
+        { id: 'r', name: 'Order review', kind: 'agent', sub: 'Claude agent' },
         { id: 'd', name: 'Database', kind: 'store', sub: 'Postgres' },
         { id: 'p', name: 'Payments', kind: 'ext', sub: 'card processor' },
       ],
@@ -424,6 +470,8 @@ const OVERVIEW = {
             { id: 'price', at: 'a', label: 'prices the cart', s: 'The API prices each line from the catalogue, not from the browser.',
               pc: ['for line in cart.lines:', '  price = catalogue.price(line.sku) * line.quantity', '  total += price - discountFor(line, shopper)'],
               why: 'The browser can send any price, so the API never reads one from it.' },
+            { id: 'review', from: 'a', to: 'r', label: 'review order', back: 'ok', s: 'An agent reads the order for signs of fraud, and passes it.',
+              why: 'A rule list missed new patterns, so an agent reads each order instead.' },
             { id: 'charge', from: 'a', to: 'p', label: 'charge total', back: 'charged', s: 'The API charges the card.' },
             { id: 'save', from: 'a', to: 'd', label: 'insert order', s: 'The order is written.',
               ex: ['# orders', 'one order row and its lines'] },
@@ -687,7 +735,7 @@ function render(flowId, varId) {
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? 'The common path, with nothing going wrong.' : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? '<b>Typical.</b> The common path, with nothing going wrong. Pick a variation to see how it differs.' : '';
   const { L, html } = seqHtml(f, v, f, null);
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);
@@ -822,7 +870,6 @@ function seqHtml(f, v, src, owner, ctx) {
 }
 $('tabs').innerHTML = OVERVIEW.flows.map((f) => `<button class="tab" role="tab" data-f="${f.id}">${esc(f.tab)}</button>`).join('');
 $('refsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.refs));
-$('groupsBtn').hidden = !OVERVIEW.flows.some((f) => allSteps(f).some((s) => s.group));
 // Switching flow or variation shows it from the start: rows and groups opened by hand close. "Open every …" stays on,
 // since the reader set it for the whole page.
 function switchTo(flowId, varId) {
@@ -938,29 +985,18 @@ $('seq').addEventListener('click', (e) => {
   if (g || b || r) rerenderKeepingFocus();
 });
 const groupOpenNow = (key) => !!seqRows().find((x) => x.dataset.key === key && x.dataset.type === 'ghd');
-function syncButtons() {
-  $('groupsBtn').setAttribute('aria-pressed', String(allGroups));
-  $('groupsBtn').textContent = allGroups ? 'Close every step\'s detail' : 'Open every step\'s detail';
-  $('rowsBtn').setAttribute('aria-pressed', String(allRows));
-  $('rowsBtn').textContent = allRows ? 'Close every row' : 'Open every row';
-}
-$('groupsBtn').addEventListener('click', () => {
-  allGroups = !allGroups;
-  if (!allGroups) openGroups.clear();
-  $('groupsBtn').setAttribute('aria-pressed', String(allGroups));
-  $('groupsBtn').textContent = allGroups ? 'Close every step\'s detail' : 'Open every step\'s detail';
-  rerender();
-});
-$('rowsBtn').addEventListener('click', () => {
-  allRows = !allRows;
-  if (!allRows) openRows.clear();
-  $('rowsBtn').setAttribute('aria-pressed', String(allRows));
-  $('rowsBtn').textContent = allRows ? 'Close every row' : 'Open every row';
+// One button opens every row, group and inside, or closes them all. It's an action, so it shows no pressed state.
+function syncButtons() { $('expandBtn').textContent = allRows && allGroups ? 'Collapse all' : 'Expand all'; }
+$('expandBtn').addEventListener('click', () => {
+  const open = !(allRows && allGroups);
+  allRows = allGroups = open;
+  if (!open) { openRows.clear(); openGroups.clear(); openInsides.clear(); }
+  syncButtons();
   rerender();
 });
 $('refsBtn').addEventListener('click', () => {
   showRefs = !showRefs;
-  $('refsBtn').setAttribute('aria-pressed', String(showRefs));
+  $('refsBtn').setAttribute('aria-checked', String(showRefs));
   rerender();
 });
 
@@ -980,6 +1016,14 @@ document.addEventListener('keydown', (e) => {
   const part = e.target.closest && e.target.closest('[data-part]');
   if (e.key === 'Enter' && part) showPart(part);
 });
+// The theme starts from the system's and isn't saved. The icon shows the theme clicking it switches to.
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const theme = () => { const dark = document.documentElement.classList.contains('dark');
+  $('themeBtn').innerHTML = dark ? SUN : MOON; $('themeBtn').setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode'); $('themeBtn').title = dark ? 'Light mode' : 'Dark mode'; };
+$('themeBtn').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); theme(); });
+theme();
+
 // Only a flow's id in the hash switches the flow. Section links leave it where it was.
 function fromHash(first) { const h = location.hash.slice(1); if (FLOWS[h]) render(h, ''); else if (first) render(state.flowId, ''); }
 window.addEventListener('hashchange', () => fromHash(false));

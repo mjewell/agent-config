@@ -26,3 +26,7 @@ Reviews land while you work, so check right before amending on a branch with an 
 Force-pushing is fine when the reviewed commits' content stays put — rebasing onto the latest main, or reparenting branches above a revised PR in a stack. Their SHAs may change.
 
 In a stack, while we iterate on review feedback for one PR, commit and push only that PR. Rebase the PRs above it in one pass once we're done iterating: rebasing the whole stack after every fix costs conflicts and force-pushes on branches nobody is reviewing yet.
+
+## Previews
+
+When a branch deploys a preview, link the branch's own URL, not the URL of one deployment. Hosts such as Cloudflare Workers, Vercel and Netlify give each branch a URL that always serves its latest deploy. A deployment's URL changes with every push, so a link to it goes stale after the next one. A repo's own instructions say what its branch URL looks like.

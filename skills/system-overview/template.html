@@ -441,7 +441,7 @@ const OVERVIEW = {
   //                      appear in its place, numbered n.1, n.2. Its arrows are its first step's and its last step's
   //                      last, labels included, unless it is work on the lane of the one party that starts every
   //                      step. A variation may name and add steps inside a group; the group stays closed, with a
-  //                      badge saying the variation changes it.
+  //                      badge saying the variation changes it. A variation may also add a group of its own.
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
   // with something else carried or returned: the step given takes the original's from, to, at and inside, and may not
@@ -657,8 +657,9 @@ let showRefs = false;
 let state = { flowId: OVERVIEW.flows[0].id, varId: '' };
 const rerender = () => render(state.flowId, state.varId);
 
-// The rows of a flow, with each group's steps right after its summary row and marked with the group's id.
-const toRows = (steps) => steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
+// The rows of a flow, with each group's steps right after its summary row and marked with the group's id. A step
+// outside any group in these steps goes in grp, when they're added inside one.
+const toRows = (steps, st = 'base', grp) => steps.flatMap((s) => s.group ? [{ s, st, gsum: true }, ...s.group.map((c) => ({ s: c, st, grp: s.id }))] : [{ s, st, grp }]);
 // A variation compared with another starts from that one's rows as if they were typical: what it skips is gone.
 const variationOf = (f, id) => f.variations.find((x) => x.id === id) || (() => { throw new Error(`flow ${f.id} has no variation ${id}`); })();
 const baseRows = (f, v, src) => v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(src.steps);
@@ -725,7 +726,7 @@ function applyOps(base, ops) {
     const i = find(key);
     if (op.replace) drop(i);
     const grp = rows[i].gsum ? undefined : rows[i].grp;
-    rows.splice(lastOf(i) + 1, 0, ...op.steps.map((s) => ({ s, st: 'added', grp })));
+    rows.splice(lastOf(i) + 1, 0, ...toRows(op.steps, 'added', grp));
   }
   // A group whose every step the variation skips is skipped as a whole, rather than shown as changed.
   for (const r of rows) if (r.gsum && rows.filter((c) => c.grp === r.s.id).every((c) => c.st === 'dropped')) r.st = 'dropped';

@@ -38,7 +38,7 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 - Give each party one of the fixed kinds: `person`, `ours` (our code, no agent), `agent`, `ext` (an outside service) or `store` (a data store). The kind sets its mark everywhere: on the map, in a lane header and in the legend.
 - A part whose code isn't on main yet says so in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get the `future` class, which draws them dotted.
 - Every part and every lane name gets a one-line definition in `parts`. A map part also names the flow that shows it step by step. A lane with no box on the map needs no flow.
-- A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition.
+- A lane may stand for several scripts that act as one party, such as the scripts of one CI job. Name it for the party, and list its scripts in its definition. When one job runs an agent as well as scripts, give the agent its own lane, and draw both in a band named for the job on the map.
 - Define in `terms` each project word that has no box, such as a unit of work or a file the system keeps. A flow's row may use a project word only once the map or the terms define it.
 
 ### Flows

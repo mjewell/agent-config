@@ -77,6 +77,8 @@ An opened step shows what its line and arrow can't. Most steps are a party sendi
     ```
 
     Say what each part of a sample is, so the reader never decodes a format: "each named with the command that prints it, such as `doc finder 1 docs/testing.md`". Put that in the step's line or a reply line, not inside a file box, whose lines keep their shape and don't wrap.
+
+    The page shows all text as written, except that backticks mark code. So a sample of Markdown, such as a comment body, shows its `**` as sent.
   - A file a party writes is a box of its own (`# path`), its content summarized in a few lines.
   - End with a line (`→`) for each change the step makes, saying what it is for: "marks the page shown, so `found` can refuse an unread page", not only a file's path.
 - **Pseudocode** (`pc`), when a step computes something, such as packing, merging, pricing or matching: how the data changes, in at most five lines.

@@ -271,8 +271,8 @@ select.toggle { font: 13px var(--mono); }
 .t-reply { padding: 6px 10px 6px 12px; background: var(--bg); border-left: 3px solid var(--line); }
 .t-out { color: var(--muted); white-space: pre-wrap; }
 .t-out code { color: var(--fg); background: none; padding: 0; }
-/* A line aligned in columns is a sample shaped like the data, so it keeps its shape and its box scrolls sideways.
-   Other lines wrap. */
+/* A line aligned in columns, or indented under the line above, is a sample shaped like the data, so it keeps its shape
+   and its box scrolls sideways. Other lines wrap. */
 .t-reply { overflow-x: auto; }
 .t-out.t-al { white-space: pre; }
 .t-x:has(.t-file) .t-out { color: var(--fg); }
@@ -601,7 +601,7 @@ function termHtml(lines) {
     else if (!blocks.length) blocks.push({ cmd: null, out: [line] });
     else blocks[blocks.length - 1].out.push(line);
   }
-  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out${/\S {2,}\S/.test(l) ? ' t-al' : ''}">${fmt(l)}</div>`;
+  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out${/(^|\S) {2,}\S/.test(l) ? ' t-al' : ''}">${fmt(l)}</div>`;
   return `<div class="term">${blocks.map((b) =>
     `<div class="t-x">${b.file ? `<div class="t-file">writes ${esc(b.file)}</div>` : b.cmd ? `<div class="t-cmd"><span class="t-in">$</span>${esc(b.cmd)}</div>` : ''}` +
     (b.out.length ? `<div class="t-reply">${b.out.map(outLine).join('')}</div>` : '') + '</div>').join('')}</div>`;

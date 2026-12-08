@@ -438,7 +438,9 @@ const OVERVIEW = {
   //                      the nested sequence at the end of the step. Step ids are unique across a flow, insides
   //                      included, so a variation reaches a nested step by its id as it does any other.
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
-  //                      appear in its place, numbered n.1, n.2. A variation may name and add steps inside a group;
+  //                      appear in its place, numbered n.1, n.2. Its arrows are its first step's and its last step's
+  //                      last, labels included, unless it is work on the lane of the one party that starts every
+  //                      step. A variation may name and add steps inside a group;
   //                      the group stays closed, with a badge saying the variation changes it.
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
@@ -686,9 +688,9 @@ for (const f of OVERVIEW.flows) {
   }
 }
 // A group's summary row stands for its steps, so its arrows start and end where they do: its first arrow is its first
-// step's, and its last arrow is its last step's last, compared by lane, since a summary may word them its own way.
+// step's, and its last arrow is its last step's last, with the same labels, so a group reads the same closed and open.
 // A box on one party's lane may also sum up a stretch that party starts every step of, such as calls to several others.
-const arrowsOf = (s) => s.at ? [`at ${s.at}`] : [`${s.from}→${s.to}`, ...(s.back ? [`${s.to}→${s.from}`] : [])];
+const arrowsOf = (s) => s.at ? [`at ${s.at} "${s.label}"`] : [`${s.from}→${s.to} "${s.label}"`, ...(s.back ? [`${s.to}→${s.from} "${s.back}"`] : [])];
 for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
   if (s.at && s.group.every((g) => (g.at || g.from) === s.at)) continue;
   const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);

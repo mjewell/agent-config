@@ -271,8 +271,8 @@ select.toggle { font: 13px var(--mono); }
 .t-reply { padding: 6px 10px 6px 12px; background: var(--bg); border-left: 3px solid var(--line); }
 .t-out { color: var(--muted); white-space: pre-wrap; }
 .t-out code { color: var(--fg); background: none; padding: 0; }
-/* A line aligned in columns is a sample shaped like the data, so it keeps its shape and its box scrolls sideways.
-   Other lines wrap. */
+/* A line aligned in columns, or indented under the line above, is a sample shaped like the data, so it keeps its shape
+   and its box scrolls sideways. Other lines wrap. */
 .t-reply { overflow-x: auto; }
 .t-out.t-al { white-space: pre; }
 .t-x:has(.t-file) .t-out { color: var(--fg); }
@@ -443,7 +443,8 @@ const OVERVIEW = {
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
   // with something else carried or returned: the step given takes the original's from, to, at and inside, and may not
-  // set them. replace skips the step and adds others, for a different call, party or purpose.
+  // set them. It keeps the original's loop and loopEnd unless it sets them, such as to reword what ends a loop.
+  // replace skips the step and adds others, for a different call, party or purpose.
   // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". A
   // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted.
   // Every variation's line ends with a link to the path it's compared with: the one from names, or Typical.
@@ -601,7 +602,7 @@ function termHtml(lines) {
     else if (!blocks.length) blocks.push({ cmd: null, out: [line] });
     else blocks[blocks.length - 1].out.push(line);
   }
-  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out${/\S {2,}\S/.test(l) ? ' t-al' : ''}">${fmt(l)}</div>`;
+  const outLine = (l) => l.startsWith('→ ') ? `<div class="t-write">${fmt(l)}</div>` : `<div class="t-out${/(^|\S) {2,}\S/.test(l) ? ' t-al' : ''}">${fmt(l)}</div>`;
   return `<div class="term">${blocks.map((b) =>
     `<div class="t-x">${b.file ? `<div class="t-file">writes ${esc(b.file)}</div>` : b.cmd ? `<div class="t-cmd"><span class="t-in">$</span>${esc(b.cmd)}</div>` : ''}` +
     (b.out.length ? `<div class="t-reply">${b.out.map(outLine).join('')}</div>` : '') + '</div>').join('')}</div>`;
@@ -686,8 +687,10 @@ for (const f of OVERVIEW.flows) {
 }
 // A group's summary row stands for its steps, so its arrows start and end where they do: its first arrow is its first
 // step's, and its last arrow is its last step's last, compared by lane, since a summary may word them its own way.
+// A box on one party's lane may also sum up a stretch that party starts every step of, such as calls to several others.
 const arrowsOf = (s) => s.at ? [`at ${s.at}`] : [`${s.from}→${s.to}`, ...(s.back ? [`${s.to}→${s.from}`] : [])];
 for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
+  if (s.at && s.group.every((g) => (g.at || g.from) === s.at)) continue;
   const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);
   if (sum[0] !== first || sum.at(-1) !== last) throw new Error(`group ${f.id}.${s.id} draws ${sum.join(' then ')}, but its steps start ${first} and end ${last}`);
 }
@@ -705,8 +708,9 @@ function applyOps(base, ops) {
       if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
       // A change keeps the arrow's ends, so moving an arrow has to be a replace, which shows as a different step.
       if (['from', 'to', 'at', 'inside'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to, at and inside: ' + op.change);
-      const { from, to, at, inside } = rows[i].s;
-      rows[i] = { s: { ...op.step, from, to, at, inside, id: op.change }, st: 'changed', grp: rows[i].grp };
+      // It keeps the loop frame too, though it may reword what ends the loop.
+      const { from, to, at, inside, loop, loopEnd } = rows[i].s;
+      rows[i] = { s: { loop, loopEnd, ...op.step, from, to, at, inside, id: op.change }, st: 'changed', grp: rows[i].grp };
       continue;
     }
     const key = op.after || op.replace;

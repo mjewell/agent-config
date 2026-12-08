@@ -29,7 +29,9 @@ Copy the template and fill in its three places: the header, the map's SVG and th
 
 ### The map
 
-- One map of the whole system that fits on a screen: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
+- One map of the whole system: its parts as boxes, and who talks to whom as arrows. A list of parts says less than their interactions.
+- Every pair of parts that talk gets an arrow. Aim for a map that fits on a screen, but a complete map beats a small one. When it runs out of room, move boxes, give two parts one arrow labelled with both things it carries, or let the map grow. Never leave an arrow off.
+- When the whole system won't fit in one map a reader can follow, draw it with each subsystem as one box, then a map of each subsystem below it, under a heading that names it. Each is another `<svg class="map-svg">` in the map's section.
 - Group the boxes in labelled bands by where they run, each with a one-line note on what it does there. Label every arrow with what it carries. A band may hold a smaller band that groups parts of one sort, such as the subagents of one run.
 - Put each band's name and note at its top left, and route arrows around them and around each other's labels. Keep band notes short, and leave a gap between bands for the arrows that cross them. Check the map at full size: a label an arrow crosses is moved, or the arrow is.
 - When the same parts run in more than one place, such as a run that happens in CI and on a laptop, draw them once in a band of their own, with an arrow from each place that starts them. Draw the files or folders they keep as data stores.

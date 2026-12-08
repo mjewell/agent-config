@@ -440,8 +440,8 @@ const OVERVIEW = {
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. Its arrows are its first step's and its last step's
   //                      last, labels included, unless it is work on the lane of the one party that starts every
-  //                      step. A variation may name and add steps inside a group;
-  //                      the group stays closed, with a badge saying the variation changes it.
+  //                      step. A variation may name and add steps inside a group; the group stays closed, with a
+  //                      badge saying the variation changes it.
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
   // with something else carried or returned: the step given takes the original's from, to, at and inside, and may not
@@ -543,16 +543,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
+// A step and its group's steps, which share its sequence.
+const withGroup = (s) => [s, ...(s.group || [])];
+// The steps a variation's op brings: the ones it adds, or the one it changes a step to.
+const opSteps = (o) => o.steps || (o.step ? [o.step] : []);
 // A step and the steps under it: its group's, and its inside's, at any depth.
 const under = (s) => [s, ...(s.group || []).flatMap(under), ...(s.inside ? s.inside.steps.flatMap(under) : [])];
-const allSteps = (f) => [...f.steps.flatMap(under), ...f.variations.flatMap((v) => v.ops.flatMap((o) => (o.steps || (o.step ? [o.step] : [])).flatMap(under)))];
+const allSteps = (f) => [...f.steps.flatMap(under), ...f.variations.flatMap((v) => v.ops.flatMap((o) => opSteps(o).flatMap(under)))];
 // Each sequence in a flow is a scope: the flow itself, and each step's inside. A variation's ops apply in the scope
 // that holds the step they name.
 function scopesOf(f) {
   const out = [];
-  const walk = (src) => { out.push(src); for (const s of src.steps.flatMap((x) => [x, ...(x.group || [])])) if (s.inside) walk(s.inside); };
+  const walk = (src) => { out.push(src); for (const s of src.steps.flatMap(withGroup)) if (s.inside) walk(s.inside); };
   walk(f);
-  for (const v of f.variations) for (const o of v.ops) for (const s of (o.steps || []).flatMap((x) => [x, ...(x.group || [])])) if (s.inside) walk(s.inside);
+  for (const v of f.variations) for (const o of v.ops) for (const s of (o.steps || []).flatMap(withGroup)) if (s.inside) walk(s.inside);
   return out;
 }
 const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
@@ -657,15 +661,16 @@ const rerender = () => render(state.flowId, state.varId);
 const toRows = (steps) => steps.flatMap((s) => s.group ? [{ s, st: 'base', gsum: true }, ...s.group.map((c) => ({ s: c, st: 'base', grp: s.id }))] : [{ s, st: 'base' }]);
 // A variation compared with another starts from that one's rows as if they were typical: what it skips is gone.
 const variationOf = (f, id) => f.variations.find((x) => x.id === id) || (() => { throw new Error(`flow ${f.id} has no variation ${id}`); })();
+const baseRows = (f, v, src) => v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(src.steps);
 function variationRows(f, v, src = f) {
   if (!v) return toRows(src.steps);
-  const base = v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(src.steps);
+  const base = baseRows(f, v, src);
   return applyOps(base, opsIn(v.ops, new Set(base.map((r) => r.s.id))));
 }
 // The ops that name a step in this scope.
 const opKey = (o) => o.change || o.after || o.replace;
 // An op may name a step an earlier op of the same variation added, so the ids grow as the ops are taken.
-const addedIds = (o) => (o.steps || (o.step ? [o.step] : [])).flatMap((x) => [x, ...(x.group || [])]).map((x) => x.id);
+const addedIds = (o) => opSteps(o).flatMap(withGroup).map((x) => x.id);
 function opsIn(ops, ids) {
   const known = new Set(ids);
   return ops.flatMap((o) => {
@@ -677,11 +682,11 @@ function opsIn(ops, ids) {
 // Every op names a step in some scope of its flow, and no two steps in a flow share an id, so an op can't miss.
 for (const f of OVERVIEW.flows) {
   const seen = new Set();
-  for (const src of scopesOf(f)) for (const s of src.steps.flatMap((x) => [x, ...(x.group || [])])) { if (seen.has(s.id)) throw new Error(`flow ${f.id} has two steps with the id ${s.id}`); seen.add(s.id); }
+  for (const src of scopesOf(f)) for (const s of src.steps.flatMap(withGroup)) { if (seen.has(s.id)) throw new Error(`flow ${f.id} has two steps with the id ${s.id}`); seen.add(s.id); }
   for (const v of f.variations) {
     const claimed = new Set();
     for (const src of scopesOf(f)) {
-      const base = v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped') : toRows(src.steps);
+      const base = baseRows(f, v, src);
       for (const o of opsIn(v.ops, new Set(base.map((r) => r.s.id)))) for (const id of o.drop || [opKey(o)]) claimed.add(id);
     }
     for (const o of v.ops) for (const id of o.drop || [opKey(o)]) if (!claimed.has(id)) throw new Error(`variation ${f.id}.${v.id} names a missing step: ${id}`);
@@ -937,13 +942,11 @@ function closeOne(kind, key) {
   if (kind === 'group') {
     if (allGroups) { allGroups = false; for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) openGroups.add(`${f.id}.${s.id}`); syncButtons(); }
     openGroups.delete(key);
-  } else if (kind === 'inside') {
-    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); for (const x of $('seq').querySelectorAll('[data-nest]')) openInsides.add(x.dataset.nest); syncButtons(); }
-    openInsides.delete(key);
-  } else {
-    if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); for (const x of $('seq').querySelectorAll('[data-nest]')) openInsides.add(x.dataset.nest); syncButtons(); }
-    openRows.delete(key);
+    return;
   }
+  // Rows and insides open together, so closing either one keeps every other shown.
+  if (allRows) { allRows = false; for (const r of seqRows()) if (r.dataset.deep) openRows.add(r.dataset.key); for (const x of $('seq').querySelectorAll('[data-nest]')) openInsides.add(x.dataset.nest); syncButtons(); }
+  (kind === 'inside' ? openInsides : openRows).delete(key);
 }
 function act(r, key) {
   const k = r.dataset.key, type = r.dataset.type;

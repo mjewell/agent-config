@@ -443,7 +443,8 @@ const OVERVIEW = {
   // A variation changes the typical steps: { after: id, steps }, { change: id, step }, { replace: id, steps } or
   // { drop: [ids] }. change redraws a step in its own place and number, for the same call between the same parties
   // with something else carried or returned: the step given takes the original's from, to, at and inside, and may not
-  // set them. replace skips the step and adds others, for a different call, party or purpose.
+  // set them. It keeps the original's loop and loopEnd unless it sets them, such as to reword what ends a loop.
+  // replace skips the step and adds others, for a different call, party or purpose.
   // A variation may show how a path works with an open PR or a planned ticket, named for both, such as "With #42". A
   // variation may build on another: from names it, and its ops apply to that one's steps, so only they're highlighted.
   // Every variation's line ends with a link to the path it's compared with: the one from names, or Typical.
@@ -707,8 +708,9 @@ function applyOps(base, ops) {
       if (rows[i].gsum) throw new Error('variation changes a group, not a step: ' + op.change);
       // A change keeps the arrow's ends, so moving an arrow has to be a replace, which shows as a different step.
       if (['from', 'to', 'at', 'inside'].some((k) => k in op.step)) throw new Error('a change keeps the step\'s from, to, at and inside: ' + op.change);
-      const { from, to, at, inside } = rows[i].s;
-      rows[i] = { s: { ...op.step, from, to, at, inside, id: op.change }, st: 'changed', grp: rows[i].grp };
+      // It keeps the loop frame too, though it may reword what ends the loop.
+      const { from, to, at, inside, loop, loopEnd } = rows[i].s;
+      rows[i] = { s: { loop, loopEnd, ...op.step, from, to, at, inside, id: op.change }, st: 'changed', grp: rows[i].grp };
       continue;
     }
     const key = op.after || op.replace;

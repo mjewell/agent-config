@@ -702,6 +702,23 @@ for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
   const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);
   if (sum[0] !== first || sum.at(-1) !== last) throw new Error(`group ${f.id}.${s.id} draws ${sum.join(' then ')}, but its steps start ${first} and end ${last}`);
 }
+// A flow reads the same with its groups closed: when a party acts in a shown row, the last thing that reached it is on
+// a shown row too. A closed group shows only its summary's parties, so a party one of its steps reaches is unseen
+// until a shown row reaches it again; acting before then, it would act on nothing the reader saw. Checked on every
+// path, since a variation can add steps to a group or move what comes after it.
+const reached = (s) => s.at ? [] : [s.to, ...(s.back ? [s.from] : [])];
+for (const f of OVERVIEW.flows) for (const src of scopesOf(f)) for (const v of [null, ...f.variations]) {
+  const rows = variationRows(f, v, src).filter((r) => r.st !== 'dropped');
+  const unseen = new Map();
+  for (const r of rows.filter((r) => !r.grp)) {
+    const acts = r.s.at || r.s.from;
+    if (unseen.has(acts)) throw new Error(`in ${f.id}${v ? ` (${v.id})` : ''}, ${src.lanes.find((l) => l.id === acts).name} acts in step ${r.s.id}, but only group ${unseen.get(acts)}'s hidden steps reached it: take the step that reaches it out of the group`);
+    for (const l of reached(r.s)) unseen.delete(l);
+    if (!r.gsum) continue;
+    const shown = r.s.at ? [r.s.at] : [r.s.from, r.s.to];
+    for (const l of rows.filter((c) => c.grp === r.s.id).flatMap((c) => reached(c.s))) if (!shown.includes(l)) unseen.set(l, r.s.id);
+  }
+}
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
   const rows = base.map((r) => ({ ...r }));

@@ -702,6 +702,22 @@ for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
   const sum = arrowsOf(s), first = arrowsOf(s.group[0])[0], last = arrowsOf(s.group.at(-1)).at(-1);
   if (sum[0] !== first || sum.at(-1) !== last) throw new Error(`group ${f.id}.${s.id} draws ${sum.join(' then ')}, but its steps start ${first} and end ${last}`);
 }
+// A closed group shows only its summary's parties. When the step after it starts from a party only the group's hidden
+// steps reached, such as a person reading a post the group made, the closed flow shows that party act with nothing
+// reaching it. The step that reaches it belongs outside the group. Checked on every path, since a variation can add
+// steps to a group or change which step comes next.
+const lanesOf = (s) => s.at ? [s.at] : [s.from, s.to];
+for (const f of OVERVIEW.flows) for (const src of scopesOf(f)) for (const v of [null, ...f.variations]) {
+  const rows = variationRows(f, v, src);
+  rows.forEach((r, i) => {
+    if (!r.gsum || r.st === 'dropped') return;
+    const shown = lanesOf(r.s);
+    const hidden = rows.filter((c) => c.grp === r.s.id && c.st !== 'dropped').flatMap((c) => lanesOf(c.s)).filter((l) => !shown.includes(l));
+    const next = rows.slice(i + 1).find((c) => c.grp !== r.s.id && c.st !== 'dropped');
+    const starts = next && (next.s.at || next.s.from);
+    if (hidden.includes(starts)) throw new Error(`group ${f.id}.${r.s.id}${v ? ` (in ${v.id})` : ''} hides a step that reaches ${src.lanes.find((l) => l.id === starts).name}, which the next step, ${next.s.id}, starts from: take that step out of the group`);
+  });
+}
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
   const rows = base.map((r) => ({ ...r }));

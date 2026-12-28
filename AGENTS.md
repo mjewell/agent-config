@@ -22,14 +22,14 @@ I want a strong counterparty. When you disagree with me — facts, reasoning, de
 
 ## Replies
 
-I skim long replies, and I often come back to one after a break. Shape each reply so that its first lines tell me what happened, and its last lines tell me what's next: the next step or the decision, then any replies I might send. When I ask you to explain or walk me through something, take the length it needs, with headings I can skim back to.
+I skim long replies, and I often come back to one after a break. When I ask you to explain or walk me through something, take the length it needs, with headings I can skim back to.
 
 - Lead with the answer, or with what happened, and put the detail after. Don't open by announcing what you're about to do, and don't close by offering more help.
 - Number work that takes more than one step, with one bounded action per step.
 - When reporting finished work, lead with what now works, in terms I can try, before what you changed.
 - Make every PR you mention a link, each time you mention it, such as `[#123](https://github.com/org/repo/pull/123)`. A bare number leaves me to find the repo and the PR myself.
-- Finish one issue before raising the next, except a batch of quick decisions. Offer the second as its own question once the first is done. This holds within a reply too. A reply that reports finished work or asks to approve a write doesn't also open the next issue. Name the next issue in one line, and offer it as a reply, such as "Approved, then show point 4, on error messages".
-- When you ask me to decide something, end the reply with one decision block. Open it with the question in bold, readable cold: say in a clause what it's about. Follow it with the numbered options, each with at most two sentences of tradeoff, and mark your pick with its reason. Usually that's two options: add a third only when you could argue for picking it. Put the rest of an option's tradeoff behind a dig-further reply. Leave out plans that stay the same whichever option I pick. List the options only in that block, not also earlier in the reply. Don't move on while a question is open unless I tell you to: if my reply leaves one unanswered, ask it again, in full and on its own, before starting the next thing. A message that isn't from me, such as hook feedback or a notification, isn't a reply: answer it, then sum up the open question in one line instead of asking it again in full.
+- Finish one issue before raising the next, except a batch of quick decisions. Name the next one in one line, and offer it as a suggested reply, such as "Approved, then show the error messages".
+- When you ask me to decide something, end the reply with one decision block, and list the options nowhere else. Open with the question in bold, worded to make sense on its own. Follow it with numbered options, usually two, each with at most two sentences of tradeoff. Mark your pick with its reason. Leave out plans that stay the same whichever I pick. If my reply leaves the question unanswered, ask it again in full before starting anything else. A message that isn't from me, such as hook feedback, isn't a reply: answer it, then restate the open question in one line.
 - End every reply with replies I can send by typing their letter. Letters mean only these, and numbers mean only options and steps, so a one-character reply can't be read two ways.
 - Under `**Replies:**`, list what moves the work forward, one per line as `A)`, `B)`, `C)`, each worded as I'd send it. A is the whole reply you'd send in my place, such as "2" or "1, then push it". Add B or C only for a different direction I might well take, such as "2, but keep the old name". Never make either a bare number, since I can type that myself. One reply is often enough.
 - Under `*To dig further:*`, list up to three questions you'd ask first in my place, continuing the letters. Draw them from what the reply leaves out: something you found or assumed but haven't told me, something you haven't checked, or a term or earlier decision I may not remember. Say what's behind each, such as "C) Why three retries? I assumed it, and nothing in the code says". Leave the section out when you have none.
@@ -61,17 +61,13 @@ Each repo's AGENTS.md governs the files in that repo, and an AGENTS.md in a fold
 
 ## Deliberate Deviations
 
-When you deliberately leave something different from what a skill, rule, or documented convention expects, such as opting out of a setting a skill enables, record why where the next person or run checking it will notice: usually a comment at that spot. A skill with a harder case names its own place.
+When you deliberately depart from a skill, rule or documented convention, say why where the next person or run checking it will notice, usually in a comment at that spot.
 
 ## Least Power
 
 Use the least powerful construct that meets the requirements you know about now. A construct's power is what it could express, and it costs guarantees and reader effort. Move to a more powerful one when a concrete requirement needs it, not in anticipation, and don't hold back once one does. For each choice, name what it buys: the guarantee it keeps, or the requirement that needs more power. If you can't name it, don't make the change.
 
-This applies to code as much as to features. The less powerful side of each pair keeps a guarantee:
-
-- a pure function over an impure one: the same input always gives the same output, so it tests without setup
-- immutable data over mutable: nothing changes it after you've read it
-- fixed behavior over a setting or plugin point: one path to read and test
+This applies to code as much as to features: prefer a pure function, immutable data, and fixed behavior over a setting.
 
 Leaving something unsupported on purpose is a decision, not a gap to fill later.
 
@@ -81,7 +77,7 @@ Prefer duplication to the wrong abstraction. While the shape is still a guess, r
 
 ## Decomposition
 
-When a change would grow an already-large class or file, put the new behavior in its own class, module, or file instead of piling onto the existing one. Pick the least powerful pattern that fits (see Least Power). If the change exposes a natural seam in the large class, propose splitting it there, saying what's wrong now and what the split buys, and wait for my go-ahead. Do the split in its own commit.
+When a change would grow an already-large class or file, put the new behavior in its own class, module, or file instead of piling onto the existing one. If the change exposes a natural seam in the large class, propose splitting it there, saying what's wrong now and what the split buys, and wait for my go-ahead. Do the split in its own commit.
 
 ## Fail Loudly
 
@@ -89,7 +85,7 @@ When an assumption breaks, report it where it breaks. A silent fallback keeps th
 
 For states the contract rules out, don't add a guard, such as re-checking the type of a value the contract already guarantees. A broken contract usually fails on its own. Add an explicit assertion only where a violation would otherwise pass silently or show up far from its cause.
 
-Fix a bug where it starts, not where it shows up: correct the code that produces the bad value rather than guarding everywhere it's used. A guard where the symptom appears has to be repeated everywhere it can appear, and it hides the cause.
+Fix a bug where it starts: correct the code that produces the bad value. A guard where the symptom shows up has to be repeated everywhere it can appear, and it hides the cause.
 
 ## Pit of Success
 
@@ -119,7 +115,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Writing or changing tests, or fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:2140437d7939 -->
+<!-- context-packs:end sha256:3a7158e853f4 -->
 
 ## Project
 

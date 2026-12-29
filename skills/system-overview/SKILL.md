@@ -65,8 +65,8 @@ Copy the template and replace its example, a small shop: the header, the map's S
 
 **Tabs and rows**
 
-- Each common flow is a tab. When two cases share most of their steps, make one a variation of the other.
-- About seven lanes fit beside the text on a laptop screen. When a flow needs more, move a side concern, such as reporting the cost, to a flow of its own.
+- Each common flow is a tab. Aim for two or three, since a new reader has to work out which to read first. When two cases share most of their steps, make one a variation of the other. When one is a single step of another seen up close, open it from that step as an `inside`.
+- About seven lanes fit beside the text on a laptop screen. When a flow needs more, move a side concern, such as working out the cost, into an `inside`, which has lanes of its own.
 - A row is one step: an arrow labelled with what it carries, with the reply in the same row, or work inside one party as a box on its lane. A refusal or a stop gets the stop colour.
 - A row's line is one sentence saying what the step means, in words the reader already has. A reader can follow the flow from the lanes alone, or from the lines alone.
 - When a call makes other calls or computes something before it answers, it gets a row with no reply. A row follows for each thing it does, then one for its answer, drawn to the party that uses it.
@@ -83,7 +83,7 @@ Keep a flow's top level to about a dozen steps. Put the rest behind one of these
 
 **Variations**
 
-- Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
+- Give a flow at most about three variations. Each is a path the reader has to recognize, such as a failure that changes what people see, and shows how the system recovers. When a case comes down to one fact, such as "a newer run cancels this one", put it in a step's line instead.
 - The typical path has no refusals. In a refusal's variation, the refused exchange comes first, then the fix and the exchange that's taken, or what the system does instead when there's no fix.
 - `change` a step when the same call between the same parties carries or returns something else, such as a charge that comes back declined. `replace` it when the call, a party or the purpose differs, such as "card declined" in place of "order confirmed". Also `replace` a group whose summary would be wrong on this path.
 

@@ -8,7 +8,7 @@ description: "Build an interactive page showing how a system or codebase works: 
 Done when:
 
 - one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
-- the page opens with no red message at its top, and you have looked at each map at full size;
+- the page opens with no red message at its top, and you have looked at each map, and at each flow with every row open;
 - every command, argument, reply and file the page shows matches the code at the commits its header names, or for planned work, the doc it names.
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Everything starts small, so the structure reads at a glance, and the reader opens any part to see how it behaves.
@@ -38,7 +38,7 @@ Copy the template and replace its example, a small shop: the header, the map's S
 
 **What it shows**
 
-- The whole system on one map: its parts as boxes, and an arrow for every pair that talks, labelled with what it carries.
+- The whole system on one map: its parts as boxes, and an arrow for every pair that talks, labelled with what it carries. An arrow starts at the party that acts. On the numbered path it may follow the data instead, so the path keeps moving forward.
 - One path to follow, the one most runs take, from what starts a run to what it leaves behind. Its arrows are thick and numbered, and every other arrow stays thin. When several paths are common, number the one a new reader should learn first.
 - Under the map, that path in words, one item per number: what happens, then the fact a reader needs about it.
 - Under the list, only when the system has them:
@@ -54,12 +54,12 @@ Copy the template and replace its example, a small shop: the header, the map's S
 
 **Its layout**
 
-- The path runs left to right, doesn't double back, and no arrow crosses it. When an arrow would cross it wherever the boxes go, leave that arrow off and say it in the caption.
+- The path runs left to right overall, going up or down only to reach a bar, and no arrow crosses it. When an arrow would cross it wherever the boxes go, leave that arrow off and say it in the caption.
 - Boxes sit in bands by where they run, each with a short note on what it does there. A band may hold a smaller one that groups parts of one sort.
 - A party many others talk to, such as GitHub, is a bar across the map, so each of its arrows is short and straight. What the path's parts look up or report to goes below them.
 - No arrow crosses a label, or a band's name or note. The name and note go at the band's top left, or bottom left when arrows enter from above.
 - Aim for a map that fits on a screen. When it runs out of room, move boxes, let two parts share one arrow labelled with both things it carries, or let the map grow.
-- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, numbers and list.
+- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, numbers and list, and its own takeaway and table when it needs them. The legend and the terms stay with the first.
 
 ### Flows
 
@@ -83,7 +83,7 @@ Keep a flow's top level to about a dozen steps. Put the rest behind one of these
 **Variations**
 
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
-- The typical path has no refusals. In a refusal's variation, the refused exchange comes first, then the fix, then the exchange that's taken.
+- The typical path has no refusals. In a refusal's variation, the refused exchange comes first, then the fix and the exchange that's taken, or what the system does instead when there's no fix.
 - `change` a step when the same call between the same parties carries or returns something else, such as a charge that comes back declined. `replace` it when the call, a party or the purpose differs, such as "card declined" in place of "order confirmed". Also `replace` a group whose summary would be wrong on this path.
 
 ### Step detail
@@ -111,13 +111,13 @@ Add a `why` only where a reader would ask "why this way?" and the code doesn't a
 
 ### Leave out
 
-- Tables of every behaviour, command or state file. The spec holds that detail, and nobody skims it. The `outcomes` table is the only one.
+- Tables of every behaviour, command or state file. The spec holds that detail, and nobody skims it. An `outcomes` table is the only kind.
 - Lists of candidate changes. Those come up in a conversation about the overview.
 - A section on the files and how they import each other. It made pages harder to take in.
 
 ## 3. Check it
 
 1. Open the page. It checks itself as it loads, and a red message at the top names the first mistake it finds, such as a lane with no definition or a group whose arrows don't match its steps. Fix it and reload, until there's no message.
-2. Look at each map at full size. The page can't tell when a label sits on an arrow or a box.
+2. Look at each map at full size, then at each flow with "Expand all" on. The page can't tell when a label sits on an arrow or a box, or when text is cut off, such as a wide box on the first lane or a long aligned line in a sample.
 3. Check each command, argument and reply against the code once more.
 4. Open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more.

@@ -16,6 +16,6 @@ Show the work only where it changes something a reader would ask about.
 
 ## Say where the work stands
 
-- Each variation's line opens with "Draft.", "In review." or "Planned.". Take it from the PR or ticket itself, not from the request, since a reader checks the page against them.
+- Each variation's line opens with "Draft.", "In review.", or "Planned." for a ticket with no PR yet. Take it from the PR or ticket itself, not from the request, since a reader checks the page against them.
 - The header names each PR and ticket the page shows. It says that each flow shows main, and that a variation or tab named for a PR, a ticket or planned work shows a path as that work would change it.
 - The header's last line names the commit each PR was read at, beside main's, and the doc each ticket's steps come from, such as "From main at `abc1234`, with #42 at `def5678`, and JEL-302's steps from its PRD".

@@ -43,7 +43,7 @@ Copy the template and replace its example, a small shop: the header, the map's S
 - Under the map, that path in words, one item per number: what happens, then the fact a reader needs about it.
 - Under the list, only when the system has them:
   - a `takeaway` line, when one rule explains why the parts are split as they are, such as "A job that runs a model can't write to the PR, and a job that can write runs no model." The arrows show the split but not its reason.
-  - an `outcomes` table, when the system's work turns on one decision, such as what to do with each finding: each outcome, what the system does, and an example, in about five rows. Otherwise the reader has to open several variations to compare them.
+  - an `outcomes` table, when one question about the system has a few answers, such as what it does with each finding, or which rules a session loads: each case, what happens, and an example, in about five rows. Otherwise the reader has to open several variations to compare them.
 
 **Its parties**
 
@@ -84,17 +84,17 @@ Keep a flow's top level to about a dozen steps. Put the rest behind one of these
 
 - Give each flow the variations a reader would ask about: a party that fails, stops partway, is wrong or is refused, and how the system recovers. A flow usually has several.
 - The typical path has no refusals. In a refusal's variation, the refused exchange comes first, then the fix, then the exchange that's taken.
-- `change` a step when the same call between the same parties carries or returns something else, such as a charge that comes back declined. `replace` it when the call, a party or the purpose differs, such as "card declined" in place of "order confirmed".
+- `change` a step when the same call between the same parties carries or returns something else, such as a charge that comes back declined. `replace` it when the call, a party or the purpose differs, such as "card declined" in place of "order confirmed". Also `replace` a group whose summary would be wrong on this path.
 
 ### Step detail
 
 An opened step shows what its line and arrow can't, so don't restate them. Each step gets one of these:
 
-- **An exchange** (`ex`), when a party sends something.
+- **An exchange** (`ex`), when a party sends something and its arrow's label can't show all of it, such as a command's arguments or a request's fields.
   - Give what is sent in full, with placeholders for its arguments, such as `doc finder <n> <path> [page]`. Drop a prefix every command shares, and define it in the terms. When a command takes no arguments, say where its input comes from.
   - Give the reply as one line of at most about fifteen words, saying what comes back, not real output. When nothing comes back, give only what is sent.
   - Summarize a prompt as its task in a few words, and a file in a few lines.
-  - Add a sample only of data the step decides on, such as a line a party judges and the answer it writes. Shape it like the data, on lines of its own, and say what each part of it is:
+  - Add a sample only of data the step decides on, such as a line a party judges and the answer it writes. Work inside one party can have an `ex` that holds only a sample. Shape it like the data, on lines of its own, and say what each part of it is:
 
     ```
     AGENTS.md:  followed docs/testing.md    "Before changing tests, read docs/testing.md."

@@ -54,7 +54,7 @@ I start agent sessions in the workspace, so session history stays in one place a
 
 ### Cloud environment
 
-Cloud sessions don't load plugins installed on your machine or turned on in a repo's `.claude/settings.json`. The mattpocock and context-packs skills come in through the cloud environment instead, which is configured on claude.ai, not in repos. Paste `cloud/setup.sh` into the environment's **Setup script** and `cloud/env` into its **Environment variables**. Then start a cloud session on `mjewell/workspace` alone, and check that its skill list includes both `mattpocock-skills` and `context-packs`. Attaching every repo at the start instead would load the shared rules once per repo.
+Cloud sessions don't load plugins installed on your machine or turned on in a repo's `.claude/settings.json`. The mattpocock and context-packs skills, and this repo's own, come in through the cloud environment instead, which is configured on claude.ai, not in repos. Paste `cloud/setup.sh` into the environment's **Setup script** and `cloud/env` into its **Environment variables**. Then start a cloud session on `mjewell/workspace` alone, and check that its skill list includes `mattpocock-skills`, `context-packs` and `agent-config`. Attaching every repo at the start instead would load the shared rules once per repo.
 
 ## Skills
 
@@ -66,6 +66,7 @@ Codex reads skills from `~/.agents/skills`, agy reads the same folder through `a
 | `ask`, from [mjewell/ask-agent](https://github.com/mjewell/ask-agent) | `npx skills add mjewell/ask-agent -g -a codex -a claude-code` |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills -g -a codex -a claude-code` |
 | `system-overview`, from this repo's `skills/` | `npx skills add mjewell/agent-config -s system-overview -g -a codex -a claude-code` |
+| `spec-tree`, from this repo's `skills/` | `npx skills add mjewell/agent-config -s spec-tree -g -a codex -a claude-code` |
 
 `npx skills` installs into `~/.agents/skills` and links each skill into `~/.claude/skills` for Claude Code. Update them with `npx skills update -g`.
 
@@ -127,4 +128,8 @@ To decide which kind a rule needs, ask whether a repo could legitimately want so
 
 ```bash
 python3 -m unittest discover tests
+npm install   # once
+npm run typecheck && npm run lint && npm test
 ```
+
+The `npm` ones cover the scripts in `skills/`, and need Node 22.18 or later. The `test` workflow runs them on every PR.

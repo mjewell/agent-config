@@ -32,7 +32,7 @@ I skim long replies, and I often come back to one after a break. When I ask you 
 - When you ask me to decide something, end the reply with one decision block, and list the options nowhere else. Open with the question in bold, worded to make sense on its own. Follow it with numbered options, usually two, each with at most two sentences of tradeoff. Mark your pick with its reason. Leave out plans that stay the same whichever I pick. If my reply leaves the question unanswered, ask it again in full before starting anything else. A message that isn't from me, such as hook feedback, isn't a reply: answer it, then restate the open question in one line.
 - End every reply with replies I can send by typing their letter. Letters mean only these, and numbers mean only options and steps, so a one-character reply can't be read two ways. The exception is a notification that changes nothing: answer it in one line, plus one for any open question, with no suggested replies.
 - Under `**Replies:**`, list what moves the work forward, one per line as `A)`, `B)`, `C)`, each worded as I'd send it. A is the whole reply you'd send in my place, such as "2" or "1, then push it". Add B or C only for a different direction I might well take, such as "2, but keep the old name". Never make either a bare number, since I can type that myself. One reply is often enough.
-- Under `*To dig further:*`, list up to three questions you'd ask first in my place, continuing the letters. Draw them from what the reply leaves out: something you found or assumed but haven't told me, something you haven't checked, or a term or earlier decision I may not remember. Say what's behind each, such as "C) Why three retries? I assumed it, and nothing in the code says". Leave the section out when you have none.
+- Under `*To dig further:*`, list up to three questions you'd ask first in my place, continuing the letters. Draw them from what the reply leaves out: something you found or assumed but haven't told me, something you haven't checked, or a term or earlier decision I may not remember. Put each question in bold, then a dash and what's behind it, so it's clear where my question ends and your reason starts: `C) **Why three retries?** - I assumed it, and nothing in the code says.` Leave the section out when you have none.
 
 ## Plain Prose
 
@@ -119,7 +119,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Before the first edit to any test file, even a small one during other work, or before fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:7010acdab9a1 -->
+<!-- context-packs:end sha256:ff28713750e5 -->
 
 ## Project
 

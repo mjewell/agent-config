@@ -7,7 +7,7 @@
 <!--
   A system overview. Fill in three places, and leave the rest as it is:
   1. the header: eyebrow, title, what the system is, and the commit it was written from;
-  2. the map's SVG, drawn by hand with the classes under "map", and the numbered list under it;
+  2. the map's SVG, drawn by hand with the classes under "map", and the numbered list, rule and table under it;
   3. the OVERVIEW object at the top of the script.
   The renderer below OVERVIEW draws the legend, the terms and the flows from that data. Until all three are replaced,
   they describe a small made-up shop, so the template renders as it is.
@@ -132,6 +132,11 @@ select.toggle { font: 13px var(--mono); }
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; max-width: 80ch; }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
 .steps li::before { content: counter(step); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--panel); font: 600 12px var(--sans); }
+/* One decision's outcomes: what the system does for each, and an example. */
+.outcomes { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.outcomes table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+.outcomes th, .outcomes td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+.outcomes th { border-top: 0; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
 .terms dt { font-weight: 600; font-size: 14px; }
@@ -327,7 +332,7 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, an agent checks it for fraud, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation named for a PR or ticket shows a path as that work would change it.</p>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, an agent checks it for fraud, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation or tab named for a PR, a ticket or planned work shows a path as that work would change it.</p>
   <p class="prose muted">From main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
   <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a></nav>
 </header>
@@ -388,6 +393,15 @@ button.jump { font: inherit; color: var(--accent); background: none; border: 0; 
       <li><span><b>The API charges the card.</b> A declined card stops here, with nothing saved.</span></li>
       <li><span><b>The API writes the order.</b> The shopper then sees the confirmation.</span></li>
     </ol>
+    <!-- Leave out the rule when no one rule explains how the parts are split, and the table when the work doesn't turn
+         on one decision. -->
+    <p class="takeaway">The browser never decides an amount. It sends what's in the cart, and the API works out what to charge.</p>
+    <div class="outcomes"><table>
+      <tr><th>The order</th><th>The API</th><th>Example</th></tr>
+      <tr><td>Passes review, and the card is accepted</td><td>Saves the order</td><td>A regular shopper buys two mugs.</td></tr>
+      <tr><td>Looks like fraud</td><td>Holds the order, and charges nothing</td><td>A new account orders forty gift cards.</td></tr>
+      <tr><td>Has its card declined</td><td>Saves nothing, and asks for another card</td><td>The card has expired.</td></tr>
+    </table></div>
     <dl class="terms" id="terms"></dl>
   </figure>
 </section>

@@ -66,6 +66,7 @@ Copy the template and replace its example, a small shop: the header, the map's S
 **Tabs and rows**
 
 - Each common flow is a tab. When two cases share most of their steps, make one a variation of the other.
+- About seven lanes fit beside the text on a laptop screen. When a flow needs more, move a side concern, such as reporting the cost, to a flow of its own.
 - A row is one step: an arrow labelled with what it carries, with the reply in the same row, or work inside one party as a box on its lane. A refusal or a stop gets the stop colour.
 - A row's line is one sentence saying what the step means, in words the reader already has. A reader can follow the flow from the lanes alone, or from the lines alone.
 - When a call makes other calls or computes something before it answers, it gets a row with no reply. A row follows for each thing it does, then one for its answer, drawn to the party that uses it.
@@ -119,5 +120,5 @@ Add a `why` only where a reader would ask "why this way?" and the code doesn't a
 
 1. Open the page. It checks itself as it loads, and a red message at the top names the first mistake it finds, such as a lane with no definition or a group whose arrows don't match its steps. Fix it and reload, until there's no message.
 2. Look at each map at full size, then at each flow with "Expand all" on. The page can't tell when a label sits on an arrow or a box, or when text is cut off, such as a wide box on the first lane or a long aligned line in a sample.
-3. Check each command, argument and reply against the code once more.
+3. Check each command, argument and reply against the code once more. Where the page says something can't or never happens, look for a path where it does: "this step can't drop a finding" is wrong if a wrong answer from it hides one.
 4. Open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more.

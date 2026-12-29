@@ -4,15 +4,15 @@ Shared agent instructions for my repos. [context-packs](https://github.com/mjewe
 
 ## How it fits together
 
-Every repo lives in one folder, the workspace (`~/src` in the commands below), and I usually start agent sessions in the workspace itself, so session history stays in one place and a session can work across repos. Each kind of session gets the rules from here:
+I start agent sessions in the workspace, so session history stays in one place and a session can work across repos. The workspace is a repo of its own, `mjewell/workspace`, which holds the shared rules and a table of the other repos. On the laptop it's the folder every other repo is cloned into (`~/src` in the commands below). In a cloud session it's the only repo checked out at the start, and the agent attaches others when it needs them. Each kind of session gets the rules from here:
 
 | Session | Where its rules come from |
 |---|---|
-| Started in the workspace | The workspace's `AGENTS.md`, synced like a repo's. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, and the shared rules tell other agents to read it |
+| Started in the workspace, on the laptop or in the cloud | The workspace's `AGENTS.md`, synced like any repo's. Also each repo's `AGENTS.md` before working in that repo: Claude Code loads it on opening a file there, or once a cloud session has attached the repo, and the shared rules tell other agents to read it |
 | Started inside a repo | The repo's `AGENTS.md`, plus the workspace's in Claude Code, which also reads `CLAUDE.md` in the folders above |
-| Cloud session, or anyone who clones a repo | The repo's `AGENTS.md` only |
+| Cloud session started on one repo, or anyone who clones it | The repo's `AGENTS.md` only |
 
-- **Each repo carries its own copy**, because cloud sessions see only what's committed to the repo: not the workspace, not `~/.claude`, and not plugins from your machine.
+- **Each repo carries its own copy**, because a cloud session started on one repo sees only what's committed to it: not the workspace, not `~/.claude`, and not plugins from your machine.
 - **The copy sits inline in `AGENTS.md`**, because Codex and agy read `AGENTS.md` and Codex can't include another file. `CLAUDE.md` is a symlink to `AGENTS.md`, so Claude Code reads the same file.
 
 [context-packs/project/design.md](context-packs/project/design.md) explains why the workspace gets a copy too, and why local sessions can load the rules twice on purpose.
@@ -21,10 +21,15 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 ### Laptop
 
-1. Clone this repo into the workspace, and open VS Code once so its `User` folder exists.
-2. Sync the workspace, which gives sessions started there the shared rules. `/context-packs` keeps it current from then on, whenever it updates a repo in it:
+1. Clone the workspace, which comes with the shared rules. `/context-packs` updates them from then on, whenever it updates a repo in it, and leaves the change for you to commit:
    ```bash
-   npx context-packs --dir ~/src add core https://github.com/mjewell/agent-config.git --path packs/core
+   git clone https://github.com/mjewell/workspace.git ~/src
+   ```
+2. Clone this repo and the others into the workspace, and open VS Code once so its `User` folder exists. Clone context-packs as `context-packs-cli`, since the workspace keeps its own packs in `context-packs/`:
+   ```bash
+   cd ~/src
+   git clone https://github.com/mjewell/agent-config.git
+   git clone https://github.com/mjewell/context-packs.git context-packs-cli
    ```
 3. Link these files from the repo into place. `ln -sf` replaces whatever is already there, and `-n` makes a rerun replace a folder link instead of nesting a new one inside it:
    ```bash
@@ -49,7 +54,7 @@ Every repo lives in one folder, the workspace (`~/src` in the commands below), a
 
 ### Cloud environment
 
-Cloud sessions don't load plugins installed on your machine or turned on in a repo's `.claude/settings.json`. The mattpocock and context-packs skills come in through the cloud environment instead, which is configured on claude.ai, not in repos. Paste `cloud/setup.sh` into the environment's **Setup script** and `cloud/env` into its **Environment variables**. Then start a cloud session and check that its skill list includes both `mattpocock-skills` and `context-packs`.
+Cloud sessions don't load plugins installed on your machine or turned on in a repo's `.claude/settings.json`. The mattpocock and context-packs skills come in through the cloud environment instead, which is configured on claude.ai, not in repos. Paste `cloud/setup.sh` into the environment's **Setup script** and `cloud/env` into its **Environment variables**. Then start a cloud session on `mjewell/workspace` alone, and check that its skill list includes both `mattpocock-skills` and `context-packs`. Attaching every repo at the start instead would load the shared rules once per repo.
 
 ## Skills
 
@@ -83,15 +88,15 @@ To use the mattpocock skills in claude.ai chats too, turn on the `mattpocock-ski
 - **Has a `CLAUDE.md`**: move its contents into `AGENTS.md` (`git mv CLAUDE.md AGENTS.md` if there's no `AGENTS.md` yet, so the rename reviews as a move), reword anything that addresses Claude Code alone, delete `CLAUDE.md`, and commit that on its own. Then follow the next step.
 - **Has an `AGENTS.md`**: in the repo, run `npx context-packs add core https://github.com/mjewell/agent-config.git --path packs/core`. It stops and prints two marker lines. Paste them where the shared rules belong, after the intro and before the project-specific sections, and run it again.
 
-Commit the result in the repo and open a PR. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 7 KB of that.
+Commit the result in the repo and open a PR. Add a row for the repo to the table in the workspace's `AGENTS.md`. Keep each repo's `AGENTS.md` under 24 KB: agy cuts off the rest of a longer file, and the shared block takes about 7 KB of that.
 
 ## Change the shared rules
 
 Edit `packs/` here (see [Docs](#docs) for what goes where), run `bin/context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced block.
 
-Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace; it doesn't commit.
+Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace above it; it doesn't commit.
 
-Each repo's import pack for `core`, `context-packs/core/pack.md`, records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own import pack for `core` holds just `path: packs/core`, which reads this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. Cloud sessions can't reach this repo, so syncing happens on the laptop.
+Each repo's import pack for `core`, `context-packs/core/pack.md`, records the commit it's pinned to, and `update` moves it to `main`'s latest. See the [context-packs README](https://github.com/mjewell/context-packs#readme) for the other commands. agent-config's own import pack for `core` holds just `path: packs/core`, which reads this repo's working tree, so a rule change and its resync go in one commit. A repo nobody works in keeps the rules it last synced, which is fine. In a cloud session the workspace sits beside the repos, not above them, so ask the agent to update it too.
 
 The sync stops without changing anything when the synced block or a generated doc was edited in the repo, `CLAUDE.md` isn't that symlink, or something else is off, and the error says what to fix.
 

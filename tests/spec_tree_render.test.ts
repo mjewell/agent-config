@@ -172,7 +172,19 @@ describe('render with D2', () => {
     const result = await c.trees('render', 'review.tree.md');
 
     exits(result, 1);
-    includes(result.stderr, 'javascript:alert(1)');
+    // Newer d2 versions refuse the link themselves, without naming it. Older ones leave it to trees.ts, which does.
+    assert.match(result.stderr, /javascript:alert\(1\)|unsafe URL scheme/);
+    assert.ok(!fs.existsSync(path.join(c.root, 'review.tree.html')));
+  });
+
+  test('refuses a diagram link d2 allows but a Markdown link may not use', D2, async (t) => {
+    const c = await TreeCase.make(t);
+    diagram(c, 'x.link: "ftp://e.com/docs"');
+
+    const result = await c.trees('render', 'review.tree.md');
+
+    exits(result, 1);
+    includes(result.stderr, 'ftp://e.com/docs');
     assert.ok(!fs.existsSync(path.join(c.root, 'review.tree.html')));
   });
 });

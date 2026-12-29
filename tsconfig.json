@@ -1,0 +1,21 @@
+{
+  // Node runs the .ts files directly by stripping their types, so the code uses only TypeScript that can be stripped,
+  // and names the .ts file in each import. tsc only checks the types.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    // So the tests can import the spec-tree page's comment logic, a .mjs module, with the types TypeScript infers
+    // from it.
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["skills/**/*.ts", "tests/**/*.ts"]
+}

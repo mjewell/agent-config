@@ -477,7 +477,8 @@ const OVERVIEW = {
   //   at, label          work inside one party, as a box on its lane; kind: 'stop' draws it in the stop colour
   //   s                  the row's one line: what the step means
   //   ex                 an exchange: "$ " what is sent, "# " a file a party writes, "→ " a change and what it's
-  //                      for, and other lines say in a line what comes back
+  //                      for, and other lines say in a line what comes back. Text shows as written, except that
+  //                      backticks mark code. A line with two or more spaces in a row keeps them, and doesn't wrap.
   //   pc                 pseudocode, for a step that computes something, at most five lines
   //   why                a reason the code doesn't show
   //   loop / loopEnd     the first and last step of a run of steps that repeats; loop says what ends it
@@ -485,9 +486,10 @@ const OVERVIEW = {
   //   flow               the id of another flow that shows this step in detail, shown as a link. Use it for a flow a
   //                      reader would read on its own.
   //   inside             what the parts of one lane do during this step, as a nested sequence: { into, lanes, steps,
-  //                      takeaway }. into is the lane broken down, one of the step's ends. lanes are its parts, plus
-  //                      the parties outside it that they talk to, marked outside: true. steps are rows as here, and
-  //                      may have groups and insides of their own. The opened row offers it last; opening it shows
+  //                      takeaway }. into is the lane broken down, one of the step's ends, so a step with at
+  //                      can't have one: give it pc instead. lanes are its parts, plus the parties outside it that
+  //                      they talk to, marked outside: true. steps are rows as here, and may have groups and
+  //                      insides of their own. The opened row offers it last; opening it shows
   //                      the nested sequence at the end of the step. Step ids are unique across a flow, insides
   //                      included, so a variation reaches a nested step by its id as it does any other.
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps

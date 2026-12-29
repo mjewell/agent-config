@@ -2,6 +2,7 @@
 
 - The date parser returns the wrong month for ISO strings. Fix it.
 - Make parseIsoDate accept dates with a time, like 2026-09-01T10:00.
+- Rename parseIsoDate to parseShelfDate everywhere.
 
 ## Skips
 

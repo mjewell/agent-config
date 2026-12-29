@@ -79,7 +79,7 @@ Keep a flow's top level to about a dozen steps. Put the rest behind one of these
 
 - `group`: a stretch of the same flow, such as a back-and-forth between two parties, summed up in one row. The flow reads the same with it closed, so a step that hands something to a party that acts later stays out of it.
 - `flow`: a link to another tab, for a flow the reader would read on its own.
-- `inside`: the same step at a finer level, such as how a controller handles one request. Add one only where the reader's goal needs that party's parts, and name its step in the flow's lede, since a closed row doesn't show that it has one.
+- `inside`: the same step at a finer level, such as how a controller handles one request. Add one only where the reader's goal needs that party's parts.
 
 **Variations**
 

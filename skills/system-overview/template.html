@@ -491,9 +491,10 @@ const OVERVIEW = {
   //                      takeaway }. into is the lane broken down, one of the step's ends, so a step with at
   //                      can't have one: give it pc instead. lanes are its parts, plus the parties outside it that
   //                      they talk to, marked outside: true. steps are rows as here, and may have groups and
-  //                      insides of their own. The opened row offers it last; opening it shows
-  //                      the nested sequence at the end of the step. Step ids are unique across a flow, insides
-  //                      included, so a variation reaches a nested step by its id as it does any other.
+  //                      insides of their own. The step's closed row shows how many steps the inside has. Its
+  //                      opened row offers the inside last; opening that shows the nested sequence at the end of
+  //                      the step. Step ids are unique across a flow, insides included, so a variation reaches a
+  //                      nested step by its id as it does any other.
   //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
   //                      appear in its place, numbered n.1, n.2. Its arrows are its first step's and its last step's
   //                      last, labels included, unless it is work on the lane of the one party that starts every
@@ -933,7 +934,7 @@ function seqHtml(f, v, src, owner, ctx) {
     const deep = !gsum && (s.ex || s.pc || s.why || s.inside);
     const open = deep && (openRows.has(key) || allRows);
     const ownNest = open && s.inside && insideOpen(key);
-    const insideBadge = (gsum || (deep && !open)) && s.inside && st !== 'dropped' ? vin(insideChanged(f, v, s.inside)) : '';
+    const insideBadge = (gsum || (deep && !open)) && s.inside && st !== 'dropped' ? ` <span class="grpn">${s.inside.steps.length} steps inside</span>${vin(insideChanged(f, v, s.inside))}` : '';
     const line = gsum
       ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(changedInside(s.id))}${insideBadge}${badge}</span></button>`
       : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${insideBadge}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;

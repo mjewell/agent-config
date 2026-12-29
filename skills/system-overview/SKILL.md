@@ -120,5 +120,5 @@ Add a `why` only where a reader would ask "why this way?" and the code doesn't a
 
 1. Open the page. It checks itself as it loads, and a red message at the top names the first mistake it finds, such as a lane with no definition or a group whose arrows don't match its steps. Fix it and reload, until there's no message.
 2. Look at each map at full size, then at each flow with "Expand all" on. The page can't tell when a label sits on an arrow or a box, or when text is cut off, such as a wide box on the first lane or a long aligned line in a sample.
-3. Check each command, argument and reply against the code once more. Where the page says something can't or never happens, look for a path where it does: "this step can't drop a finding" is wrong if a wrong answer from it hides one.
+3. Check each command, argument and reply against the code once more. Where the page says something can't or never happens, look for another way it could. For example, "a failed payment can't lose an order" is false if the order is saved only after the payment.
 4. Open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more.

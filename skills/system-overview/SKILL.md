@@ -8,7 +8,7 @@ description: "Build an interactive page showing how a system or codebase works: 
 Done when:
 
 - one HTML page, made from [`template.html`](template.html), is saved where the user said, or else beside the code it covers as `<name>.overview.html`, and is open in the user's browser;
-- every flow and variation renders with every row and group open, which opens every `inside` too, and every map part and lane name opens its definition, with no script error;
+- the page opens with no red message at its top, and you have looked at each map at full size;
 - every command, argument, reply and file the page shows matches the code at the commits its header names, or for planned work, the doc it names.
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Start everything small, so the structure reads at a glance, and let the reader open any part to see how it behaves.
@@ -116,4 +116,4 @@ order = { lines: cart.lines, total }
 
 ## 3. Check it
 
-Open the page. In each flow, open every row and group, which opens every `inside` too, and step through every variation. Click every map part and every lane name. The renderer throws on a missing definition, an unknown lane, a variation that names a missing step, a change that moves an arrow, a group whose summary's arrows aren't its first and last steps' arrows, with their labels, and isn't work on the one party that starts them all, a party that acts after only a closed group's hidden steps reached it, or a map whose numbers don't match its list, so a page with no script error has none of those. Then check each command, argument and reply against the code once more, and open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more where they need it.
+Open the page. It checks itself as it loads, and a red message at the top names the first mistake it finds, such as a lane with no definition or a variation that names a missing step. Fix it and reload, until there's no message. The page can't tell when a label sits on an arrow or a box, so look at each map at full size. Then check each command, argument and reply against the code once more, and open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more where they need it.

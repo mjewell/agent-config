@@ -1,6 +1,6 @@
 # agent-config
 
-Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `core` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `bin/context-packs` here runs it at the version this repo is checked against.
+Shared agent instructions for my repos. [context-packs](https://github.com/mjewell/context-packs) copies them into each repo's `AGENTS.md` as the `core` pack, so Claude Code (local and cloud), Codex and agy all read the same rules. `scripts/context-packs` here runs it at the version this repo is checked against.
 
 ## How it fits together
 
@@ -93,7 +93,7 @@ Commit the result in the repo and open a PR. Add a row for the repo to the table
 
 ## Change the shared rules
 
-Edit `packs/` here (see [Docs](#docs) for what goes where), run `bin/context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced block.
+Edit `packs/` here (see [Docs](#docs) for what goes where), run `scripts/context-packs` so this repo's own `AGENTS.md` matches, and commit both together; the tests fail until you do. Then push to `main`. Repo-specific rules go in the repo's `AGENTS.md`, outside the synced block.
 
 Repos pull changes; this repo never pushes them out. When you next work in a repo, run `/context-packs` (or ask the agent to update the repo's shared rules) and commit the result with that work. The skill runs `update` on the repo and on the workspace above it; it doesn't commit.
 

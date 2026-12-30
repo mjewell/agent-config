@@ -130,9 +130,9 @@ select.toggle { font: 13px var(--mono); }
 .outcomes table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
 .outcomes th, .outcomes td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
 .outcomes th { border-top: 0; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-/* The project words, folded under the map. */
-.words summary { font-size: 13px; color: var(--muted); cursor: pointer; width: fit-content; }
-.words[open] summary { margin-bottom: 10px; }
+/* The glossary, folded under the map. */
+.glossary summary { font-size: 13px; color: var(--muted); cursor: pointer; width: fit-content; }
+.glossary[open] summary { margin-bottom: 10px; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
 .terms dt { font-weight: 600; font-size: 14px; }
@@ -392,7 +392,7 @@ addEventListener('error', (e) => {
     <!-- The caption is one line: the rule that explains how the parts are split, and any arrow left off the map. Leave it
          out when there's neither. -->
     <figcaption>The browser never decides an amount. It sends what's in the cart, and the API works out what to charge.</figcaption>
-    <details class="words" id="words"><summary>Project words</summary><dl class="terms" id="terms"></dl></details>
+    <details class="glossary" id="glossary"><summary>Glossary</summary><dl class="terms" id="terms"></dl></details>
   </figure>
 </section>
 
@@ -435,7 +435,7 @@ const OVERVIEW = {
     'worker/receipts.ts': { def: 'The receipt handler: reads the order, renders the email and sends it.' },
   },
 
-  // A term that has no part on the map, defined in a line. They're folded under the map as "Project words".
+  // A term that has no part on the map, defined in a line. They're folded under the map as a glossary.
   terms: [
     ['Order', 'A paid cart: its lines, their prices then, and the total charged.'],
     ['Receipt job', 'A row in the queue table that asks the worker to email one order\'s receipt.'],
@@ -605,7 +605,7 @@ for (const svg of document.querySelectorAll('#map .map-svg')) {
   const numbers = [...new Set([...svg.querySelectorAll('.n text')].map((n) => Number(n.textContent)))].sort((a, b) => a - b);
   if (!numbers.length || numbers.some((n, i) => n !== i + 1)) throw new Error(`a map's numbers must run from 1 with none missing, but it has ${numbers.join(', ') || 'none'}`);
 }
-$('words').hidden = !OVERVIEW.terms.length;
+$('glossary').hidden = !OVERVIEW.terms.length;
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
 
 /* types and pseudocode */

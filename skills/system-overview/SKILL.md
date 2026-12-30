@@ -51,7 +51,7 @@ One sentence says what the system is and does. One line names the commit the pag
 - A party that is several scripts acting as one, such as the scripts of a CI job, is one part, named for the party, with its scripts listed in its definition. An agent the job runs is a part of its own, in a band named for the job.
 - Parts that run in more than one place, such as in CI and on a laptop, are drawn once in a band of their own, with an arrow from each place that starts them.
 - Files or folders the system keeps are data stores.
-- Every part and lane has a one-line definition, and a map part also names the flow that shows it. `terms` defines each project word that has no box, folded under the map. A row uses a project word only once one of these defines it.
+- Every part and lane has a one-line definition, and a map part also names the flow that shows it. `terms` defines each project word that has no box, in a glossary folded under the map. A row uses a project word only once one of these defines it.
 
 **Its layout**
 

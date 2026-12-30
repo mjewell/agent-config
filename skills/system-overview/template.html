@@ -7,7 +7,7 @@
 <!--
   A system overview. Fill in three places, and leave the rest as it is:
   1. the header: eyebrow, title, what the system is, and the commit it was written from;
-  2. the map's SVG, drawn by hand with the classes under "map", and the numbered list, rule and table under it;
+  2. the map's SVG, drawn by hand with the classes under "map", and the caption under it;
   3. the OVERVIEW object at the top of the script.
   The renderer below OVERVIEW draws the legend, the terms and the flows from that data. Until all three are replaced,
   they describe a small made-up shop, so the template renders as it is.
@@ -51,10 +51,6 @@ header code { background: var(--panel); border: 1px solid var(--line); border-ra
 code { font-family: var(--mono); font-size: .88em; background: color-mix(in srgb, var(--line) 55%, transparent); padding: 1px 4px; border-radius: 3px; }
 .muted { color: var(--muted); }
 a { color: var(--accent); }
-nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
-nav.toc a { color: var(--muted); text-decoration: none; }
-nav.toc a::before { content: "→ "; color: var(--accent); }
-nav.toc a:hover { color: var(--fg); text-decoration: underline; }
 figure { margin: 0; display: grid; gap: 10px; }
 figcaption { font-size: 13px; color: var(--muted); max-width: 80ch; }
 /* Every diagram sits in a box of its own that scrolls sideways, so nothing in it squeezes. */
@@ -129,15 +125,14 @@ select.toggle { font: 13px var(--mono); }
 /* After the kinds' fills, which would otherwise paint over it. */
 .map-svg .edge-label { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; }
 .map-svg .edge-label.main { font: 600 12.5px var(--sans); fill: var(--fg); }
-/* The main path in words, one item per number on the map. */
-.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; max-width: 80ch; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
-.steps li::before { content: counter(step); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--panel); font: 600 12px var(--sans); }
-/* One decision's outcomes: what the system does for each, and an example. */
+/* The outcomes table, a view a page adds only when it needs one: see references/views.md. */
 .outcomes { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .outcomes table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
 .outcomes th, .outcomes td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
 .outcomes th { border-top: 0; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* The glossary, folded under the map. */
+.glossary summary { font-size: 13px; color: var(--muted); cursor: pointer; width: fit-content; }
+.glossary[open] summary { margin-bottom: 10px; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; }
 .terms div { min-width: 0; }
 .terms dt { font-weight: 600; font-size: 14px; }
@@ -167,7 +162,6 @@ select.toggle { font: 13px var(--mono); }
 .vardesc b { font-weight: 600; }
 .varbox:has(.chip:not(.base)[aria-pressed="true"]) .vardesc b { color: var(--var); }
 .modes { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.takeaway { font-size: 14px; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; max-width: 80ch; }
 
 /* The grid: lanes on the left three fifths, the text column on the right. Both keep a minimum width, and the box
    scrolls when the screen is narrower, so neither squeezes and the text never moves under the lanes. */
@@ -260,7 +254,6 @@ select.toggle { font: 13px var(--mono); }
 .seq:focus-within .row.cur { background-image: linear-gradient(color-mix(in srgb, var(--fg) 7%, transparent), color-mix(in srgb, var(--fg) 7%, transparent)); }
 .seq:focus-within .row.cur > .note > .num { position: relative; color: var(--fg); }
 .seq:focus-within .row.cur > .note > .num::before { content: ""; position: absolute; left: -10px; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: var(--fg); }
-.keyhint { font-size: 12.5px; color: var(--muted); }
 .grpn { font: 500 10.5px var(--mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
 .arrow { display: flex; flex-direction: column; align-items: center; color: var(--fg); }
 .arrow .al { font: 12px/1.3 var(--mono); text-align: center; padding: 0 6px 3px; overflow-wrap: anywhere; }
@@ -343,9 +336,8 @@ addEventListener('error', (e) => {
 <header>
   <div class="eyebrow">shop · src/</div>
   <h1>Shop Overview</h1>
-  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, an agent checks it for fraud, and a worker sends receipts. #42, in review, adds the worker. This page shows who talks to whom, and the common flows step by step. Each flow shows main. A variation or tab named for a PR, a ticket or planned work shows a path as that work would change it.</p>
-  <p class="prose muted">From main at <code>abc1234</code>, with #42 at <code>def5678</code>. Nothing updates it when the code changes, so check a claim against the code before relying on it.</p>
-  <nav class="toc" aria-label="Sections"><a href="#map">The whole system</a><a href="#flows">Flows</a></nav>
+  <p class="prose">A small web shop: shoppers browse and pay in the browser, the API prices and records each order, an agent checks it for fraud, and a worker, in review in #42, sends receipts.</p>
+  <p class="prose muted">From main at <code>abc1234</code>, with #42 at <code>def5678</code>.</p>
 </header>
 
 <section id="map">
@@ -356,9 +348,9 @@ addEventListener('error', (e) => {
     <!-- The map. Group parts in bands by where they run, each with a one-line note. A part is a <g class="part KIND"
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
          what it carries. The path most runs take is numbered: its edges and labels add the class main, each has a number on
-         it, <g class="n">, and the list under the map has one item per number. Parts that a number shares, such as two
-         outcomes of one step, repeat it. A part whose code isn't on main says so in its sub line, such as
-         "pending · #42", and its edges add the class future, which draws them dotted. -->
+         it, <g class="n">. Parts that a number shares, such as two outcomes of one step, repeat it.
+         A part whose code isn't on main says so in its sub line, such as "pending · #42", and its edges add the class
+         future, which draws them dotted. -->
     <svg class="map-svg" viewBox="0 0 1120 320" role="img" aria-label="A shopper clicks Pay in the web app, which sends the order to the API. The API charges the payment provider, then writes the order to the database. Beside that path, an agent reviews each order before the charge, and a worker, in review, takes receipt jobs from the database.">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker>
@@ -397,23 +389,10 @@ addEventListener('error', (e) => {
       <text class="edge-label" x="794" y="252">receipt job</text>
     </svg>
     </div>
-    <figcaption>Follow the numbers for the path most runs take. Click a part for what it is, and for the flow that shows it step by step.</figcaption>
-    <ol class="steps">
-      <li><span><b>The shopper clicks Pay.</b> The web app holds the cart until then.</span></li>
-      <li><span><b>The web app sends the cart to the API.</b> The API prices it, and has an agent check it for fraud.</span></li>
-      <li><span><b>The API charges the card.</b> A declined card stops here, with nothing saved.</span></li>
-      <li><span><b>The API writes the order.</b> The shopper then sees the confirmation.</span></li>
-    </ol>
-    <!-- Leave out the rule when no one rule explains how the parts are split, and the table when the work doesn't turn
-         on one decision. -->
-    <p class="takeaway">The browser never decides an amount. It sends what's in the cart, and the API works out what to charge.</p>
-    <div class="outcomes"><table>
-      <tr><th>The order</th><th>The API</th><th>Example</th></tr>
-      <tr><td>Passes review, and the card is accepted</td><td>Saves the order</td><td>A regular shopper buys two mugs.</td></tr>
-      <tr><td>Looks like fraud</td><td>Holds the order, and charges nothing</td><td>A new account orders forty gift cards.</td></tr>
-      <tr><td>Has its card declined</td><td>Saves nothing, and asks for another card</td><td>The card has expired.</td></tr>
-    </table></div>
-    <dl class="terms" id="terms"></dl>
+    <!-- The caption is one line: the rule that explains how the parts are split, and any arrow left off the map. Leave it
+         out when there's neither. -->
+    <figcaption>The browser never decides an amount. It sends what's in the cart, and the API works out what to charge.</figcaption>
+    <details class="glossary" id="glossary"><summary>Glossary</summary><dl class="terms" id="terms"></dl></details>
   </figure>
 </section>
 
@@ -428,10 +407,8 @@ addEventListener('error', (e) => {
   <div class="modes">
     <button class="toggle" id="expandBtn">Expand all</button>
     <button class="switch" id="refsBtn" role="switch" aria-checked="false" hidden>Show file paths</button>
-    <span class="keyhint">Use the arrow keys to navigate.</span>
   </div>
   <div class="scroll seq" id="seq"></div>
-  <p class="takeaway" id="takeaway"></p>
 </section>
 
 <div class="panel tpop" id="tpop" role="dialog" hidden></div>
@@ -458,7 +435,7 @@ const OVERVIEW = {
     'worker/receipts.ts': { def: 'The receipt handler: reads the order, renders the email and sends it.' },
   },
 
-  // A term that has no part on the map, defined in a line under it.
+  // A term that has no part on the map, defined in a line. They're folded under the map as a glossary.
   terms: [
     ['Order', 'A paid cart: its lines, their prices then, and the total charged.'],
     ['Receipt job', 'A row in the queue table that asks the worker to email one order\'s receipt.'],
@@ -472,9 +449,9 @@ const OVERVIEW = {
   // Where step and type references link to: the repo at the commit the page was written from.
   source: { url: 'https://github.com/example/shop/blob/abc1234/' },
 
-  // Each common flow, as a sequence diagram in its own tab. Backticks mark code in definitions, ledes, takeaways,
-  // desc, s, why, a step's labels and what comes back in ex. Elsewhere, such as in names, tabs, loop and what is sent
-  // in ex, they show as written. A step is one row:
+  // Each common flow, as a sequence diagram in its own tab. Backticks mark code in definitions, ledes, an inside's
+  // takeaway, desc, s, why, a step's labels and what comes back in ex. Elsewhere, such as in names, tabs, loop and what
+  // is sent in ex, they show as written. A step is one row:
   //   from, to, label    an arrow, labelled with what it carries; back, the reply in the same row (backKind: 'stop')
   //   at, label          work inside one party, as a box on its lane; kind: 'stop' draws it in the stop colour
   //   s                  the row's one line: what the step means
@@ -512,8 +489,7 @@ const OVERVIEW = {
   // A lane no row of the path shown uses is hidden, so a party a PR adds shows only where it acts.
   flows: [
     { id: 'order', tab: 'Place an order',
-      lede: 'Every purchase goes through this flow. The API does all the pricing, so a changed price in the browser changes nothing.',
-      takeaway: 'The order is written only after the charge succeeds, so a declined card leaves nothing behind.',
+      lede: 'The order is written only after the charge succeeds, so a declined card leaves nothing behind.',
       lanes: [
         { id: 's', name: 'Shopper', kind: 'person', sub: 'browser' },
         { id: 'w', name: 'Web app', kind: 'ours', sub: 'React' },
@@ -558,8 +534,7 @@ const OVERVIEW = {
                 { replace: 'done', steps: [{ id: 'failed', from: 'w', to: 's', label: 'order failed', kind: 'stop', s: 'The shopper is told the order failed, and isn\'t charged.' }] }] },
       ] },
     { id: 'receipt', tab: 'Send a receipt',
-      lede: 'The worker, in review in #42, sends receipts from the queue, a few seconds after each order.',
-      takeaway: 'A failed email leaves its job in the queue, so the next poll tries again.',
+      lede: 'The worker, in review in #42, deletes a job only once its email is sent, so a failed one is tried again.',
       lanes: [
         { id: 'k', name: 'Worker', kind: 'ours', sub: 'queue consumer' },
         { id: 'd', name: 'Database', kind: 'store', sub: 'Postgres' },
@@ -625,12 +600,12 @@ for (const kind of Object.keys(OVERVIEW.kinds)) if (!KIND_ORDER.includes(kind)) 
 const usesFuture = !!document.querySelector('#map .future');
 $('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('') +
   '<span><i class="k main"></i>the path most runs take</span>' + (usesFuture ? '<span><i class="k future"></i>not on main yet</span>' : '');
-// A map's numbers run from 1 with none missing, and the list in its figure says what each one does.
+// A map's numbers run from 1 with none missing, so the path can be followed.
 for (const svg of document.querySelectorAll('#map .map-svg')) {
   const numbers = [...new Set([...svg.querySelectorAll('.n text')].map((n) => Number(n.textContent)))].sort((a, b) => a - b);
-  const items = svg.closest('figure').querySelectorAll('.steps li').length;
-  if (!numbers.length || numbers.some((n, i) => n !== i + 1) || items !== numbers.length) throw new Error(`a map is numbered ${numbers.join(', ') || 'nowhere'}, but its list has ${items} items`);
+  if (!numbers.length || numbers.some((n, i) => n !== i + 1)) throw new Error(`a map's numbers must run from 1 with none missing, but it has ${numbers.join(', ') || 'none'}`);
 }
+$('glossary').hidden = !OVERVIEW.terms.length;
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
 
 /* types and pseudocode */
@@ -822,11 +797,11 @@ function render(flowId, varId) {
   const v = f.variations.find((x) => x.id === varId);
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.f === flowId)));
   $('lede').innerHTML = fmt(f.lede);
-  $('takeaway').innerHTML = fmt(f.takeaway);
   $('chips').innerHTML = f.variations.length ? '<span class="lbl">Variation:</span>' +
     `<button class="chip base" data-v="" aria-pressed="${!v}">Typical</button>` +
     f.variations.map((x) => `<button class="chip" data-v="${x.id}" aria-pressed="${v === x}">${esc(x.label)}</button>`).join('') : '';
-  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : f.variations.length ? '<b>Typical.</b> The common path, with nothing going wrong. Pick a variation to see how it differs.' : '';
+  $('vardesc').innerHTML = v ? `<b>${esc(v.label)}.</b> ${fmt(v.desc)}` + ` Compared with: <button class="jump" data-v="${v.from || ''}">${esc(v.from ? variationOf(f, v.from).label : 'Typical')}</button>.` : '';
+  $('vardesc').hidden = !v;
   const { L, html } = seqHtml(f, v, f, null);
   const seq = $('seq');
   seq.style.setProperty('--lanes', L);

@@ -11,7 +11,7 @@ Done when:
 - the page opens with no red message at its top, and you have looked at each map, and at each flow with every row open;
 - every command, argument, reply and file the page shows matches the code at the commits its header names, or for planned work, the doc it names.
 
-An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. Edge cases and full reasons stay in the spec and the code. Everything starts small, so the structure reads at a glance, and the reader opens any part to see how it behaves.
+An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. The diagrams carry it, and the text around them stays to a line each. Edge cases and full reasons stay in the spec and the code. Everything starts small, so the structure reads at a glance, and the reader opens any part to see how it behaves.
 
 Match the depth to what the reader wants, and lean to medium detail. Every row and detail is one more thing that can be wrong, and too many bury what the reader came for:
 
@@ -32,7 +32,11 @@ Read these when they apply:
 
 ## 2. Fill in the template
 
-Copy the template and replace its example, a small shop: the header, the map's SVG with the numbered list under it, and the `OVERVIEW` object. Read the example and its comments first. They give the shape of the data and how each field works, and the rules below say when to use them. Leave the renderer and the styles as they are, so every overview looks and works alike. When a system needs something the template can't show, tell the user and propose the change to the template in this skill, so later overviews get it too.
+Copy the template and replace its example, a small shop: the header, the map's SVG with the caption under it, and the `OVERVIEW` object. Read the example and its comments first. They give the shape of the data and how each field works, and the rules below say when to use them. Leave the renderer and the styles as they are, so every overview looks and works alike. When a system needs something the template can't show, tell the user and propose the change to the template in this skill, so later overviews get it too.
+
+### The header
+
+One sentence says what the system is and does. One line names the commit the page was written from.
 
 ### The map
 
@@ -40,17 +44,14 @@ Copy the template and replace its example, a small shop: the header, the map's S
 
 - The whole system on one map: its parts as boxes, and an arrow for every pair that talks, labelled with what it carries. An arrow starts at the party that acts. On the numbered path it may follow the data instead, so the path keeps moving forward.
 - One path to follow, the one most runs take, from what starts a run to what it leaves behind. Its arrows are thick and numbered, and every other arrow stays thin. When several paths are common, number the one a new reader should learn first.
-- Under the map, that path in words, one item per number: what happens, then the fact a reader needs about it.
-- Under the list, only when the system has them:
-  - a `takeaway` line, when one rule explains why the parts are split as they are, such as "A job that runs a model can't write to the PR, and a job that can write runs no model." The arrows show the split but not its reason.
-  - an `outcomes` table, when one question about the system has a few answers, such as what it does with each finding, or which rules a session loads: each case, what happens, and an example, in about five rows. Otherwise the reader has to open several variations to compare them.
+- Under the map, a one-line caption, only when the system has something for it to say: the rule that explains why the parts are split as they are, such as "A job that runs a model can't write to the PR, and a job that can write runs no model." The arrows show the split but not its reason. An arrow left off the map is said here too.
 
 **Its parties**
 
 - A party that is several scripts acting as one, such as the scripts of a CI job, is one part, named for the party, with its scripts listed in its definition. An agent the job runs is a part of its own, in a band named for the job.
 - Parts that run in more than one place, such as in CI and on a laptop, are drawn once in a band of their own, with an arrow from each place that starts them.
 - Files or folders the system keeps are data stores.
-- Every part and lane has a one-line definition, and a map part also names the flow that shows it. `terms` defines each project word that has no box. A row uses a project word only once one of these defines it.
+- Every part and lane has a one-line definition, and a map part also names the flow that shows it. `terms` defines each project word that has no box, folded under the map. A row uses a project word only once one of these defines it.
 
 **Its layout**
 
@@ -59,7 +60,7 @@ Copy the template and replace its example, a small shop: the header, the map's S
 - A party many others talk to, such as GitHub, is a bar across the map, so each of its arrows is short and straight. What the path's parts look up or report to goes below them.
 - No arrow crosses a label, or a band's name or note. The name and note go at the band's top left, or bottom left when arrows enter from above.
 - Aim for a map that fits on a screen. When it runs out of room, move boxes, let two parts share one arrow labelled with both things it carries, or let the map grow.
-- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, numbers and list, and its own takeaway and table when it needs them. The legend and the terms stay with the first.
+- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, numbers, and its own caption when it needs one. The legend and the terms stay with the first.
 
 ### Flows
 
@@ -71,7 +72,7 @@ Copy the template and replace its example, a small shop: the header, the map's S
 - A row's line is one sentence saying what the step means, in words the reader already has. A reader can follow the flow from the lanes alone, or from the lines alone.
 - When a call makes other calls or computes something before it answers, it gets a row with no reply. A row follows for each thing it does, then one for its answer, drawn to the party that uses it.
 - A run of steps that repeats goes in a loop that says what ends it. Without the frame, the steps read as running once.
-- The takeaway under the grid is one line.
+- The lede above the grid is one sentence: the rule the flow keeps, which its arrows can't show, such as "The order is written only after the charge succeeds, so a declined card leaves nothing behind." It doesn't retell the steps.
 
 **Detail that opens**
 
@@ -112,7 +113,9 @@ Add a `why` only where a reader would ask "why this way?" and the code doesn't a
 
 ### Leave out
 
-- Tables of every behaviour, command or state file. The spec holds that detail, and nobody skims it. An `outcomes` table is the only kind.
+- Tables, such as of every behaviour, command, outcome or state file. The spec holds that detail, and the variations show the outcomes.
+- Text that repeats a diagram, such as the map's path in words. Put a fact the map's arrows can't show in the line of the flow's step it's about.
+- Text about the page itself, such as what it shows or how to use it.
 - Lists of candidate changes. Those come up in a conversation about the overview.
 - A section on the files and how they import each other. It made pages harder to take in.
 

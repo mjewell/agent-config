@@ -5,7 +5,7 @@ For a page that shows an open PR or a planned ticket. The typical paths and the 
 ## On the map
 
 - A part that isn't on main says so in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get the class `future`.
-- When the work adds parts to the numbered path itself, leave them off the main map. Give them a map of their own under it, headed with what changes. It shows only the new parts and the ones they talk to, with its own numbers and list, and its caption says what stays the same.
+- When the work adds parts to the numbered path itself, leave them off the main map. Give them a map of their own under it, headed with what changes. It shows only the new parts and the ones they talk to, with its own numbers, and its caption says what stays the same.
 
 ## In the flows
 
@@ -17,6 +17,6 @@ Show the work only where it changes something a reader would ask about.
 ## Say where the work stands
 
 - Each variation's line opens with "Draft.", "In review.", or "Planned." for a ticket with no PR yet. Take it from the PR or ticket itself, not from the request, since a reader checks the page against them.
-- The header names each PR and ticket the page shows. It says that each flow shows main, and that a variation or tab named for a PR, a ticket or planned work shows a path as that work would change it.
+- The header's sentence names each PR and ticket the page shows, such as "a worker, in review in #42, sends receipts".
 - The header's last line names the commit each PR was read at, beside main's, and the doc each ticket's steps come from, such as "From main at `abc1234`, with #42 at `def5678`, and JEL-302's steps from its PRD". When readers can't open that doc, say so, and put what they need from it on the page.
 - Say what isn't decided yet where the reader meets it, such as "Which job runs it isn't decided" in a part's definition. Otherwise the page reads as if it were settled.

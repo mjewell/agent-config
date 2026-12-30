@@ -125,6 +125,11 @@ select.toggle { font: 13px var(--mono); }
 /* After the kinds' fills, which would otherwise paint over it. */
 .map-svg .edge-label { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; }
 .map-svg .edge-label.main { font: 600 12.5px var(--sans); fill: var(--fg); }
+/* The outcomes table, a view a page adds only when it needs one: see references/views.md. */
+.outcomes { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.outcomes table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+.outcomes th, .outcomes td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+.outcomes th { border-top: 0; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 /* The project words, folded under the map. */
 .words summary { font-size: 13px; color: var(--muted); cursor: pointer; width: fit-content; }
 .words[open] summary { margin-bottom: 10px; }

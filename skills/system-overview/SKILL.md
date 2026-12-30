@@ -111,9 +111,13 @@ Short checks on what a step receives go in its line, such as "refuses an answer 
 
 Add a `why` only where a reader would ask "why this way?" and the code doesn't answer, on at most one row in four. A fact, such as a measurement from a real run, beats a restatement. Add `refs` when the code has clear places to point at.
 
+### Other views
+
+When a question about the system would take several variations to answer, such as when a review posts and when it doesn't, read [`references/views.md`](references/views.md) and pick the view that answers it. The shop has no such question, so its example has none.
+
 ### Leave out
 
-- Tables, such as of every behaviour, command, outcome or state file. The spec holds that detail, and the variations show the outcomes.
+- Tables of every behaviour, command or state file. The spec holds that detail, and nobody skims it.
 - Text that repeats a diagram, such as the map's path in words. Put a fact the map's arrows can't show in the line of the flow's step it's about.
 - Text about the page itself, such as what it shows or how to use it.
 - Lists of candidate changes. Those come up in a conversation about the overview.

@@ -1,4 +1,6 @@
 #!/bin/sh
 # Runs context-packs at the version agent-config syncs itself with, which its tests check against. Other repos use
 # the latest. Move the pin to take a newer version.
+# Keep this out of bin/: Claude Code puts an installed plugin's bin/ on the PATH, and npx run in the context-packs repo
+# would then find this script instead of the package, and the two would start each other forever.
 exec npx --yes context-packs@0.13.0 "$@"

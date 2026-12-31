@@ -1028,7 +1028,8 @@ function gridHtml(f, v, src, rows, { owner, ctx, within, prefix }) {
     const open = deep && (openRows.has(key) || allRows);
     const grpNest = gsum && groupOpen(s.id);
     const ownNest = (open || grpNest) && s.inside && insideOpen(key);
-    const insideBadge = ((gsum && !grpNest) || (deep && !open)) && s.inside && st !== 'dropped' ? ` <span class="grpn">${s.inside.steps.length} steps inside</span>${vin(insideChanged(f, v, s.inside))}` : '';
+    // A group's row counts the steps it sums up, so its inside adds no second count.
+    const insideBadge = ((gsum && !grpNest) || (deep && !open)) && s.inside && st !== 'dropped' ? `${gsum ? '' : ` <span class="grpn">${s.inside.steps.length} steps</span>`}${vin(insideChanged(f, v, s.inside))}` : '';
     const line = gsum
       ? `<button class="tw rowt" data-grp="${key}" aria-expanded="${grpNest}"><span class="car${grpNest ? ' open-car' : ''}" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(changedInside(s.id))}${insideBadge}${badge}</span></button>`
       : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${insideBadge}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;

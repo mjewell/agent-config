@@ -86,7 +86,9 @@ One sentence says what the system is and does. One line names the commit the pag
 Find a flow's top level by folding it:
 
 1. Write the flow out flat, with every step a row.
-2. Look for stretches of rows that are mostly self-contained. The usual sign is a lane that acts in that stretch and hardly anywhere else, such as a subsystem doing its part. A lane may act in a few separate stretches, and each can fold on its own.
+2. Look for stretches of rows that are mostly self-contained. There are two common kinds:
+   - **A long exchange** between lanes the flow already shows, such as a few questions and answers between two parties. Folding it saves rows.
+   - **A subsystem doing its part,** whose lanes act there and hardly anywhere else. Folding it saves rows and lanes. A lane may act in a few separate stretches, and each can fold on its own.
 3. Fold each into one row, when one plain sentence can sum it up.
 4. Do the same inside a folded stretch that is still long or wide, to any depth.
 5. Stop when the top level reads as the story of the flow.
@@ -95,7 +97,7 @@ Use your judgment about what folds: the aim is the version that's easiest to rea
 
 Fold with one of these, chosen by how the reader thinks of the detail:
 
-- `group`: a stretch of the same flow, summed up in one row. Its lanes leave the top level when no row there uses them, and show again in the nested diagram it opens. The flow reads the same with it closed, so a step that hands something to a party that acts later stays out of it.
+- `group`: a stretch of the same flow, summed up in one row. The page picks how it opens. A long exchange opens in place, as more rows under the same lanes. A stretch with lanes of its own opens as a nested diagram with only the lanes it uses. The shop's first flow has one of each. The flow reads the same with it closed, so a step that hands something to a party that acts later stays out of it.
 - `flow`: a link to another tab, for a flow the reader would read on its own.
 - `inside`: the same step at a finer level, such as how a controller handles one request. Add one only where the reader's goal needs that party's parts.
 

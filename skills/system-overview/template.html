@@ -593,6 +593,11 @@ const OVERVIEW = {
         { id: 'p', name: 'Payments', kind: 'ext', sub: 'card processor' },
       ],
       steps: [
+        { id: 'checkout', from: 's', to: 'w', label: 'opens checkout', back: 'order to confirm', s: 'The shopper checks out, and gives an address.',
+          group: [
+            { id: 'open', from: 's', to: 'w', label: 'opens checkout', back: 'address form', s: 'The web app asks where to send the order.' },
+            { id: 'address', from: 's', to: 'w', label: 'address', back: 'order to confirm', s: 'It shows the cart and the address to confirm.' },
+          ] },
         { id: 'pay', from: 's', to: 'w', label: 'clicks Pay', s: 'The shopper pays for the cart.' },
         { id: 'place', from: 'w', to: 'a', label: '`POST /orders`', back: '201 · order id', s: 'The web app places the order, and gets its id back.',
           group: [

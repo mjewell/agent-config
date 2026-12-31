@@ -13,6 +13,8 @@ Done when:
 
 An overview shows a system's shape, so a reader can talk about how it works and see where a change might pay off. The diagrams carry it, and the text around them stays to a line each. Edge cases and full reasons stay in the spec and the code. Everything starts small, so the structure reads at a glance, and the reader opens any part to see how it behaves.
 
+The page reads downwards. The map comes first, to show how the pieces connect and what each is for. The flows come after, to show the exact steps. A map step links down to its flow, and nothing in a flow sends the reader back up.
+
 Match the depth to what the reader wants, and lean to medium detail. Every row and detail is one more thing that can be wrong, and too many bury what the reader came for:
 
 - **For a code review,** show the parts the change touches down to the calls and data it changes, and the parts around them by what they do.
@@ -43,7 +45,9 @@ One sentence says what the system is and does. One line names the commit the pag
 **What it shows**
 
 - The whole system on one map: its parts as boxes, and an arrow for every pair that talks, labelled with what it carries. An arrow starts at the party that acts. On the numbered path it may follow the data instead, so the path keeps moving forward.
-- One path to follow, the one most runs take, from what starts a run to what it leaves behind. Its arrows are thick and numbered, and every other arrow stays thin. When several paths are common, number the one a new reader should learn first.
+- A path to follow, the one most runs take, from what starts a run to what it leaves behind. Its arrows are thick and numbered, and every other arrow stays thin. When several runs are common, each is a path the reader picks above the map, with the one a new reader should learn first at the front. The boxes stay put, so the reader learns one layout.
+- A step for each arrow of a path, shown when the reader steps through it. It says what the step is for in the system, and what the arrows can't show: a reason, or what happens when it fails. Commands, arguments and the order of a back-and-forth stay in the flow it links to.
+- One example carried along each path, such as "2 mugs at $12 each" gaining a total, a payment and an order id. Leave it out when no one thing runs through the path.
 - Under the map, a one-line caption, only when the system has something for it to say: the rule that explains why the parts are split as they are, such as "A job that runs a model can't write to the PR, and a job that can write runs no model." The arrows show the split but not its reason. An arrow left off the map is said here too.
 
 **Its parties**
@@ -60,14 +64,17 @@ One sentence says what the system is and does. One line names the commit the pag
 - A party many others talk to, such as GitHub, is a bar across the map, so each of its arrows is short and straight. What the path's parts look up or report to goes below them.
 - No arrow crosses a label, or a band's name or note. The name and note go at the band's top left, or bottom left when arrows enter from above.
 - Aim for a map that fits on a screen. When it runs out of room, move boxes, let two parts share one arrow labelled with both things it carries, or let the map grow.
-- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, numbers, and its own caption when it needs one. The legend and the terms stay with the first.
+- When one map can't hold the system, draw each subsystem as one box, then give each a map below under its own heading. Each map has its own `<figure>`, its own paths, and its own caption when it needs one. The legend and the terms stay with the first.
 
 ### Flows
 
 **Tabs and rows**
 
-- Each common flow is a tab. Aim for two or three, since a new reader has to work out which to read first. When two cases share most of their steps, make one a variation of the other. When one is a single step of another seen up close, open it from that step as an `inside`.
-- About seven lanes fit beside the text on a laptop screen. When a flow needs more, move a side concern, such as working out the cost, into an `inside`, which has lanes of its own.
+- Each common flow is a tab. Aim for two or three, since a new reader has to work out which to read first.
+  - A run with its own start gets its own tab, such as a CI review and the author's later session with its findings.
+  - A step that several flows share gets its own tab too, linked from each with `flow`.
+  - When two cases share most of their steps, make one a variation of the other.
+  - When one is a single step of one other flow seen up close, open it from that step.
 - A row is one step: an arrow labelled with what it carries, with the reply in the same row, or work inside one party as a box on its lane. A refusal or a stop gets the stop colour.
 - A row's line is one sentence saying what the step means, in words the reader already has. A reader can follow the flow from the lanes alone, or from the lines alone.
 - When a call makes other calls or computes something before it answers, it gets a row with no reply. A row follows for each thing it does, then one for its answer, drawn to the party that uses it.
@@ -76,9 +83,19 @@ One sentence says what the system is and does. One line names the commit the pag
 
 **Detail that opens**
 
-Keep a flow's top level to about a dozen steps. Put the rest behind one of these, chosen by how the reader thinks of it:
+Find a flow's top level by folding it:
 
-- `group`: a stretch of the same flow, such as a back-and-forth between two parties, summed up in one row. The flow reads the same with it closed, so a step that hands something to a party that acts later stays out of it.
+1. Write the flow out flat, with every step a row.
+2. Look for stretches of rows that are mostly self-contained. The usual sign is a lane that acts in that stretch and hardly anywhere else, such as a subsystem doing its part. A lane may act in a few separate stretches, and each can fold on its own.
+3. Fold each into one row, when one plain sentence can sum it up.
+4. Do the same inside a folded stretch that is still long or wide, to any depth.
+5. Stop when the top level reads as the story of the flow.
+
+Use your judgment about what folds: the aim is the version that's easiest to read. The top level is often about a dozen rows or fewer. It may show less than the map does, since the reader can open it. A flow whose lanes all act throughout stays wide.
+
+Fold with one of these, chosen by how the reader thinks of the detail:
+
+- `group`: a stretch of the same flow, summed up in one row. Its lanes leave the top level when no row there uses them, and show again in the nested diagram it opens. The flow reads the same with it closed, so a step that hands something to a party that acts later stays out of it.
 - `flow`: a link to another tab, for a flow the reader would read on its own.
 - `inside`: the same step at a finer level, such as how a controller handles one request. Add one only where the reader's goal needs that party's parts.
 
@@ -126,6 +143,6 @@ When a question about the system would take several variations to answer, such a
 ## 3. Check it
 
 1. Open the page. It checks itself as it loads, and a red message at the top names the first mistake it finds, such as a lane with no definition or a group whose arrows don't match its steps. Fix it and reload, until there's no message.
-2. Look at each map at full size, then at each flow with "Expand all" on. The page can't tell when a label sits on an arrow or a box, or when text is cut off, such as a wide box on the first lane or a long aligned line in a sample.
+2. Look at each map at full size, and step through each of its paths. Then look at each flow with "Expand all" on. The page can't tell when a label sits on an arrow or a box, or when text is cut off, such as a wide box on the first lane or a long aligned line in a sample.
 3. Check each command, argument and reply against the code once more. Where the page says something can't or never happens, look for another way it could. For example, "a failed payment can't lose an order" is false if the order is saved only after the payment.
 4. Open the page for the user. Tell them which areas you kept shallow, one line each, so they can ask for more.

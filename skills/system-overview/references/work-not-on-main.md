@@ -5,7 +5,8 @@ For a page that shows an open PR or a planned ticket. The typical paths and the 
 ## On the map
 
 - A part that isn't on main says so in its sub line, such as "planned · JEL-302" or "pending · #42". Its arrows get the class `future`.
-- When the work adds parts to the numbered path itself, leave them off the main map. Give them a map of their own under it, headed with what changes. It shows only the new parts and the ones they talk to, with its own numbers, and its caption says what stays the same.
+- When the work is a run of its own, such as a worker that sends receipts, give it a path of its own, named for its PR or ticket. Its first step says where the work stands.
+- When the work adds parts to a path that is on main, leave them off the main map. Give them a map of their own under it, headed with what changes. It shows only the new parts and the ones they talk to, with its own path, and its caption says what stays the same.
 
 ## In the flows
 

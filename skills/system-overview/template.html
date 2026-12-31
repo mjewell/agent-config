@@ -250,6 +250,8 @@ select.toggle { font: 13px var(--mono); }
 .row.added, .row.changed { background: var(--var-bg); }
 /* A skipped row fades its contents, not itself, so a group's border round it stays solid. */
 .row.dropped > * { opacity: .38; }
+/* Its nested diagram fades with it, but the box stays solid, or the stripes behind it would show through the text. */
+.nest.dropped > .nest-hd, .nest.dropped > .nest-box > .seq-inner, .nest.dropped > .nest-foot { opacity: .38; }
 .grpn.vin, .grpn.var { color: var(--var); border-color: var(--var); }
 .grpn.skip { color: var(--muted); border-color: var(--muted); }
 .row.loophd { border-top: 1px solid var(--line); }
@@ -975,11 +977,11 @@ function gridHtml(f, v, src, rows, { owner, ctx, within, prefix }) {
   const offer = (s, key) => { const open = insideOpen(key);
     return `<span class="rowinside"><button class="tw" data-ins="${key}" aria-expanded="${open}"><span class="car${open ? ' on' : ''}" aria-hidden="true"></span><b>Inside ${esc(intoName(s))}</b></button>${open ? '' : vin(insideChanged(f, v, s.inside))}</span>`; };
   const nest = (s, num, key, cls, looped) => {
-    const ctx = `<b>Inside ${esc(intoName(s))}</b> <span class="muted">during step ${num}, ${fmt(s.label)}</span>`;
+    const ctx = `<b>Inside ${esc(intoName(s))}</b> <span class="muted">${num ? `during step ${num}` : 'skipped'}, ${fmt(s.label)}</span>`;
     const inner = seqHtml(f, v, s.inside, key, ctx);
     // In a loop, the frame's sides run on behind the nested diagram, so the frame reads as one piece around it.
     const guide = looped ? '<div class="loopguide" aria-hidden="true"><div></div></div>' : '';
-    return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd">${ctx}</div>` +
+    return `<div class="nest${cls}${num ? '' : ' dropped'}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd">${ctx}</div>` +
       `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
   };
   // A group's own grid, under its row. The caller gives the border classes.
@@ -1006,9 +1008,9 @@ function gridHtml(f, v, src, rows, { owner, ctx, within, prefix }) {
       const skipped = st === 'dropped';
       if (!skipped) n++;
       k = 0;
-      groupNum = prefix + n;
+      groupNum = skipped ? '' : prefix + n;
       const key = `${flowId}.${s.id}`;
-      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${key}" data-type="ghd"${owner ? ` data-parent="${owner}"` : ''}${s.inside ? ` data-inside="${insideOpen(key) ? 1 : 0}"` : ''}><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${groupNum} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : groupNum}</span>` +
+      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${key}" data-type="ghd"${owner ? ` data-parent="${owner}"` : ''}${s.inside ? ` data-inside="${insideOpen(key) ? 1 : 0}"` : ''}><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${groupNum} in detail`}</span></div><div class="note"><span class="num">${groupNum}</span>` +
         `<span class="body"><button class="tw rowt" data-grp="${key}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(changedInside(s.id))}</span></button>${s.inside ? offer(s, key) : ''}</span></div></div>`;
     }
     let marks;

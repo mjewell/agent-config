@@ -138,37 +138,57 @@ select.toggle { font: 13px var(--mono); }
 .terms dt { font-weight: 600; font-size: 14px; }
 .terms dd { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 
-/* Stepping along a map's path: the step's arrow and its ends stay lit, and the rest fades. */
+/* Stepping along a map's path: the step's arrow takes the accent colour, a blob runs along it, and the part it reaches
+   swells as the blob lands. Nothing else changes, so the rest of the map stays readable. */
 .map-svg .n, .map-svg .edge-label { pointer-events: none; }
 .map-svg .n:not(.main) { display: none; }
 .map-svg .hit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; outline: none; }
-.map-svg .hit:hover, .map-svg .hit:focus-visible { stroke: color-mix(in srgb, var(--accent) 22%, transparent); }
-.map-svg .part, .map-svg .edge, .map-svg .edge-label, .map-svg .n { transition: opacity .15s; }
-.map-svg.stepping :is(.part, .edge, .edge-label, .n):not(.on) { opacity: .22; }
-.map-svg.stepping .edge.on:not(.main) { stroke: var(--fg); stroke-width: 2.2; }
-.map-svg.stepping .edge-label.on { fill: var(--fg); }
+.map-svg .hit:hover, .map-svg .hit:focus-visible { stroke: color-mix(in srgb, var(--accent) 18%, transparent); }
+.map-svg .edge, .map-svg .n circle, .map-svg .edge-label { transition: stroke .2s, fill .2s; }
+.map-svg .edge.on { stroke: var(--accent); stroke-width: 3; marker-end: url(#ah-on); }
+.map-svg .edge-label.on, .map-svg .n.on circle { fill: var(--accent); }
+.map-svg .part.on > rect { stroke-width: calc(2.5px + var(--land, 0) * 2.5px); }
+.map-svg .blob { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 30%, transparent); stroke-width: 8; pointer-events: none; }
 .walkbtn { justify-self: start; }
-.walk { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; }
-.walk:focus { outline: none; border-color: var(--accent); }
+.walk { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.walk:focus { outline: none; }
+.walk:focus-visible { border-color: var(--accent); }
 .walk[hidden], .walkbtn[hidden] { display: none; }
-.walk-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.walk-hd h3 { margin-right: auto; }
-.walk-n { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: var(--fg); color: var(--panel); font: 600 12px var(--sans); }
-.walk-n.side { background: none; border: 1.5px solid var(--muted); }
-.walk .toggle:disabled { opacity: .4; cursor: default; }
-/* As tall as a full step, so the buttons stay put from one step to the next. */
-.walk-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px 32px; min-height: 154px; align-content: start; }
-.walk-text { display: grid; gap: 8px; align-content: start; font-size: 14.5px; }
-.walk-text .aside { font-size: 13.5px; color: var(--muted); }
+/* The buttons sit in a bar of a fixed height at the panel's top, so they stay under the thumb from step to step. */
+.walk-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.walk-bar .icon-btn { flex: none; width: 40px; height: 40px; border-radius: 8px; }
+.walk-bar .icon-btn svg { width: 20px; height: 20px; }
+.walk-bar [data-do="next"]:not(:disabled) { color: var(--panel); background: var(--accent); }
+.walk-bar .icon-btn:disabled { opacity: .35; cursor: default; border-color: transparent; }
+.walk-prog { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.walk-prog button { all: unset; flex: 1; min-width: 0; padding: 14px 0; cursor: pointer; }
+.walk-prog button::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--line); transition: background .25s; }
+.walk-prog button.past::before { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.walk-prog button[aria-current]::before { background: var(--accent); }
+.walk-prog button:hover::before { background: var(--accent); }
+.walk-prog button:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 4px; }
+/* As tall as a full step, so the page under the panel moves little from one step to the next. */
+.walk-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 32px; min-height: 160px; align-content: start; padding: 16px; }
+.walk-text { display: grid; gap: 10px; align-content: start; }
+.walk-text h3 { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-size: 17px; }
+.walk-n { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: var(--panel); font: 600 12.5px var(--sans); }
+.walk-n.side { background: none; border: 2px solid var(--accent); }
+.walk-text .aside { font-size: 14px; color: var(--muted); }
 .walk-text .aside b { color: var(--fg); font-weight: 600; }
 .walk-text .aside.fails b { color: var(--stop); }
-.rec { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 13.5px; align-content: start; }
+.rec { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; align-content: start; align-self: start; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
 .rec .lbl { grid-column: 1 / -1; margin-bottom: 2px; }
 .rec dt { color: var(--muted); padding: 1px 0; }
 .rec dd { margin: 0; padding: 1px 8px; border-radius: 4px; }
 .rec dd.empty { color: var(--muted); }
 .rec dd.new { background: var(--accent-bg); font-weight: 600; }
 @media (max-width: 720px) { .walk-body { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-body > * { animation: walk-in .25s ease-out; }
+  .rec dd.new { animation: walk-new .6s .15s ease-out backwards; }
+}
+@keyframes walk-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes walk-new { from { opacity: 0; transform: translateX(-8px); } }
 
 /* flow player */
 /* The flows: a segmented control, the picked flow raised out of the track. */
@@ -388,6 +408,7 @@ addEventListener('error', (e) => {
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker>
         <marker id="ah-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--fg)"/></marker>
+        <marker id="ah-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--accent)"/></marker>
       </defs>
       <rect class="band" x="12" y="12" width="370" height="296" rx="8"/>
       <text class="band-name" x="28" y="36">In the browser</text><text class="band-note" x="124" y="36">what the shopper sees and clicks</text>
@@ -1161,7 +1182,16 @@ $('refsBtn').addEventListener('click', () => {
 /* maps: the paths a reader steps along */
 // Each map draws the path picked on it, and one step of it at a time in a panel under it. The arrows' clickable copies,
 // the picker and the panel are made here, so a map's markup holds only the drawing.
+let walker = null; // the map last stepped along, which the arrow keys move
 for (const svg of document.querySelectorAll('#map .map-svg')) setUpMap(svg);
+// While a step shows, left and right move along the path and Escape closes it, wherever the focus is but in the flows,
+// which have arrow keys of their own.
+document.addEventListener('keydown', (e) => {
+  if (!walker || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('#flows')) return;
+  if (e.key === 'Escape' && $('tpop').hidden) walker.show(null);
+  const step = e.key === 'ArrowRight' ? walker.near().next : e.key === 'ArrowLeft' ? walker.near().back : null;
+  if (step) { e.preventDefault(); walker.show(step); }
+});
 function setUpMap(svg) {
   const all = (sel) => [...svg.querySelectorAll(sel)];
   const edges = all('.edge[data-arrow]'), arrows = new Set(edges.map((e) => e.dataset.arrow));
@@ -1181,7 +1211,7 @@ function setUpMap(svg) {
     }
     if (p.steps[0].side) throw new Error(`the path ${p.id} starts with a side step`);
   }
-  let path = paths[0], at = null;
+  let path = paths[0], at = null, frame = 0;
   const box = svg.closest('.scroll');
   const picker = document.createElement('div'), btn = document.createElement('button'), panel = document.createElement('div');
   picker.className = 'chips';
@@ -1190,6 +1220,11 @@ function setUpMap(svg) {
   Object.assign(panel, { className: 'walk', tabIndex: -1, hidden: true });
   panel.setAttribute('role', 'group');
   panel.setAttribute('aria-label', 'Steps along the map');
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const barBtn = (does, label, d) => `<button class="icon-btn" data-do="${does}" aria-label="${label}" title="${label}">${icon(d)}</button>`;
+  // The bar is made once and only updated, so the button just pressed keeps its place and the focus.
+  panel.innerHTML = `<div class="walk-bar">${barBtn('back', 'Previous step', 'M15 5l-7 7 7 7')}<div class="walk-prog"></div>${barBtn('next', 'Next step', 'M9 5l7 7-7 7')}${barBtn('end', 'Close', 'M6 6l12 12M18 6L6 18')}</div><div class="walk-body" aria-live="polite"></div>`;
+  const [prog, body] = ['.walk-prog', '.walk-body'].map((c) => panel.querySelector(c));
   box.after(btn, panel);
 
   function draw() {
@@ -1203,32 +1238,72 @@ function setUpMap(svg) {
       if (x.matches('.n')) x.querySelector('text').textContent = i >= 0 ? i + 1 : '';
     }
     for (const x of all('.part')) x.classList.toggle('on', ends.includes(x.dataset.part));
-    svg.classList.toggle('stepping', !!at);
     panel.hidden = !at;
     btn.hidden = !!at;
-    if (at) panel.innerHTML = stepHtml(nums);
+    if (at) drawStep(nums);
+    runBlob();
   }
-  function stepHtml(nums) {
-    const i = path.steps.indexOf(at);
-    const prev = path.steps.slice(0, i).filter((s) => !s.side).at(-1), next = path.steps.slice(i + 1).find((s) => !s.side);
+  // The numbered steps either side of the one shown.
+  const near = () => { const i = path.steps.indexOf(at); return { back: path.steps.slice(0, i).filter((s) => !s.side).at(-1), next: path.steps.slice(i + 1).find((s) => !s.side) }; };
+  // A blob runs along the step's arrow again and again, and the part it reaches swells as it lands.
+  function runBlob() {
+    cancelAnimationFrame(frame);
+    for (const b of all('.blob')) b.remove();
+    for (const p of all('.part')) p.style.removeProperty('--land');
+    if (!at || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const runs = edges.filter((e) => e.dataset.arrow === at.arrow).map((edge) => {
+      const blob = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      blob.setAttribute('class', 'blob');
+      blob.setAttribute('r', 5);
+      edge.after(blob);
+      return { edge, blob, length: edge.getTotalLength(), end: all('.part').find((p) => p.dataset.part === edge.dataset.to) };
+    });
+    const began = performance.now();
+    const tick = (now) => {
+      for (const { edge, blob, length, end } of runs) {
+        // A short arrow takes a little less time than a long one, then the landing fades before the next run.
+        const travel = 700 + length * 1.5, t = Math.max(0, now - began) % (travel + 700);
+        const x = Math.min(1, t / travel), eased = x * x * (3 - 2 * x);
+        const { x: cx, y: cy } = edge.getPointAtLength(eased * length);
+        blob.setAttribute('cx', cx);
+        blob.setAttribute('cy', cy);
+        blob.setAttribute('opacity', Math.min(1, x * 8, (1 - x) * 8));
+        end.style.setProperty('--land', x < 1 ? 0 : Math.max(0, 1 - (t - travel) / 500));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    tick(began); // places the blob before the first frame is drawn
+  }
+  function drawStep(nums) {
+    const i = path.steps.indexOf(at), { back, next } = near();
+    // On a side step, the bar marks the numbered step it belongs to.
+    const here = at.side ? back : at;
+    panel.querySelector('[data-do="back"]').disabled = !back;
+    panel.querySelector('[data-do="next"]').disabled = !next;
+    prog.innerHTML = nums.map((s, k) => `<button data-go="${s.arrow}" class="${k < nums.indexOf(here) ? 'past' : ''}"${s === here ? ' aria-current="step"' : ''} aria-label="Step ${k + 1}: ${esc(s.title)}" title="${esc(s.title)}"></button>`).join('');
     const known = Object.assign({}, ...path.steps.slice(0, i + 1).map((s) => s.adds));
     const fields = [...new Set(path.steps.flatMap((s) => Object.keys(s.adds || {})))];
-    const go = (s, label) => `<button class="toggle" data-go="${s ? s.arrow : ''}"${s ? '' : ' disabled'}>${label}</button>`;
     const field = (f) => { const cls = !(f in known) ? 'empty' : at.adds && f in at.adds ? 'new' : ''; return `<dt>${esc(f)}</dt><dd class="${cls}">${esc(f in known ? known[f] : 'not yet')}</dd>`; };
-    return `<div class="walk-hd"><span class="walk-n${at.side ? ' side' : ''}">${at.side ? '' : nums.indexOf(at) + 1}</span><h3>${esc(at.title)}</h3>${go(prev, '← Back')}${go(next, 'Next →')}<button class="toggle" data-end>Close</button></div>` +
-      `<div class="walk-body"><div class="walk-text"><p>${fmt(at.text)}</p>${at.why ? `<p class="aside"><b>Why:</b> ${fmt(at.why)}</p>` : ''}${at.fails ? `<p class="aside fails"><b>If it fails:</b> ${fmt(at.fails)}</p>` : ''}` +
+    body.innerHTML = `<div class="walk-text"><h3><span class="walk-n${at.side ? ' side' : ''}">${at.side ? '' : nums.indexOf(at) + 1}</span>${esc(at.title)}</h3>` +
+      `<p>${fmt(at.text)}</p>${at.why ? `<p class="aside"><b>Why:</b> ${fmt(at.why)}</p>` : ''}${at.fails ? `<p class="aside fails"><b>If it fails:</b> ${fmt(at.fails)}</p>` : ''}` +
       `${at.row ? `<p><button class="jump" data-row-link="${at.row.join('.')}">See the exact calls</button></p>` : ''}</div>` +
-      (fields.length ? `<dl class="rec"><div class="lbl">Example: ${esc(path.example)}</div>${fields.map(field).join('')}</dl>` : '') + '</div>';
+      (fields.length ? `<dl class="rec"><div class="lbl">Example: ${esc(path.example)}</div>${fields.map(field).join('')}</dl>` : '');
   }
-  // Shows a step, or none, and moves the focus with it, so the arrow keys work from there.
+  // Shows a step, or none. Only opening the panel scrolls the page: after that it holds still, so the buttons do too.
   function show(step) {
+    const opening = !at;
     at = step;
     draw();
-    if (!at) { btn.focus({ preventScroll: true }); return; }
+    if (!at) { walker = null; btn.focus({ preventScroll: true }); return; }
+    walker = { show, near };
+    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const a = edges.find((e) => e.dataset.arrow === at.arrow).getBoundingClientRect(), b = box.getBoundingClientRect();
-    box.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
+    if (a.left < b.left + 60 || a.right > b.right - 60) box.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: smooth });
+    if (!opening) return;
     panel.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'nearest' });
+    // Brings the panel up, but never so far that the map goes off the top.
+    const down = Math.min(panel.getBoundingClientRect().bottom + 12 - innerHeight, b.top - 12);
+    if (down > 0) scrollBy({ top: down, behavior: smooth });
   }
   const stepOf = (arrow) => path.steps.find((s) => s.arrow === arrow);
   // An arrow only another path uses opens on that path.
@@ -1251,7 +1326,7 @@ function setUpMap(svg) {
     const c = e.target.closest('[data-path]');
     if (!c) return;
     path = paths.find((p) => p.id === c.dataset.path);
-    if (at) show(path.steps[0]); else draw();
+    if (at) show(path.steps[0]); else draw(); // stepping goes on, along the path picked
     picked(picker).focus({ preventScroll: true });
   });
   btn.addEventListener('click', () => show(path.steps[0]));
@@ -1260,14 +1335,8 @@ function setUpMap(svg) {
     if (!b) return;
     if (b.dataset.go) show(stepOf(b.dataset.go));
     else if (b.dataset.rowLink) openAt(...b.dataset.rowLink.split('.'));
-    else if ('end' in b.dataset) show(null);
-  });
-  panel.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { show(null); return; }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const { go } = panel.querySelectorAll('[data-go]')[e.key === 'ArrowRight' ? 1 : 0].dataset;
-    if (go) show(stepOf(go));
+    else if (b.dataset.do === 'end') show(null);
+    else show(near()[b.dataset.do]);
   });
   draw();
 }

@@ -1302,13 +1302,17 @@ function setUpMap(svg) {
     if (!at) { walker = null; btn.focus({ preventScroll: true }); return; }
     walker = { show, near };
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const a = edges.find((e) => e.dataset.arrow === at.arrow).getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (a.left < b.left + 60 || a.right > b.right - 60) box.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: smooth });
+    const edge = edges.find((e) => e.dataset.arrow === at.arrow), a = edge.getBoundingClientRect(), b = box.getBoundingClientRect();
+    // An arrow too long to show whole shows where it ends, since that's the part the step reaches.
+    const middle = a.width > b.width - 120 ? edge.getPointAtLength(edge.getTotalLength()).matrixTransform(edge.getScreenCTM()).x : a.left + a.width / 2;
+    if (a.left < b.left + 60 || a.right > b.right - 60) box.scrollBy({ left: middle - b.left - b.width / 2, behavior: smooth });
     if (!opening) return;
     panel.focus({ preventScroll: true });
     // Brings the panel up, but never so far that the map goes off the top.
     const down = Math.min(panel.getBoundingClientRect().bottom + 12 - innerHeight, b.top - 12);
-    if (down > 0) scrollBy({ top: down, behavior: smooth });
+    // The button is under the map, so a tall map's top may have gone off by now. It comes back when the panel's buttons
+    // still fit under it.
+    if (down > 0 || (b.top < 0 && b.height + 80 < innerHeight)) scrollBy({ top: down, behavior: smooth });
   }
   const stepOf = (arrow) => path.steps.find((s) => s.arrow === arrow);
   // An arrow only another path uses opens on that path.

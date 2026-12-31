@@ -80,7 +80,7 @@ select.toggle { font: 13px var(--mono); }
 .car { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); transition: transform .12s; }
 .tw:hover .car { border-color: var(--fg); }
 .car::before { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-1px) rotate(-45deg); }
-.open > .car, .open > * > .car, .row.open .car { transform: rotate(90deg); }
+.open > .car, .open > * > .car, .row.open .car, .car.open-car { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* party kinds: the same mark and colour on the map, in a lane header and in the legend */
@@ -115,8 +115,8 @@ select.toggle { font: 13px var(--mono); }
 .map-svg .part[data-part]:hover rect, .map-svg .part[data-part]:focus-visible rect { stroke-width: 2.5; }
 .map-svg .part[data-part]:focus-visible { outline: none; }
 /* The main path is thick and numbered, and every other arrow is thin and muted, so the eye finds the path first. */
-.map-svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; }
-.map-svg .edge.main { stroke: var(--fg); stroke-width: 3; }
+.map-svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; marker-end: url(#ah); }
+.map-svg .edge.main { stroke: var(--fg); stroke-width: 3; marker-end: url(#ah-main); }
 .map-svg .edge.back { stroke-dasharray: 5 4; }
 .map-svg .edge.future { stroke-dasharray: 1.5 4; stroke-linecap: round; }
 .map-svg .edge.main.future { stroke-width: 2.2; stroke-dasharray: 1.5 5; }
@@ -137,6 +137,58 @@ select.toggle { font: 13px var(--mono); }
 .terms div { min-width: 0; }
 .terms dt { font-weight: 600; font-size: 14px; }
 .terms dd { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+/* Stepping along a map's path: the step's arrow takes the accent colour, a blob runs along it, and the part it reaches
+   swells as the blob lands. Nothing else changes, so the rest of the map stays readable. */
+.map-svg .n, .map-svg .edge-label { pointer-events: none; }
+.map-svg .n:not(.main) { display: none; }
+.map-svg .hit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; outline: none; }
+.map-svg .hit:hover, .map-svg .hit:focus-visible { stroke: color-mix(in srgb, var(--accent) 18%, transparent); }
+.map-svg .edge, .map-svg .n circle, .map-svg .edge-label { transition: stroke .2s, fill .2s; }
+.map-svg .edge.on { stroke: var(--accent); stroke-width: 3; marker-end: url(#ah-on); }
+.map-svg .edge-label.on, .map-svg .n.on circle { fill: var(--accent); }
+.map-svg .part.on > rect { stroke-width: calc(2.5px + var(--land, 0) * 2.5px); }
+.map-svg .blob { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 30%, transparent); stroke-width: 8; pointer-events: none; }
+.walkbtn { justify-self: start; }
+.walk { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.walk:focus { outline: none; }
+.walk:focus-visible { border-color: var(--accent); }
+.walk[hidden], .walkbtn[hidden] { display: none; }
+/* The buttons sit in a bar of a fixed height at the panel's top, so they stay under the thumb from step to step. */
+.walk-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.walk-bar .icon-btn { flex: none; width: 40px; height: 40px; border-radius: 8px; }
+.walk-bar .icon-btn svg { width: 20px; height: 20px; }
+.walk-bar [data-do="next"]:not(:disabled) { color: var(--panel); background: var(--accent); }
+.walk-bar .icon-btn:disabled { opacity: .35; cursor: default; border-color: transparent; }
+.walk-prog { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.walk-prog button { all: unset; flex: 1; min-width: 0; padding: 14px 0; cursor: pointer; }
+.walk-prog button::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--line); transition: background .25s; }
+.walk-prog button.past::before { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.walk-prog button[aria-current]::before { background: var(--accent); }
+.walk-prog button:hover::before { background: var(--accent); }
+.walk-prog button:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 4px; }
+/* As tall as a full step, so the page under the panel moves little from one step to the next. */
+.walk-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 32px; min-height: 160px; align-content: start; padding: 16px; }
+.walk-text { display: grid; gap: 10px; align-content: start; }
+.walk-text h3 { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-size: 17px; }
+.walk-n { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: var(--panel); font: 600 12.5px var(--sans); }
+.walk-n.side { background: none; border: 2px solid var(--accent); }
+.walk-text .aside { font-size: 14px; color: var(--muted); }
+.walk-text .aside b { color: var(--fg); font-weight: 600; }
+.walk-text .aside.fails b { color: var(--stop); }
+.rec { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; align-content: start; align-self: start; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.rec .lbl { grid-column: 1 / -1; margin-bottom: 2px; }
+.rec dt { color: var(--muted); padding: 1px 0; }
+.rec dd { margin: 0; padding: 1px 8px; border-radius: 4px; }
+.rec dd.empty { color: var(--muted); }
+.rec dd.new { background: var(--accent-bg); font-weight: 600; }
+@media (max-width: 720px) { .walk-body { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-body > * { animation: walk-in .25s ease-out; }
+  .rec dd.new { animation: walk-new .6s .15s ease-out backwards; }
+}
+@keyframes walk-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes walk-new { from { opacity: 0; transform: translateX(-8px); } }
 
 /* flow player */
 /* The flows: a segmented control, the picked flow raised out of the track. */
@@ -347,14 +399,16 @@ addEventListener('error', (e) => {
     <div class="scroll">
     <!-- The map. Group parts in bands by where they run, each with a one-line note. A part is a <g class="part KIND"
          data-part="NAME" role="button" tabindex="0">, NAME matching an entry in OVERVIEW.parts. Label every edge with
-         what it carries. The path most runs take is numbered: its edges and labels add the class main, each has a number on
-         it, <g class="n">. Parts that a number shares, such as two outcomes of one step, repeat it.
-         A part whose code isn't on main says so in its sub line, such as "pending · #42", and its edges add the class
-         future, which draws them dotted. -->
-    <svg class="map-svg" viewBox="0 0 1120 320" role="img" aria-label="A shopper clicks Pay in the web app, which sends the order to the API. The API charges the payment provider, then writes the order to the database. Beside that path, an agent reviews each order before the charge, and a worker, in review, takes receipt jobs from the database.">
+         what it carries. An arrow a path uses has an id: its edge has data-arrow="ID", and data-from and data-to naming
+         the parts at its ends, and its label and its number, an empty <g class="n">, have the same data-arrow. The
+         script numbers and thickens the arrows of the path picked, from OVERVIEW.paths. Arrows that share a step, such as
+         its two outcomes, share an id. A part whose code isn't on main says so in its sub line, such as "pending · #42",
+         and its edges add the class future, which draws them dotted. -->
+    <svg class="map-svg" viewBox="0 0 1180 320" role="img" aria-label="A shopper clicks Pay in the web app, which sends the order to the API. The API charges the payment provider, then writes the order to the database. Beside that path, an agent reviews each order before the charge, and a worker, in review, takes receipt jobs from the database and sends each receipt through the mail provider.">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker>
         <marker id="ah-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--fg)"/></marker>
+        <marker id="ah-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--accent)"/></marker>
       </defs>
       <rect class="band" x="12" y="12" width="370" height="296" rx="8"/>
       <text class="band-name" x="28" y="36">In the browser</text><text class="band-note" x="124" y="36">what the shopper sees and clicks</text>
@@ -363,30 +417,31 @@ addEventListener('error', (e) => {
       <g class="part person" data-part="Shopper" role="button" tabindex="0"><rect x="28" y="82" width="110" height="46" rx="23"/><text class="name" x="83" y="110">Shopper</text></g>
       <g class="part" data-part="Web app" role="button" tabindex="0"><rect x="246" y="82" width="120" height="46" rx="4"/><text class="name" x="306" y="103">Web app</text><text class="sub" x="306" y="119">React</text></g>
       <g class="part" data-part="API" role="button" tabindex="0"><rect x="560" y="82" width="160" height="46" rx="4"/><text class="name" x="640" y="103">API</text><text class="sub" x="640" y="119">orders, prices</text></g>
-      <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="990" y="82" width="116" height="46" rx="4"/><text class="name" x="1048" y="110">Payments</text></g>
+      <g class="part ext" data-part="Payments" role="button" tabindex="0"><rect x="1050" y="82" width="116" height="46" rx="4"/><text class="name" x="1108" y="110">Payments</text></g>
       <g class="part agent" data-part="Order review" role="button" tabindex="0"><rect x="466" y="236" width="130" height="46" rx="4"/><text class="name" x="531" y="257">Order review</text><text class="sub" x="531" y="273">Claude agent</text></g>
       <g class="part store" data-part="Database" role="button" tabindex="0"><rect x="630" y="236" width="120" height="46" rx="4"/><line class="base" x1="630" y1="282" x2="750" y2="282" stroke="currentColor"/><text class="name" x="690" y="263">Database</text></g>
       <g class="part" data-part="Worker" role="button" tabindex="0"><rect x="840" y="236" width="106" height="46" rx="4"/><text class="name" x="893" y="257">Worker</text><text class="sub" x="893" y="273">pending · #42</text></g>
-      <g marker-end="url(#ah-main)">
-        <line class="edge main" x1="138" y1="105" x2="244" y2="105"/>
-        <line class="edge main" x1="366" y1="105" x2="558" y2="105"/>
-        <line class="edge main" x1="720" y1="105" x2="988" y2="105"/>
-        <line class="edge main" x1="690" y1="128" x2="690" y2="234"/>
-      </g>
-      <g marker-end="url(#ah)">
-        <line class="edge" x1="580" y1="128" x2="580" y2="234"/>
-        <line class="edge future" x1="750" y1="259" x2="838" y2="259"/>
-      </g>
-      <g class="n"><circle cx="186" cy="105" r="11"/><text x="186" y="109">1</text></g>
-      <g class="n"><circle cx="416" cy="105" r="11"/><text x="416" y="109">2</text></g>
-      <g class="n"><circle cx="840" cy="105" r="11"/><text x="840" y="109">3</text></g>
-      <g class="n"><circle cx="690" cy="176" r="11"/><text x="690" y="180">4</text></g>
-      <text class="edge-label main" x="188" y="84">clicks Pay</text>
-      <text class="edge-label main" x="416" y="84">the cart</text>
-      <text class="edge-label main" x="840" y="84">charges the card</text>
-      <text class="edge-label main" x="708" y="180" style="text-anchor:start">writes the order</text>
-      <text class="edge-label" x="572" y="180" style="text-anchor:end">order to check</text>
-      <text class="edge-label" x="794" y="252">receipt job</text>
+      <g class="part ext" data-part="Email" role="button" tabindex="0"><rect x="1050" y="236" width="116" height="46" rx="4"/><text class="name" x="1108" y="263">Email</text></g>
+      <line class="edge" data-arrow="pay" data-from="Shopper" data-to="Web app" x1="138" y1="105" x2="244" y2="105"/>
+      <line class="edge" data-arrow="cart" data-from="Web app" data-to="API" x1="366" y1="105" x2="558" y2="105"/>
+      <line class="edge" data-arrow="charge" data-from="API" data-to="Payments" x1="720" y1="105" x2="1048" y2="105"/>
+      <line class="edge" data-arrow="write" data-from="API" data-to="Database" x1="690" y1="128" x2="690" y2="234"/>
+      <line class="edge" data-arrow="review" data-from="API" data-to="Order review" x1="580" y1="128" x2="580" y2="234"/>
+      <line class="edge future" data-arrow="job" data-from="Database" data-to="Worker" x1="750" y1="259" x2="838" y2="259"/>
+      <line class="edge future" data-arrow="mail" data-from="Worker" data-to="Email" x1="946" y1="259" x2="1048" y2="259"/>
+      <g class="n" data-arrow="pay"><circle cx="186" cy="105" r="11"/><text x="186" y="109"></text></g>
+      <g class="n" data-arrow="cart"><circle cx="416" cy="105" r="11"/><text x="416" y="109"></text></g>
+      <g class="n" data-arrow="charge"><circle cx="870" cy="105" r="11"/><text x="870" y="109"></text></g>
+      <g class="n" data-arrow="write"><circle cx="690" cy="176" r="11"/><text x="690" y="180"></text></g>
+      <g class="n" data-arrow="job"><circle cx="788" cy="259" r="11"/><text x="788" y="263"></text></g>
+      <g class="n" data-arrow="mail"><circle cx="1004" cy="259" r="11"/><text x="1004" y="263"></text></g>
+      <text class="edge-label" data-arrow="pay" x="188" y="84">clicks Pay</text>
+      <text class="edge-label" data-arrow="cart" x="416" y="84">the cart</text>
+      <text class="edge-label" data-arrow="charge" x="870" y="84">charges the card</text>
+      <text class="edge-label" data-arrow="write" x="708" y="180" style="text-anchor:start">writes the order</text>
+      <text class="edge-label" data-arrow="review" x="572" y="180" style="text-anchor:end">order to check</text>
+      <text class="edge-label" data-arrow="job" x="794" y="238">receipt job</text>
+      <text class="edge-label" data-arrow="mail" x="1006" y="238">receipt</text>
     </svg>
     </div>
     <!-- The caption is one line: the rule that explains how the parts are split, and any arrow left off the map. Leave it
@@ -430,7 +485,7 @@ const OVERVIEW = {
     'Database': { def: 'Postgres. Holds products, orders and the receipt queue.', flow: 'order' },
     'Payments': { def: 'The card processor. It charges a card, or declines it.', flow: 'order' },
     'Worker': { def: 'A process that takes jobs off the queue to send receipts. It\'s in review in #42.', flow: 'receipt' },
-    'Email': { def: 'The mail provider. It sends the receipt emails.' },
+    'Email': { def: 'The mail provider. It sends the receipt emails.', flow: 'receipt' },
     'worker/main.ts': { def: 'Polls the queue, and hands each job to its handler.' },
     'worker/receipts.ts': { def: 'The receipt handler: reads the order, renders the email and sends it.' },
   },
@@ -439,6 +494,43 @@ const OVERVIEW = {
   terms: [
     ['Order', 'A paid cart: its lines, their prices then, and the total charged.'],
     ['Receipt job', 'A row in the queue table that asks the worker to email one order\'s receipt.'],
+  ],
+
+  // The paths a reader can step along on the map, the one most runs take first. Two or more get a picker above the map.
+  // Each step is an arrow, named by its data-arrow, and a path uses an arrow once:
+  //   title, text        what happens, in terms of what each part is for. Commands and arguments belong in the flow.
+  //   why, fails         a reason the arrows don't show, and what happens when the step goes wrong
+  //   adds               what the example gains here. Each path follows one example, and the page shows what is known
+  //                      of it so far. Leave both out when no one thing runs through the path.
+  //   row                the flow and step that show the exact calls, as a link
+  //   side: true         an arrow beside the path, such as a check a step makes. It has no number, and Next skips it, but
+  //                      clicking it opens it. It goes right after the step it belongs to.
+  paths: [
+    { id: 'order', name: 'Place an order', example: '2 mugs at $12 each', steps: [
+      { arrow: 'pay', title: 'The shopper clicks Pay', row: ['order', 'pay'], adds: { Items: '2 mugs' },
+        text: 'The cart has lived in the browser until now. There is no order yet.' },
+      { arrow: 'cart', title: 'The web app sends the cart', row: ['order', 'post'], adds: { Total: '$24', 'Fraud check': 'passed' },
+        text: 'Only the items and quantities are sent. The API looks up the prices itself, then has an agent check the order for fraud.',
+        why: 'The browser can send any price, so the API never reads one from it.',
+        fails: 'An order that looks like fraud is held, and nothing is charged.' },
+      { arrow: 'review', side: true, title: 'An agent checks for fraud', row: ['order', 'review'], adds: { 'Fraud check': 'passed' },
+        text: 'It reads the whole order, then passes it or holds it.',
+        why: 'A rule list missed new patterns, so an agent reads each order instead.' },
+      { arrow: 'charge', title: 'The API charges the card', row: ['order', 'charge'], adds: { Payment: '$24 charged' },
+        text: 'It charges the total it worked out.',
+        why: 'The order is saved only after this, so a declined card leaves nothing behind.',
+        fails: 'A declined card stops here, and the shopper is asked for another.' },
+      { arrow: 'write', title: 'The API writes the order', row: ['order', 'save'], adds: { 'Order id': '1001' },
+        text: 'The order and its lines are saved, and the shopper sees the confirmation.' },
+    ] },
+    { id: 'receipt', name: 'Send a receipt · #42', example: 'order 1001', steps: [
+      { arrow: 'job', title: 'The worker takes the receipt job', row: ['receipt', 'poll'], adds: { Job: 'taken' },
+        text: 'In review. The API leaves a job with each order, and the worker picks it up a few seconds later.',
+        why: 'The shopper never waits for the email.' },
+      { arrow: 'mail', title: 'The worker emails the receipt', row: ['receipt', 'send'], adds: { Receipt: 'sent' },
+        text: 'It writes the email from the saved order, and the mail provider sends it.',
+        fails: 'The job stays in the queue, and the next poll tries again.' },
+    ] },
   ],
 
   // Types a pseudocode line can name. Each name in pc or ts becomes a button that opens its definition.
@@ -472,8 +564,10 @@ const OVERVIEW = {
   //                      opened row offers the inside last; opening that shows the nested sequence at the end of
   //                      the step. Step ids are unique across a flow, insides included, so a variation reaches a
   //                      nested step by its id as it does any other.
-  //   group              steps this one sums up: closed, the row shows its own arrow and line; opened, the steps
-  //                      appear in its place, numbered n.1, n.2. Its arrows are its first step's and its last step's
+  //   group              steps this one sums up, which may have groups of their own: closed, the row shows its own arrow
+  //                      and line; opened, it shows the steps, numbered n.1, n.2. When they use a lane that no row
+  //                      outside the group shows, they open as a nested sequence with only their lanes, so the flow
+  //                      round them stays narrow. Otherwise they open in its place. Its arrows are its first step's and its last step's
   //                      last, labels included, unless it is work on the lane of the one party that starts every
   //                      step. A variation may name and add steps inside a group; the group stays closed, with a
   //                      badge saying the variation changes it. A variation may also add a group of its own.
@@ -499,6 +593,11 @@ const OVERVIEW = {
         { id: 'p', name: 'Payments', kind: 'ext', sub: 'card processor' },
       ],
       steps: [
+        { id: 'checkout', from: 's', to: 'w', label: 'opens checkout', back: 'order to confirm', s: 'The shopper checks out, and gives an address.',
+          group: [
+            { id: 'open', from: 's', to: 'w', label: 'opens checkout', back: 'address form', s: 'The web app asks where to send the order.' },
+            { id: 'address', from: 's', to: 'w', label: 'address', back: 'order to confirm', s: 'It shows the cart and the address to confirm.' },
+          ] },
         { id: 'pay', from: 's', to: 'w', label: 'clicks Pay', s: 'The shopper pays for the cart.' },
         { id: 'place', from: 'w', to: 'a', label: '`POST /orders`', back: '201 · order id', s: 'The web app places the order, and gets its id back.',
           group: [
@@ -577,8 +676,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const FLOWS = Object.fromEntries(OVERVIEW.flows.map((f) => [f.id, f]));
-// A step and its group's steps, which share its sequence.
-const withGroup = (s) => [s, ...(s.group || [])];
+// A step and its group's steps, at any depth, which are all rows of one sequence.
+const withGroup = (s) => [s, ...(s.group || []).flatMap(withGroup)];
 // The steps a variation's op brings: the ones it adds, or the one it changes a step to.
 const opSteps = (o) => o.steps || (o.step ? [o.step] : []);
 // A step and the steps under it: its group's, and its inside's, at any depth.
@@ -599,13 +698,7 @@ const KIND_ORDER = ['person', 'ours', 'agent', 'store', 'ext'];
 for (const kind of Object.keys(OVERVIEW.kinds)) if (!KIND_ORDER.includes(kind)) throw new Error(`unknown kind ${kind}`);
 const usesFuture = !!document.querySelector('#map .future');
 $('legend').innerHTML = KIND_ORDER.filter((k) => OVERVIEW.kinds[k]).map((k) => `<span><i class="k ${k}"></i>${esc(OVERVIEW.kinds[k])}</span>`).join('') +
-  '<span><i class="k main"></i>the path most runs take</span>' + (usesFuture ? '<span><i class="k future"></i>not on main yet</span>' : '');
-// A map's numbers run from 1 with none missing, so the path can be followed.
-for (const svg of document.querySelectorAll('#map .map-svg')) {
-  const numbers = [...new Set([...svg.querySelectorAll('.n text')].map((n) => Number(n.textContent)))].sort((a, b) => a - b);
-  if (!numbers.length || numbers.some((n, i) => n !== i + 1)) throw new Error(`a map's numbers must run from 1 with none missing, but it has ${numbers.join(', ') || 'none'}`);
-}
-$('glossary').hidden = !OVERVIEW.terms.length;
+  '<span><i class="k main"></i>the numbered path</span>' + (usesFuture ? '<span><i class="k future"></i>not on main yet</span>' : '');
 $('terms').innerHTML = OVERVIEW.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('');
 
 /* types and pseudocode */
@@ -694,9 +787,11 @@ let showRefs = false;
 let state = { flowId: OVERVIEW.flows[0].id, varId: '' };
 const rerender = () => render(state.flowId, state.varId);
 
-// The rows of a flow, with each group's steps right after its summary row and marked with the group's id. A step
-// outside any group in these steps goes in grp, when they're added inside one.
-const toRows = (steps, st = 'base', grp) => steps.flatMap((s) => s.group ? [{ s, st, gsum: true }, ...s.group.map((c) => ({ s: c, st, grp: s.id }))] : [{ s, st, grp }]);
+// The rows of a flow, with each group's steps right after its summary row. grp is the id of the group a row is in, and
+// a group in a group has one too. Steps added inside a group start in that one.
+const toRows = (steps, st = 'base', grp) => steps.flatMap((s) => s.group ? [{ s, st, grp, gsum: true }, ...toRows(s.group, st, s.id)] : [{ s, st, grp }]);
+// The rows under a group's summary row, at any depth.
+const rowsUnder = (rows, id) => rows.filter((r) => r.grp === id).flatMap((r) => r.gsum ? [r, ...rowsUnder(rows, r.s.id)] : [r]);
 // A variation compared with another starts from that one's rows as if they were typical: what it skips is gone.
 const variationOf = (f, id) => f.variations.find((x) => x.id === id) || (() => { throw new Error(`flow ${f.id} has no variation ${id}`); })();
 const baseRows = (f, v, src) => v.from ? variationRows(f, variationOf(f, v.from), src).filter((r) => r.st !== 'dropped').map((r) => ({ ...r, st: 'base' })) : toRows(src.steps);
@@ -746,21 +841,24 @@ for (const f of OVERVIEW.flows) for (const s of allSteps(f)) if (s.group) {
 const reached = (s) => s.at ? [] : [s.to, ...(s.back ? [s.from] : [])];
 for (const f of OVERVIEW.flows) for (const src of scopesOf(f)) for (const v of [null, ...f.variations]) {
   const rows = variationRows(f, v, src).filter((r) => r.st !== 'dropped');
-  const unseen = new Map();
-  for (const r of rows.filter((r) => !r.grp)) {
-    const acts = r.s.at || r.s.from;
-    if (unseen.has(acts)) throw new Error(`in ${f.id}${v ? ` (${v.id})` : ''}, ${src.lanes.find((l) => l.id === acts).name} acts in step ${r.s.id}, but only group ${unseen.get(acts)}'s hidden steps reached it: take the step that reaches it out of the group`);
-    for (const l of reached(r.s)) unseen.delete(l);
-    if (!r.gsum) continue;
-    const shown = r.s.at ? [r.s.at] : [r.s.from, r.s.to];
-    for (const l of rows.filter((c) => c.grp === r.s.id).flatMap((c) => reached(c.s))) if (!shown.includes(l)) unseen.set(l, r.s.id);
+  // Each level is checked as if the groups in it were closed: the sequence's own rows, then each group's.
+  for (const level of [undefined, ...rows.filter((r) => r.gsum).map((r) => r.s.id)]) {
+    const unseen = new Map();
+    for (const r of rows.filter((r) => r.grp === level)) {
+      const acts = r.s.at || r.s.from;
+      if (unseen.has(acts)) throw new Error(`in ${f.id}${v ? ` (${v.id})` : ''}, ${src.lanes.find((l) => l.id === acts).name} acts in step ${r.s.id}, but only group ${unseen.get(acts)}'s hidden steps reached it: take the step that reaches it out of the group`);
+      for (const l of reached(r.s)) unseen.delete(l);
+      if (!r.gsum) continue;
+      const shown = r.s.at ? [r.s.at] : [r.s.from, r.s.to];
+      for (const l of rowsUnder(rows, r.s.id).flatMap((c) => reached(c.s))) if (!shown.includes(l)) unseen.set(l, r.s.id);
+    }
   }
 }
 // A variation may name a step inside a group; a step it adds there joins that group.
 function applyOps(base, ops) {
   const rows = base.map((r) => ({ ...r }));
   const find = (id) => { const i = rows.findIndex((r) => r.s.id === id); if (i < 0) throw new Error('variation names a missing step: ' + id); return i; };
-  const lastOf = (i) => { let j = i; if (rows[i].gsum) while (rows[j + 1] && rows[j + 1].grp === rows[i].s.id) j++; return j; };
+  const lastOf = (i) => i + (rows[i].gsum ? rowsUnder(rows, rows[i].s.id).length : 0);
   const drop = (i) => { for (let j = i; j <= lastOf(i); j++) rows[j].st = 'dropped'; };
   for (const op of ops || []) {
     if (op.drop) for (const id of op.drop) drop(find(id));
@@ -779,11 +877,10 @@ function applyOps(base, ops) {
     if (!key) continue;
     const i = find(key);
     if (op.replace) drop(i);
-    const grp = rows[i].gsum ? undefined : rows[i].grp;
-    rows.splice(lastOf(i) + 1, 0, ...toRows(op.steps, 'added', grp));
+    rows.splice(lastOf(i) + 1, 0, ...toRows(op.steps, 'added', rows[i].grp));
   }
   // A group whose every step the variation skips is skipped as a whole, rather than shown as changed.
-  for (const r of rows) if (r.gsum && rows.filter((c) => c.grp === r.s.id).every((c) => c.st === 'dropped')) r.st = 'dropped';
+  for (const r of rows) if (r.gsum && rowsUnder(rows, r.s.id).every((c) => c.gsum || c.st === 'dropped')) r.st = 'dropped';
   return rows;
 }
 function arrow(ids, from, to, label, cls) {
@@ -841,11 +938,18 @@ const insideChanged = (f, v, inside) => variationRows(f, v, inside).some((r) => 
 // One sequence: the flow's own, or a step's inside (src), whose rows hand the arrow keys back to the step (owner).
 // ctx, for an inside, says whose inside it is and during which step, shown in its header while the header is pinned.
 function seqHtml(f, v, src, owner, ctx) {
-  const flowId = f.id;
   const rows = variationRows(f, v, src);
-  // A lane shows when a row of this path uses it, open or not, so a party a PR adds has no empty lane elsewhere.
-  for (const r of rows) for (const id of [r.s.at, r.s.from, r.s.to]) if (id && !src.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
-  const lanes = src.lanes.filter((l) => rows.some((r) => [r.s.at, r.s.from, r.s.to].includes(l.id)));
+  for (const r of rows) for (const id of lanesOf(r)) if (!src.lanes.some((l) => l.id === id)) throw new Error(`unknown lane ${id}`);
+  return gridHtml(f, v, src, rows, { owner, ctx, prefix: '' });
+}
+const lanesOf = (r) => [r.s.at, r.s.from, r.s.to].filter(Boolean);
+// One grid: the rows of a sequence, or of one group in it (within), which numbers them after its own step (prefix).
+function gridHtml(f, v, src, rows, { owner, ctx, within, prefix }) {
+  const flowId = f.id;
+  const top = rows.filter((r) => r.grp === within);
+  // A lane shows when a row of this grid uses it, so neither a party a PR adds nor one only a group's steps use leaves
+  // an empty lane where it doesn't act.
+  const lanes = src.lanes.filter((l) => top.some((r) => lanesOf(r).includes(l.id)));
   const ids = lanes.map((l) => l.id);
   const L = ids.length;
   for (const l of lanes) if (!KIND_ORDER.includes(l.kind)) throw new Error(`lane ${l.name} has an unknown kind ${l.kind}`);
@@ -857,7 +961,10 @@ function seqHtml(f, v, src, owner, ctx) {
   // whose steps it changes gets a badge instead.
   const groupOpen = (id) => openGroups.has(`${flowId}.${id}`) || allGroups;
   const insideOpen = (key) => openInsides.has(key) || allRows;
-  const changedInside = (id) => rows.some((r) => r.grp === id && r.st !== 'base');
+  const changedInside = (id) => rowsUnder(rows, id).some((r) => r.st !== 'base');
+  // A group opens as a grid of its own when its steps use a lane this grid doesn't show, or when it's in a group that is
+  // itself open in place, whose border has room for one level.
+  const nests = (r) => r.grp !== within || rows.some((c) => c.grp === r.s.id && lanesOf(c).some((id) => !ids.includes(id)));
   const vin = (on) => on ? ' <span class="grpn vin">changes inside</span>' : '';
   // The offer of a step's inside, last in its opened row, and the nested sequence it opens.
   const intoName = (s) => {
@@ -875,22 +982,33 @@ function seqHtml(f, v, src, owner, ctx) {
     return `<div class="nest${cls}${looped ? ' inloop' : ''}" data-nest="${key}">${guide}<div class="nest-hd">${ctx}</div>` +
       `<div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div><div class="nest-foot">${fmt(s.inside.takeaway)}</div></div>`;
   };
+  // A group's own grid, under its row. The caller gives the border classes.
+  const groupNest = (s, num, cls, looped) => {
+    const ctx = `<b>${num ? `Step ${num}` : 'Skipped'}, in detail</b>`;
+    const inner = gridHtml(f, v, src, rows, { owner: `${flowId}.${s.id}`, ctx, within: s.id, prefix: num + '.' });
+    const guide = looped ? '<div class="loopguide" aria-hidden="true"><div></div></div>' : '';
+    return `<div class="nest${cls}${looped ? ' inloop' : ''}">${guide}<div class="nest-hd">${ctx}</div><div class="nest-box seq" style="--lanes:${inner.L}">${inner.html}</div></div>`;
+  };
+  for (const { s } of rows) if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
   let groupNum = '';
-  const body = rows.map(({ s, st, gsum, grp }, i) => {
-    if (!s.s) throw new Error(`step ${flowId}.${s.id} has no line`);
-    if (grp && !groupOpen(grp)) return '';
+  const inPlace = (r) => r.gsum && !nests(r) && groupOpen(r.s.id);
+  const shownRows = top.flatMap((r) => inPlace(r) ? [r, ...rows.filter((c) => c.grp === r.s.id)] : [r]);
+  const body = shownRows.map((row, i) => {
+    const { s, st, gsum } = row;
+    // The group open in place that this row is in, if any.
+    const grp = row.grp === within ? undefined : row.grp;
     const sum = grp && rows.find((r) => r.gsum && r.s.id === grp).s;
-    const last = grp && !(rows[i + 1] && rows[i + 1].grp === grp);
+    const last = grp && !(shownRows[i + 1] && shownRows[i + 1].grp === grp);
     // The group's own inside, when shown, closes the group after its last step.
     const sumOpen = last && sum.inside && insideOpen(`${flowId}.${grp}`);
-    if (gsum && groupOpen(s.id)) {
+    if (inPlace(row)) {
       // A skipped group opens to show what it skips, unnumbered, like any skipped step.
       const skipped = st === 'dropped';
       if (!skipped) n++;
       k = 0;
-      groupNum = String(n);
+      groupNum = prefix + n;
       const key = `${flowId}.${s.id}`;
-      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${key}" data-type="ghd"${s.inside ? ` data-inside="${insideOpen(key) ? 1 : 0}"` : ''}><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${n} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : n}</span>` +
+      return `<div class="row grouphd${skipped ? ' dropped' : changedInside(s.id) ? ' changed' : ''}" data-key="${key}" data-type="ghd"${owner ? ` data-parent="${owner}"` : ''}${s.inside ? ` data-inside="${insideOpen(key) ? 1 : 0}"` : ''}><div class="lanes"><span class="grplbl">${skipped ? 'skipped, in detail' : `step ${groupNum} in detail`}</span></div><div class="note"><span class="num">${skipped ? '' : groupNum}</span>` +
         `<span class="body"><button class="tw rowt" data-grp="${key}" aria-expanded="true"><span class="car open-car" aria-hidden="true"></span><span>${fmt(s.s)}${skipped ? ' <span class="grpn skip">skipped</span>' : vin(changedInside(s.id))}</span></button>${s.inside ? offer(s, key) : ''}</span></div></div>`;
     }
     let marks;
@@ -902,18 +1020,20 @@ function seqHtml(f, v, src, owner, ctx) {
       marks = arrow(ids, s.from, s.to, s.label, s.kind === 'stop' ? 'stop' : '');
       if (s.back) marks += arrow(ids, s.to, s.from, s.back, 'back ' + (s.backKind === 'stop' ? 'stop' : ''));
     }
-    const num = st === 'dropped' ? '' : grp ? `${n}.${++k}` : String(++n);
+    const num = st === 'dropped' ? '' : grp ? `${prefix}${n}.${++k}` : prefix + ++n;
     // Badges go after the line, so a row's text always starts in the same place.
     const badge = (st === 'added' ? ' <span class="grpn var">added</span>' : st === 'changed' ? ' <span class="grpn var">changed</span>' : st === 'dropped' ? ' <span class="grpn skip">skipped</span>' : '');
     const key = `${flowId}.${s.id}`;
     const deep = !gsum && (s.ex || s.pc || s.why || s.inside);
     const open = deep && (openRows.has(key) || allRows);
-    const ownNest = open && s.inside && insideOpen(key);
-    const insideBadge = (gsum || (deep && !open)) && s.inside && st !== 'dropped' ? ` <span class="grpn">${s.inside.steps.length} steps inside</span>${vin(insideChanged(f, v, s.inside))}` : '';
+    const grpNest = gsum && groupOpen(s.id);
+    const ownNest = (open || grpNest) && s.inside && insideOpen(key);
+    // A group's row counts the steps it sums up, so its inside adds no second count.
+    const insideBadge = ((gsum && !grpNest) || (deep && !open)) && s.inside && st !== 'dropped' ? `${gsum ? '' : ` <span class="grpn">${s.inside.steps.length} steps</span>`}${vin(insideChanged(f, v, s.inside))}` : '';
     const line = gsum
-      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="false"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(changedInside(s.id))}${insideBadge}${badge}</span></button>`
+      ? `<button class="tw rowt" data-grp="${key}" aria-expanded="${grpNest}"><span class="car${grpNest ? ' open-car' : ''}" aria-hidden="true"></span><span>${fmt(s.s)} <span class="grpn">${s.group.length} steps</span>${st === 'dropped' ? '' : vin(changedInside(s.id))}${insideBadge}${badge}</span></button>`
       : deep ? `<button class="tw rowt" data-row="${key}" aria-expanded="${!!open}"><span class="car" aria-hidden="true"></span><span>${fmt(s.s)}${insideBadge}${badge}</span></button>` : `<span class="rows-s">${fmt(s.s)}${badge}</span>`;
-    const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') + (s.inside ? offer(s, key) : '') : '';
+    const more = open ? (s.ex ? termHtml(s.ex) : '') + (s.pc ? pcHtml(s.pc, 'rowpc') : '') + (s.why ? `<span class="rowwhy">${fmt(s.why)}</span>` : '') + (s.inside ? offer(s, key) : '') : grpNest && s.inside ? offer(s, key) : '';
     if (s.flow && !FLOWS[s.flow]) throw new Error(`step ${flowId}.${s.id} names a missing flow ${s.flow}`);
     const link = s.flow ? `<span class="rowflow">Step by step: <button class="jump" data-flow="${s.flow}">${esc(FLOWS[s.flow].tab)}</button></span>` : '';
     const refs = showRefs && s.refs ? `<span class="refs">${s.refs.map(refHtml).join('')}</span>` : '';
@@ -925,12 +1045,13 @@ function seqHtml(f, v, src, owner, ctx) {
     const loopCls = inLoop ? ' inloop' + (closes ? ' loopend' : '') : '';
     if (closes) inLoop = false;
     // A nested sequence after this row takes over the group's closing border, or draws one round the row if it has none.
-    const grpCls = (grp ? ' ingroup' + (last && !ownNest && !sumOpen ? ' groupend' : '') : ownNest ? ' insidehd' : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
+    const grpCls = (grp ? ' ingroup' + (last && !ownNest && !grpNest && !sumOpen ? ' groupend' : '') : ownNest || grpNest ? ' insidehd' : '') + (gsum && st !== 'dropped' && changedInside(s.id) ? ' changed' : '');
     const parent = grp ? `${flowId}.${grp}` : owner;
-    const nav = `data-key="${key}" data-type="${gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${open && s.inside ? ` data-inside="${ownNest ? 1 : 0}"` : ''}${parent ? ` data-parent="${parent}"` : ''}`;
+    const nav = `data-key="${key}" data-type="${grpNest ? 'ghd' : gsum ? 'gsum' : 'step'}"${deep ? ' data-deep="1"' : ''}${open ? ' data-open="1"' : ''}${(open || grpNest) && s.inside ? ` data-inside="${ownNest ? 1 : 0}"` : ''}${parent ? ` data-parent="${parent}"` : ''}`;
+    const groupAfter = grpNest ? groupNest(s, num, grp ? ' ingroup' + (last && !ownNest && !sumOpen ? ' groupend' : '') : ownNest ? ' ingroup' : ' insideend', inLoop) : '';
     const after = ownNest ? nest(s, num, key, grp ? ' ingroup' + (last && !sumOpen ? ' groupend' : '') : ' insideend', inLoop) : '';
     const sumNest = sumOpen ? nest(sum, groupNum, `${flowId}.${grp}`, ' ingroup groupend', inLoop) : '';
-    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>${after}${sumNest}`;
+    return `${loopHead}<div class="row ${st}${open ? ' open' : ''}${loopCls}${grpCls}" ${nav}><div class="lanes">${marks}</div><div class="note"><span class="num">${num}</span><span class="body">${line}${link}${more}${refs}</span></div></div>${groupAfter}${after}${sumNest}`;
   }).join('');
   return { L, html: `<div class="seq-inner">${head}${body}</div>` };
 }
@@ -1064,6 +1185,183 @@ $('refsBtn').addEventListener('click', () => {
   rerender();
 });
 
+/* maps: the paths a reader steps along */
+// Each map draws the path picked on it, and one step of it at a time in a panel under it. The arrows' clickable copies,
+// the picker and the panel are made here, so a map's markup holds only the drawing.
+let walker = null; // the map last stepped along, which the arrow keys move
+for (const svg of document.querySelectorAll('#map .map-svg')) setUpMap(svg);
+// While a step shows, left and right move along the path and Escape closes it, wherever the focus is but in the flows,
+// which have arrow keys of their own.
+document.addEventListener('keydown', (e) => {
+  if (!walker || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('#flows')) return;
+  if (e.key === 'Escape' && $('tpop').hidden) walker.show(null);
+  const step = e.key === 'ArrowRight' ? walker.near().next : e.key === 'ArrowLeft' ? walker.near().back : null;
+  if (step) { e.preventDefault(); walker.show(step); }
+});
+function setUpMap(svg) {
+  const all = (sel) => [...svg.querySelectorAll(sel)];
+  const edges = all('.edge[data-arrow]'), arrows = new Set(edges.map((e) => e.dataset.arrow));
+  for (const x of all('[data-arrow]')) if (!arrows.has(x.dataset.arrow)) throw new Error(`a map labels or numbers a missing arrow ${x.dataset.arrow}`);
+  for (const e of edges) for (const end of [e.dataset.from, e.dataset.to]) if (!all('.part').some((p) => p.dataset.part === end)) throw new Error(`the arrow ${e.dataset.arrow} ends at a missing part ${end}`);
+  const paths = OVERVIEW.paths.filter((p) => p.steps.some((s) => arrows.has(s.arrow)));
+  if (!paths.length) throw new Error('a map has no path to follow');
+  const numbered = (p) => p.steps.filter((s) => !s.side);
+  for (const p of paths) {
+    const seen = new Set();
+    for (const s of p.steps) {
+      if (!arrows.has(s.arrow)) throw new Error(`the path ${p.id} names a missing arrow ${s.arrow}`);
+      if (seen.has(s.arrow)) throw new Error(`the path ${p.id} uses the arrow ${s.arrow} twice: sum up the exchange in one step, and show its order in a flow`);
+      seen.add(s.arrow);
+      if (!s.side && !all('.n').some((n) => n.dataset.arrow === s.arrow)) throw new Error(`the arrow ${s.arrow} has no number to show for the path ${p.id}`);
+      if (s.row && !(FLOWS[s.row[0]] && toRows(FLOWS[s.row[0]].steps).some((r) => r.s.id === s.row[1]))) throw new Error(`the path ${p.id} links to a missing step ${s.row.join('.')}`);
+    }
+    if (p.steps[0].side) throw new Error(`the path ${p.id} starts with a side step`);
+  }
+  let path = paths[0], at = null, frame = 0;
+  const box = svg.closest('.scroll');
+  const picker = document.createElement('div'), btn = document.createElement('button'), panel = document.createElement('div');
+  picker.className = 'chips';
+  if (paths.length > 1) box.before(picker);
+  Object.assign(btn, { className: 'toggle walkbtn', textContent: 'Step through' });
+  Object.assign(panel, { className: 'walk', tabIndex: -1, hidden: true });
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Steps along the map');
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const barBtn = (does, label, d) => `<button class="icon-btn" data-do="${does}" aria-label="${label}" title="${label}">${icon(d)}</button>`;
+  // The bar is made once and only updated, so the button just pressed keeps its place and the focus.
+  panel.innerHTML = `<div class="walk-bar">${barBtn('back', 'Previous step', 'M15 5l-7 7 7 7')}<div class="walk-prog"></div>${barBtn('next', 'Next step', 'M9 5l7 7-7 7')}${barBtn('end', 'Close', 'M6 6l12 12M18 6L6 18')}</div><div class="walk-body" aria-live="polite"></div>`;
+  const [prog, body] = ['.walk-prog', '.walk-body'].map((c) => panel.querySelector(c));
+  box.after(btn, panel);
+
+  function draw() {
+    picker.innerHTML = '<span class="lbl">Path:</span>' + paths.map((p) => `<button class="chip base" data-path="${p.id}" aria-pressed="${p === path}">${esc(p.name)}</button>`).join('');
+    const nums = numbered(path);
+    const ends = at ? edges.filter((e) => e.dataset.arrow === at.arrow).flatMap((e) => [e.dataset.from, e.dataset.to]) : [];
+    for (const x of all('[data-arrow]')) {
+      const i = nums.findIndex((s) => s.arrow === x.dataset.arrow);
+      x.classList.toggle('main', i >= 0);
+      x.classList.toggle('on', !!at && x.dataset.arrow === at.arrow);
+      if (x.matches('.n')) x.querySelector('text').textContent = i >= 0 ? i + 1 : '';
+    }
+    for (const x of all('.part')) x.classList.toggle('on', ends.includes(x.dataset.part));
+    panel.hidden = !at;
+    btn.hidden = !!at;
+    if (at) drawStep(nums);
+    runBlob();
+  }
+  // The numbered steps either side of the one shown.
+  const near = () => { const i = path.steps.indexOf(at); return { back: path.steps.slice(0, i).filter((s) => !s.side).at(-1), next: path.steps.slice(i + 1).find((s) => !s.side) }; };
+  // A blob runs along the step's arrow again and again, and the part it reaches swells as it lands.
+  function runBlob() {
+    cancelAnimationFrame(frame);
+    for (const b of all('.blob')) b.remove();
+    for (const p of all('.part')) p.style.removeProperty('--land');
+    if (!at || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const runs = edges.filter((e) => e.dataset.arrow === at.arrow).map((edge) => {
+      const blob = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      blob.setAttribute('class', 'blob');
+      blob.setAttribute('r', 5);
+      edge.after(blob);
+      return { edge, blob, length: edge.getTotalLength(), end: all('.part').find((p) => p.dataset.part === edge.dataset.to) };
+    });
+    const began = performance.now();
+    const tick = (now) => {
+      for (const { edge, blob, length, end } of runs) {
+        // A short arrow takes a little less time than a long one, then the landing fades before the next run.
+        const travel = 700 + length * 1.5, t = Math.max(0, now - began) % (travel + 700);
+        const x = Math.min(1, t / travel), eased = x * x * (3 - 2 * x);
+        const { x: cx, y: cy } = edge.getPointAtLength(eased * length);
+        blob.setAttribute('cx', cx);
+        blob.setAttribute('cy', cy);
+        blob.setAttribute('opacity', Math.min(1, x * 8, (1 - x) * 8));
+        end.style.setProperty('--land', x < 1 ? 0 : Math.max(0, 1 - (t - travel) / 500));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    tick(began); // places the blob before the first frame is drawn
+  }
+  function drawStep(nums) {
+    const i = path.steps.indexOf(at), { back, next } = near();
+    // On a side step, the bar marks the numbered step it belongs to.
+    const here = at.side ? back : at;
+    panel.querySelector('[data-do="back"]').disabled = !back;
+    panel.querySelector('[data-do="next"]').disabled = !next;
+    prog.innerHTML = nums.map((s, k) => `<button data-go="${s.arrow}" class="${k < nums.indexOf(here) ? 'past' : ''}"${s === here ? ' aria-current="step"' : ''} aria-label="Step ${k + 1}: ${esc(s.title)}" title="${esc(s.title)}"></button>`).join('');
+    const known = Object.assign({}, ...path.steps.slice(0, i + 1).map((s) => s.adds));
+    const fields = [...new Set(path.steps.flatMap((s) => Object.keys(s.adds || {})))];
+    const field = (f) => { const cls = !(f in known) ? 'empty' : at.adds && f in at.adds ? 'new' : ''; return `<dt>${esc(f)}</dt><dd class="${cls}">${esc(f in known ? known[f] : 'not yet')}</dd>`; };
+    body.innerHTML = `<div class="walk-text"><h3><span class="walk-n${at.side ? ' side' : ''}">${at.side ? '' : nums.indexOf(at) + 1}</span>${esc(at.title)}</h3>` +
+      `<p>${fmt(at.text)}</p>${at.why ? `<p class="aside"><b>Why:</b> ${fmt(at.why)}</p>` : ''}${at.fails ? `<p class="aside fails"><b>If it fails:</b> ${fmt(at.fails)}</p>` : ''}` +
+      `${at.row ? `<p><button class="jump" data-row-link="${at.row.join('.')}">See the exact calls</button></p>` : ''}</div>` +
+      (fields.length ? `<dl class="rec"><div class="lbl">Example: ${esc(path.example)}</div>${fields.map(field).join('')}</dl>` : '');
+  }
+  // Shows a step, or none. Only opening the panel scrolls the page: after that it holds still, so the buttons do too.
+  function show(step) {
+    const opening = !at;
+    at = step;
+    draw();
+    if (!at) { walker = null; btn.focus({ preventScroll: true }); return; }
+    walker = { show, near };
+    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const edge = edges.find((e) => e.dataset.arrow === at.arrow), a = edge.getBoundingClientRect(), b = box.getBoundingClientRect();
+    // An arrow too long to show whole shows where it ends, since that's the part the step reaches.
+    const middle = a.width > b.width - 120 ? edge.getPointAtLength(edge.getTotalLength()).matrixTransform(edge.getScreenCTM()).x : a.left + a.width / 2;
+    if (a.left < b.left + 60 || a.right > b.right - 60) box.scrollBy({ left: middle - b.left - b.width / 2, behavior: smooth });
+    if (!opening) return;
+    panel.focus({ preventScroll: true });
+    // Brings the panel up, but never so far that the map goes off the top.
+    const down = Math.min(panel.getBoundingClientRect().bottom + 12 - innerHeight, b.top - 12);
+    // The button is under the map, so a tall map's top may have gone off by now. It comes back when the panel's buttons
+    // still fit under it.
+    if (down > 0 || (b.top < 0 && b.height + 80 < innerHeight)) scrollBy({ top: down, behavior: smooth });
+  }
+  const stepOf = (arrow) => path.steps.find((s) => s.arrow === arrow);
+  // An arrow only another path uses opens on that path.
+  function openArrow(arrow) {
+    if (!stepOf(arrow)) path = paths.find((p) => p.steps.some((s) => s.arrow === arrow));
+    show(stepOf(arrow));
+  }
+  // A wide, unseen copy of each arrow a path uses takes the clicks, since the arrow itself is too thin to hit.
+  for (const e of edges) {
+    const step = paths.flatMap((p) => p.steps).find((s) => s.arrow === e.dataset.arrow);
+    if (!step) continue;
+    const hit = e.cloneNode();
+    hit.setAttribute('class', 'hit');
+    for (const [k, val] of [['role', 'button'], ['tabindex', '0'], ['aria-label', step.title]]) hit.setAttribute(k, val);
+    hit.addEventListener('click', () => openArrow(e.dataset.arrow));
+    hit.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); openArrow(e.dataset.arrow); } });
+    svg.append(hit);
+  }
+  picker.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-path]');
+    if (!c) return;
+    path = paths.find((p) => p.id === c.dataset.path);
+    if (at) show(path.steps[0]); else draw(); // stepping goes on, along the path picked
+    picked(picker).focus({ preventScroll: true });
+  });
+  btn.addEventListener('click', () => show(path.steps[0]));
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.go) show(stepOf(b.dataset.go));
+    else if (b.dataset.rowLink) openAt(...b.dataset.rowLink.split('.'));
+    else if (b.dataset.do === 'end') show(null);
+    else show(near()[b.dataset.do]);
+  });
+  draw();
+}
+// Shows a flow's typical path with one row open, the groups round it open, and the cursor on it.
+function openAt(flowId, id) {
+  history.replaceState(null, '', '#' + flowId);
+  switchTo(flowId, '');
+  const rows = toRows(FLOWS[flowId].steps);
+  for (let g = rows.find((r) => r.s.id === id).grp; g; g = rows.find((r) => r.s.id === g).grp) openGroups.add(`${flowId}.${g}`);
+  cursor = `${flowId}.${id}`;
+  openRows.add(cursor);
+  rerenderKeepingFocus();
+  seqRows().find((r) => r.dataset.key === cursor).scrollIntoView({ block: 'center' });
+}
+
 /* clicks and keys */
 document.addEventListener('click', (e) => {
   const inPop = e.target.closest('#tpop');
@@ -1099,6 +1397,7 @@ function checkPage() {
   const names = [...document.querySelectorAll('#map [data-part]')].map((p) => p.dataset.part);
   for (const f of OVERVIEW.flows) for (const src of scopesOf(f)) names.push(...src.lanes.map((l) => l.name));
   for (const name of names) if (!OVERVIEW.parts[name]) throw new Error(`no definition for the part ${name}`);
+  for (const p of OVERVIEW.paths) if (!document.querySelector(`#map .edge[data-arrow="${p.steps[0].arrow}"]`)) throw new Error(`the path ${p.id} names a missing arrow ${p.steps[0].arrow}`);
   for (const [name, part] of Object.entries(OVERVIEW.parts)) if (part.flow && !FLOWS[part.flow]) throw new Error(`the part ${name} names a missing flow ${part.flow}`);
   const before = [allRows, allGroups, showRefs];
   for (const open of [false, true]) {

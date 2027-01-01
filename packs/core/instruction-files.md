@@ -3,11 +3,15 @@ when: Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a
 ---
 # Instruction files and pack docs
 
-Use the `pack-rule` skill to place and write a rule. This doc covers the choices it leaves to the repo's instructions.
+Use the guidance here whether or not the `pack-rule` skill is installed. The skill can help with placement and verification.
+
+If a rule already covers the lesson, find out why it didn't help. If the agent missed the doc, check its `when` and the path to it. If the agent read the rule and misunderstood it, sharpen the wording. Leave a rule that already works alone.
+
+After editing a pack, run the repo's sync command. Check that the rule reaches the agent for a task it covers and leaves room for a similar case where it doesn't apply.
 
 ## Where a rule goes
 
-A rule that fits an existing pack goes in that pack, at its source. Edit it there when that repo is available, otherwise give me the exact text to add. A rule that holds across repos but fits no existing pack goes in a new pack, which each repo installs only if it applies.
+A rule that fits an existing pack goes in that pack, at its source. Leave generated copies to the sync command. A rule that holds across repos but fits no existing pack goes in a new pack, which each repo installs only if it applies.
 
 Project-specific rules go in the repo's own instruction file or docs. They cover only what's structurally unique to that project — its architecture, commands, and environment quirks — never general working rules.
 

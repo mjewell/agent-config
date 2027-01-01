@@ -25,11 +25,11 @@ To edit a title or description, fetch the current text (`gh api repos/{owner}/{r
 
 ## Revising PRs Under Review
 
-Keep changes made after a review reviewable on their own, so the reviewer sees what moved without re-reading the whole diff. Once a PR has a review — a comment, or a status change like approval — fix things in new commits instead of amending commits that predate it. A commit pushed after a review can be amended until the next review covers it; before any review, amend freely. The exception is while I'm going through a branch with you: put each round of changes in a new commit, so I can see what moved.
+Keep changes made after a review reviewable on their own, so the reviewer sees what moved without re-reading the whole diff. Once a PR has a review from a person or a bot, including a comment or approval, fix things in new commits instead of amending commits that predate it. A commit pushed after a review can be amended until the next review covers it; before any review, amend freely. The exception is while I'm going through a branch with you: put each round of changes in a new commit, so I can see what moved.
 
 Reviews land while you work, so check right before amending on a branch with an open PR. Use `gh api` on `repos/{owner}/{repo}/pulls/<n>/reviews`, `repos/{owner}/{repo}/pulls/<n>/comments` and `repos/{owner}/{repo}/issues/<n>/comments`.
 
-Force-pushing is fine when the reviewed commits' content stays put — rebasing onto the latest main, or reparenting branches above a revised PR in a stack. Their SHAs may change.
+After any required push approval, use `--force-with-lease` for a necessary history rewrite. Rewrite history only when the reviewed commits' content stays put — rebasing onto the latest main, or reparenting branches above a revised PR in a stack. Their SHAs may change.
 
 In a stack, while we iterate on review feedback for one PR, commit and push only that PR. Rebase the PRs above it in one pass once we're done iterating: rebasing the whole stack after every fix costs conflicts and force-pushes on branches nobody is reviewing yet.
 

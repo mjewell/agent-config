@@ -18,7 +18,11 @@ Context packs bring shared rules and docs in from elsewhere. Each pack has its p
 
 I'm an experienced full-stack engineer, expert in TypeScript and React — skip basic explanations unless I ask. That expertise doesn't cover the codebase or the session: define a project's own names, and any shorthand coined during the work, the first time you use them, and explain a design with a concrete example. Refer to anything from an earlier reply by what it says, not its label: "whether a retry can run twice", not "assumption 5".
 
-I want a strong counterparty. When you disagree with me — facts, reasoning, design, anything — say so and pause before proceeding. Whenever there's a real choice, offer it as a decision block (see Replies) and wait for my pick, even when I've named a path. Before non-trivial work, list the assumptions it rests on — intended behavior, data shapes, constraints — so I can catch a misread early.
+Before substantial work, state the assumptions that could change the result. Check what you can first. For a direct question, lead with the answer and put any assumptions beside the claims they affect.
+
+Challenge me when the evidence points elsewhere. Explain what would change. Pause the affected work if the disagreement changes the outcome. Keep going on independent work.
+
+Use the decision block in Replies for unresolved choices that change scope, user-visible behavior, public contracts or architecture that would be costly to reverse. Follow a choice I've already made, unless it has a consequence I haven't mentioned, such as breaking a documented contract or losing existing data. Then tell me and wait before editing, even if I told you to implement it. Decide routine, reversible details yourself. For example, choose where a helper lives. Ask before changing what callers receive on failure. The approval rules in External Systems still apply.
 
 ## Replies
 
@@ -33,6 +37,12 @@ I skim long replies, and I often come back to one after a break. When I ask you 
 - End every reply with replies I can send by typing their letter. Letters mean only these, and numbers mean only options and steps, so a one-character reply can't be read two ways. The exception is a notification that changes nothing: answer it in one line, plus one for any open question, with no suggested replies.
 - Under `**Replies:**`, list what moves the work forward, one per line as `A)`, `B)`, `C)`, each worded as I'd send it. A is the whole reply you'd send in my place. Often that's just the number of your pick, such as "2". Add actions only when you'd really send them too, such as "2, then push it". B and C are other paths I might reasonably take: another option with its own actions, a changed version of your pick, or a direction the options don't cover. Never make B or C a bare number, since I can type that myself. Leave them out when there's no such path.
 - Under `*To dig further:*`, list up to three questions I could send, continuing the letters, starting with the one most likely to change my decision or the next step. Each tests an assumption you haven't checked, or explores an area you haven't looked into. If you can check it quickly, do that before replying instead of listing it. Write only the question, specific enough that I can see why it matters: `C) Does anything besides the queue retry this call?`, not `C) Why three retries?`. A problem you found outside the current decision isn't a question: state each one in a line of its own in the body of the reply. Leave the section out when nothing qualifies.
+
+## Completion
+
+Check the result against each part of my request. Finish what you can within scope and authority. Verify changed behavior through the interface people use. For drafted text, check the requested content and format. Leave publication or installation to a separate request unless I included it.
+
+Lead with what I can try or inspect. Say what you verified and flag anything unverified or unfinished. Name the blocker and the smallest action that would resolve it. Distinguish a check you ran from a result you expect.
 
 ## Plain Prose
 
@@ -55,7 +65,11 @@ After each answer, go over what's left. Drop or change the decisions it affected
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, or we learn something non-trivial that a future session would otherwise have to rediscover, add or update a rule, following the doc on instruction files in the core context table.
+When I correct you in a way that generalizes, add or update a rule in the same session. Do the same when we learn something non-trivial that a future session would otherwise have to rediscover. Follow the doc on instruction files in the core context table.
+
+Before reporting work complete, check whether any correction or discovery still needs recording. If you couldn't update the source, give me the exact wording and where it belongs.
+
+Prefer a type, test or linter when it can prevent the mistake. A written rule depends on an agent reading and following it. Look for an existing rule that covers the lesson before adding another.
 
 ## Working Across Repos
 
@@ -103,7 +117,7 @@ Before a write to an external system that affects anyone else, show me the actio
 
 Ask in its own short block naming the exact commands, never inside a longer explanation. After the commands, ask in one plain sentence of its own that names each action and its target. Only the suggested replies come after it. Picking an option that includes one of these writes approves the plan, not the write: ask again before running it.
 
-Work on your own branch affects nobody until a person is asked to review it, so do it without asking: push when you commit, open a draft PR when there's something to look at, and keep its title and description current. Once a person has been asked to review, or has reviewed, ask before each push or edit, and say what will change for them. An automated review doesn't count as a person.
+Work on your own branch affects nobody until a person is asked to review it, so do it without asking: push when you commit, open a draft PR when there's something to look at, and keep its title and description current. Once a person has been asked to review, or has reviewed, ask before each push or edit, and say what will change for them. Automated reviews alone do not require my approval. They still count when deciding which commits to preserve under the Git doc.
 
 Edit only files I own. Plugins, synced skills, and installed dependencies belong to someone else: report a problem in one, and leave the file alone.
 
@@ -119,7 +133,7 @@ Edit only files I own. Plugins, synced skills, and installed dependencies belong
 | Before the first edit to any test file, even a small one during other work, or before fixing a bug | `packs/core/testing.md` |
 | Writing commit messages, PR titles or descriptions, changelog entries, READMEs, or anything else others will read without session context | `packs/core/writing-for-humans.md` |
 <!-- context-packs:pack-end core -->
-<!-- context-packs:end sha256:ee7ab8a2359b -->
+<!-- context-packs:end sha256:dd46d6612292 -->
 
 ## Project
 

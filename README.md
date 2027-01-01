@@ -54,6 +54,16 @@ I start agent sessions in the workspace, so session history stays in one place a
 
 ### Cloud environment
 
+#### Codex
+
+Paste `cloud/setup-codex.sh` into **Install script**. Publish the environment. In a new task on `mjewell/workspace`, ask Codex to read `~/.agents/skills/tdd/SKILL.md` and summarize its instructions.
+
+The installer keeps pinned checkouts in `~/.local/share/workspace-skills` and links each skill into `~/.agents/skills`. If a previous install left a directory at a skill’s path, the installer stops. Check that directory for local edits and move it aside before rerunning the script.
+
+The script installs 33 skills in `~/.agents/skills` from pinned commits of Matt Pocock’s skills, context-packs and agent-config. It stops if an installed copy differs. To refresh the set, update the pins and expected count, then paste the revised script into a clean environment.
+
+#### Claude Code
+
 Cloud sessions don't load plugins installed on your machine or turned on in a repo's `.claude/settings.json`. The mattpocock and context-packs skills, and this repo's own, come in through the cloud environment instead, which is configured on claude.ai, not in repos. Paste `cloud/setup.sh` into the environment's **Setup script** and `cloud/env` into its **Environment variables**. Then start a cloud session on `mjewell/workspace` alone, and check that its skill list includes `mattpocock-skills`, `context-packs` and `agent-config`. Attaching every repo at the start instead would load the shared rules once per repo.
 
 ## Skills

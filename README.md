@@ -58,6 +58,8 @@ I start agent sessions in the workspace, so session history stays in one place a
 
 Paste `cloud/setup-codex.sh` into **Install script** and include `cloud/start-codex.md` in **Start skill**. Publish the environment. In a new task on `mjewell/workspace`, ask Codex to read `~/.agents/skills/tdd/SKILL.md` and summarize its instructions.
 
+The installer keeps pinned checkouts in `~/.local/share/workspace-skills` and links each skill into `~/.agents/skills`. If a previous install left a directory at a skill’s path, the installer stops. Check that directory for local edits and move it aside before rerunning the script.
+
 The start instructions let the agent use installed files directly. The local Codex CLI can list these skills even when the Cloud picker omits them. For repository discovery, Cloud documents `.agents/skills/<name>/SKILL.md` in the checked-out revision. The workspace ignores that directory by default.
 
 The script installs 33 skills in `~/.agents/skills` from pinned commits of Matt Pocock’s skills, context-packs and agent-config. It stops if an installed copy differs. To refresh the set, update the pins and expected count, then paste the revised script into a clean environment.

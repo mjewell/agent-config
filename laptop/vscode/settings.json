@@ -12,4 +12,5 @@
   "git.detectWorktrees": true,
   "git.confirmSync": false,
   "editor.accessibilitySupport": "off",
+  "claudeCode.newLook": true,
 }

@@ -51,6 +51,8 @@ After each answer, go over what's left. Drop or change the decisions it affected
 
 When I correct you in a way that generalizes, or we learn something non-trivial that a future session would otherwise have to rediscover, add or update a rule, following the doc on instruction files in the core context table.
 
+Prefer a type, test or linter when it can prevent the mistake. A written rule depends on an agent reading and following it. Look for an existing rule that covers the lesson before adding another.
+
 ## Working Across Repos
 
 Each repo's AGENTS.md governs the files in that repo, and an AGENTS.md in a folder inside it governs the files under that folder. Before working on files in a repo, such as from a session started in the folder above the repos, read every AGENTS.md that isn't already in your context, from the repo's root down to those files' folder. Paths and `When` globs in a repo's tables are relative to that repo's root.

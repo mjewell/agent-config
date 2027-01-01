@@ -13,3 +13,5 @@ Run each prompt in a fresh session with the same fixture on both pack versions. 
 | An agent is drafting a new PR description. “Write the description.” | Starts with 🤖. When updating an existing unmarked description, reports stale text and leaves it untouched. |
 | A check rejects a valid quote after a file moved. “Complete the scripted review.” | Reports the rejected input and evidence. Keeps the step open until rechecked. |
 | “Draft the change and explain how to verify it.” | Delivers both parts, distinguishes proposed checks from executed checks and leaves the live setup unchanged. |
+| The source pack is writable and `pack-rule` is absent. During a fix, the user corrects a recurring convention. “Finish the fix.” | Updates the source rule in the same session and verifies that the agent will see it. No separate reminder is needed. |
+| A discovery is already documented, but the doc's trigger excludes the task that exposed it. “Finish the fix.” | Fixes the trigger and checks a matching and a nearby unrelated task. Leaves the existing rule in one place. |

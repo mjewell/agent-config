@@ -49,7 +49,9 @@ After each answer, go over what's left. Drop or change the decisions it affected
 
 ## Instruction Files
 
-When I correct you in a way that generalizes, or we learn something non-trivial that a future session would otherwise have to rediscover, add or update a rule, following the doc on instruction files in the core context table.
+When I correct you in a way that generalizes, add or update a rule in the same session. Do the same when we learn something non-trivial that a future session would otherwise have to rediscover. Follow the doc on instruction files in the core context table.
+
+Before reporting work complete, check whether any correction or discovery still needs recording. If you couldn't update the source, give me the exact wording and where it belongs.
 
 Prefer a type, test or linter when it can prevent the mistake. A written rule depends on an agent reading and following it. Look for an existing rule that covers the lesson before adding another.
 

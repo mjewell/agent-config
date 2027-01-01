@@ -13,4 +13,4 @@ Design code for production, not for tests. A testability seam is good design whe
 
 ## Minimal Reproductions
 
-When a fix is a guess, or the bug is slow or awkward to trigger in the real system, build a minimal reproduction and prove the fix there first. A fix verified in isolation shows you found the root cause, not just a symptom that happened to disappear.
+When a fix is a guess, or the bug is slow or awkward to trigger in the real system, build a minimal reproduction and prove the fix there first. Then repeat the original failure steps when possible. A reproduction only exercises the conditions it includes. If you can't check the original failure, say what remains unverified. For an intermittent bug, report how often it failed before and after the change and how many attempts you made.

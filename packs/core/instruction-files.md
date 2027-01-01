@@ -3,6 +3,10 @@ when: Adding or changing a rule, an instruction file (AGENTS.md, CLAUDE.md) or a
 ---
 # Instruction files and pack docs
 
+First ask what a future session would get wrong. Look for an existing rule and check that the work would lead the agent to it. Fix its wording or trigger if needed. If a type, test or linter can prevent the mistake, prefer that within the agreed scope. Propose any wider tooling change separately.
+
+Keep a written rule when future work still needs judgment or context. Merge overlapping guidance and remove anything the new wording supersedes. Check one case where the rule applies and one similar case where it should leave the agent free to act.
+
 Use the `pack-rule` skill to place and write a rule. This doc covers the choices it leaves to the repo's instructions.
 
 ## Where a rule goes
